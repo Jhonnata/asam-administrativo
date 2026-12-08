@@ -1,0 +1,53 @@
+{
+  "name": "administrativo",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "e2e": "playwright test",
+    "e2e:live": "playwright test e2e/live",
+    "e2e:live:show": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-live.ps1"
+  },
+  "dependencies": {
+    "@algures/components": "^0.2.3",
+    "@algures/grid-table": "^0.0.4",
+    "@angular/animations": "^22.3.0",
+    "@angular/cdk": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/material": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@fullcalendar/angular": "^7.1.5",
+    "@ngrx/signals": "^22.0.1",
+    "@toast-ui/editor": "^3.2.3",
+    "echarts": "^6.1.0",
+    "fullcalendar": "^7.1.5",
+    "guid-typescript": "^1.0.9",
+    "katex": "^0.19.1",
+    "moment": "^2.31.0",
+    "ngx-echarts": "^22.0.0",
+    "rxjs": "~7.8.0",
+    "temporal-polyfill": "^1.0.9",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^4.0.8"
+  }
+}

@@ -1,0 +1,27 @@
+<div class="space-y-3 p-4">
+  <p class="m-0 text-[11px] text-ink-3">Turmas vinculadas a <strong class="font-semibold text-ink">{{ apprenticeName() }}</strong></p>
+
+  @if (classes().length) {
+    <ul class="m-0 list-none space-y-2 p-0">
+      @for (item of classes(); track item.id ?? $index) {
+        <li class="rounded-lg border border-line bg-card px-3.5 py-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-start gap-2.5">
+              <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-unip-light text-unip">
+                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v13H3zM8 21h8m-4-3v3M7 9h4m-4 4h10"/></svg>
+              </span>
+              <div class="min-w-0">
+                <strong class="block truncate text-[12px] text-ink">{{ item.name || 'Turma sem nome' }}</strong>
+                @if (item.period || item.shift) { <small class="mt-1 block text-[10.5px] text-ink-3">{{ item.period || item.shift }}</small> }
+                @if (item.startedAt || item.startDate) { <small class="mt-0.5 block text-[10px] text-ink-3">Início: {{ item.startedAt || item.startDate }}</small> }
+              </div>
+            </div>
+            <span [class]="tag(classIsActive(item) ? 'g' : 'n')">{{ classStatus(item) }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="rounded-lg border border-dashed border-line px-4 py-8 text-center text-[11px] text-ink-3">Este aprendiz não participa de turmas.</div>
+  }
+</div>

@@ -1,0 +1,172 @@
+    <div class="max-w-[1480px] mx-auto flex flex-col gap-3 text-[12px] text-ink">
+      <section [class]="pf.card + ' px-5 pt-5 pb-0 max-md:px-4 max-md:pt-4'">
+        <div class="flex items-center gap-5 max-md:items-start max-md:gap-3.5">
+          <div class="size-[88px] rounded-full shrink-0 grid place-items-center p-1 bg-card shadow-[0_0_0_1px_var(--color-line),0_3px_10px_rgba(15,23,42,.07)] max-md:size-[64px]" aria-hidden="true">
+            <span class="size-full rounded-full grid place-items-center bg-[linear-gradient(160deg,#3f5a78,#2c4561)] text-white text-[26px] font-bold tracking-[.02em] max-md:text-[20px]">{{ initials(person().name) }}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 class="m-0 text-[20px] font-bold tracking-[-.015em] uppercase leading-[1.2] [overflow-wrap:anywhere] max-md:text-[17px]">{{ person().name || 'Carregando…' }}</h2>
+            @if (person().socialName) { <p class="mt-1 mb-0 text-ink-3 text-[11px]">Nome social: {{ person().socialName }}</p> }
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-ink-2 text-[12px] [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5 max-md:gap-x-3 max-md:text-[11.5px]">
+              <span><i class="inline-grid place-items-center size-4 rounded-[4px] not-italic shrink-0 bg-[#8b5cf6] text-white text-[7px] font-extrabold">ID</i> RA: {{ person().ra || '—' }}</span>
+              <span><i class="inline-grid h-4 w-3 rounded-[2px_5px_2px_2px] shrink-0 bg-chip" aria-hidden="true"></i> CPF: {{ formatCpf(person().cpf) }}</span>
+              @if (person().email) { <span class="min-w-0"><i class="inline-grid size-4 rounded-[3px] shrink-0 bg-[radial-gradient(circle,#3b82f6_0_2.5px,#c7d7f5_3px)]" aria-hidden="true"></i><span class="truncate">{{ person().email }}</span></span> }
+              @if (person().cellPhone) { <span><i class="inline-grid h-4 w-2.5 rounded-[2px] shrink-0 bg-[#4338ca]" aria-hidden="true"></i> {{ person().cellPhone }}</span> }
+              <span [class]="'py-1 px-2.5 rounded-full text-[11px] font-semibold ' + (active() ? 'bg-ok-bg text-ok' : 'bg-chip text-ink-3')">{{ active() ? '✓ Ativo' : 'Inativo' }}</span>
+            </div>
+          </div>
+        </div>
+        <nav class="flex gap-x-6 mt-5 overflow-x-auto [scrollbar-width:thin] max-md:mt-4 max-md:gap-x-4" role="tablist" aria-label="Seções do perfil">
+          @for (item of tabs; track item.id) {
+            <button type="button" role="tab" class="shrink-0 inline-flex items-center gap-1.5 pt-0 px-0 pb-3 border-b-2 border-transparent bg-transparent text-ink-2 font-[inherit] text-[12px] font-medium cursor-pointer whitespace-nowrap hover:text-[#2563eb] aria-selected:text-[#2563eb] aria-selected:border-[#2563eb] [&_svg]:size-4 max-md:pb-2.5"
+                    [attr.aria-selected]="tab() === item.id" (click)="tab.set(item.id)">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path [attr.d]="item.icon"/></svg>{{ item.label }}
+            </button>
+          }
+        </nav>
+      </section>
+
+      @if (loading()) { <div [class]="ui.state"><span [class]="ui.spinner"></span> Carregando o perfil…</div> }
+      @if (error()) { <div class="border border-warn/30 bg-warn-bg text-warn" role="alert">{{ error() }}</div> }
+
+      @switch (tab()) {
+        @case ('about') {
+          <div class="grid grid-cols-2 items-start gap-3 max-[1100px]:grid-cols-1">
+            @for (group of about(); track group.title) {
+              <section [class]="pf.card + ' ' + pf.pad">
+                <h3 [class]="pf.title">{{ group.title }}</h3>
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-4 m-0 max-md:gap-x-4 max-md:gap-y-3.5">
+                  @for (item of group.items; track item.label) {
+                    <div class="min-w-0">
+                      <dt class="text-[9.5px] font-semibold tracking-[.07em] uppercase text-ink-3">{{ item.label }}</dt>
+                      <dd class="mt-1 mb-0 ml-0 text-[12.5px] leading-[1.35] [overflow-wrap:anywhere]">{{ item.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              </section>
+            }
+          </div>
+        }
+        @case ('courses') {
+          @if (!loading()) { <app-apprentice-courses [apprenticeId]="apprenticeId()" [classes]="$any(person().classes ?? [])" /> }
+        }
+        @case ('classes') {
+          <section [class]="pf.card + ' ' + pf.pad">
+            <h3 [class]="pf.title">Turmas</h3>
+            @if (person().classes?.length) {
+              <ul class="flex flex-wrap gap-2 m-0 p-0 list-none">
+                @for (item of person().classes; track $index) { <li><span [class]="tag('b')">{{ item.name }}</span></li> }
+              </ul>
+            } @else { <p class="m-0 text-ink-3">Nenhuma turma vinculada.</p> }
+          </section>
+        }
+        @case ('documents') {
+          <section [class]="pf.card + ' overflow-hidden'">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 max-md:px-4">
+              <div><h3 class="m-0 text-[13px] font-bold text-ink">Documentos</h3><p class="mt-1 mb-0 text-[10.5px] text-ink-3">Arquivos do aprendiz organizados por tipo. Limite de 20 MB por arquivo.</p></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label [class]="ui.btnOutline + ' cursor-pointer'"><input class="sr-only" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp,.xls,.xlsx" (change)="uploadDocuments($event)"><svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v5h14v-5"/></svg>{{ docsUploading() ? 'Enviando…' : 'Enviar arquivos' }}</label>
+              </div>
+            </div>
+            <div class="grid grid-cols-[minmax(220px,1fr)_190px_auto] gap-2 border-b border-line bg-soft/40 px-5 py-3 max-[760px]:grid-cols-1 max-md:px-4">
+              <label class="relative"><svg class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="h-9 w-full rounded-[7px] border border-line bg-card pl-9 pr-3 text-[11.5px] outline-none focus:border-unip" type="search" placeholder="Filtrar documentos" [ngModel]="documentSearch()" (ngModelChange)="documentSearch.set($event || '')"></label>
+              <alg-select-box class="block" label="Tipo" mode="floating-label" size="sm" dropdown-parent="body" [allow-clear]="false" [data]="documentTypes" field-value="id" field-text="text" [ngModel]="documentTypeFilter() || 'all'" (ngModelChange)="documentTypeFilter.set($event === 'all' ? '' : ($event ?? ''))" />
+              <button type="button" [class]="ui.btnIcon" title="Atualizar documentos" (click)="reloadDocuments()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M20 11a8 8 0 10-2 5.3M20 4v7h-7"/></svg></button>
+            </div>
+            @if (docsLoading()) { <div [class]="ui.state"><span [class]="ui.spinner"></span> Carregando documentos…</div> }
+            @else if (docsError()) { <p class="m-0 p-5 text-[11.5px] text-bad">{{ docsError() }}</p> }
+            @else if (filteredDocuments().length) {
+              <div class="overflow-x-auto"><table class="w-full border-collapse text-left text-[11.5px]"><thead><tr class="border-b border-line bg-soft/60 text-[9.5px] uppercase tracking-[.05em] text-ink-3"><th class="px-5 py-2.5 font-semibold">Nome</th><th class="px-3 py-2.5 font-semibold">Tipo</th><th class="px-3 py-2.5 font-semibold">Tamanho</th><th class="px-3 py-2.5 font-semibold">Enviado em</th><th class="px-5 py-2.5 text-right font-semibold">Ações</th></tr></thead><tbody>
+                @for (doc of filteredDocuments(); track doc.id ?? doc.path ?? doc.name) {
+                  <tr class="border-b border-line last:border-b-0 hover:bg-soft/40">
+                    <td class="px-5 py-3"><div class="flex min-w-[220px] items-center gap-3"><span [class]="'grid size-9 shrink-0 place-items-center rounded-lg ' + documentTone(doc)"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path [attr.d]="doc.kind === 'folder' ? 'M3 6h7l2 2h9v11H3z' : 'M6 3h9l4 4v14H6zM14 3v5h5'"/></svg></span><div class="min-w-0"><strong class="block max-w-[440px] truncate text-[12px] font-semibold text-ink" [title]="doc.name">{{ doc.name }}</strong><small class="text-[10px] uppercase text-ink-3">{{ fileExtension(doc) }}</small></div></div></td>
+                    <td class="px-3 py-3"><span [class]="tag('n')">{{ documentTypeLabel(doc.documentType) }}</span></td><td class="whitespace-nowrap px-3 py-3 text-ink-3">{{ doc.size || '—' }}</td><td class="whitespace-nowrap px-3 py-3 text-ink-3">{{ doc.date }}</td>
+                    <td class="px-5 py-3"><div class="flex justify-end gap-1.5"><button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[10.5px]'" (click)="previewDocument(doc)">Visualizar</button><button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Baixar" (click)="downloadDocument(doc)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg></button><button type="button" class="inline-grid size-7 place-items-center rounded-[7px] border border-line bg-card text-bad cursor-pointer hover:border-bad" title="Excluir" (click)="deleteDocument(doc)"><svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button></div></td>
+                  </tr>
+                }
+              </tbody></table></div>
+            } @else { <div class="grid min-h-48 place-items-center p-6 text-center"><div><span class="mx-auto mb-3 grid size-11 place-items-center rounded-xl bg-soft text-ink-3"><svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 6h6l2 2h8v11H4z"/></svg></span><p class="m-0 text-[12px] font-semibold">Nenhum documento encontrado</p><small class="mt-1 block text-[10.5px] text-ink-3">Envie um arquivo ou altere os filtros.</small></div></div> }
+          </section>
+        }
+        @default {
+          @let t = tableFor(tab());
+          @if (summary(); as s) {
+            @if (tab() === 'contracts' && s.contracts.length) {
+              <div class="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1" data-testid="contract-cards">
+                @for (item of s.contracts; track $index) {
+                  @let status = contractStatus($any(item['status']));
+                  <article [class]="pf.card + ' ' + pf.pad + (finished(item['status']) ? ' border-l-4 border-l-bad' : ' border-l-4 border-l-ok')">
+                    <strong class="block text-[12.5px] uppercase">{{ item['partner'] || '—' }}</strong>
+                    <span [class]="tag(status.tone) + ' mt-2 inline-block'">{{ status.label }}</span>
+                    <dl class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 mb-0 text-[11.5px]">
+                      <div><dt class="text-[9.5px] uppercase text-ink-3">Departamento</dt><dd class="m-0">{{ item['department'] || '—' }}</dd></div>
+                      <div><dt class="text-[9.5px] uppercase text-ink-3">Folha ASAM</dt><dd class="m-0">{{ payroll(item['payroll']) }}</dd></div>
+                      <div class="col-span-2"><dt class="text-[9.5px] uppercase text-ink-3">Período</dt><dd class="m-0">{{ date(item['startedAt']) }} até {{ date(item['endedAt']) }}</dd></div>
+                      @if (classNames(item['classes'])) { <div class="col-span-2"><dt class="text-[9.5px] uppercase text-ink-3">Turma(s)</dt><dd class="m-0">{{ classNames(item['classes']) }}</dd></div> }
+                    </dl>
+                  </article>
+                }
+              </div>
+            }
+            @if (tab() === 'schools' && s.schools.length) {
+              <div class="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1" data-testid="school-cards">
+                @for (item of s.schools; track $index) {
+                  <article [class]="pf.card + ' ' + pf.pad">
+                    <strong class="block text-[12.5px] uppercase">{{ item['name'] || '—' }}</strong>
+                    <dl class="grid grid-cols-3 gap-x-4 gap-y-2 mt-3 mb-0 text-[11.5px]">
+                      <div><dt class="text-[9.5px] uppercase text-ink-3">Turma</dt><dd class="m-0">{{ item['class'] || '—' }}</dd></div>
+                      <div><dt class="text-[9.5px] uppercase text-ink-3">Série</dt><dd class="m-0">{{ item['grade'] || '—' }}</dd></div>
+                      <div><dt class="text-[9.5px] uppercase text-ink-3">Ano</dt><dd class="m-0">{{ item['year'] || '—' }}</dd></div>
+                      <div class="col-span-3"><dt class="text-[9.5px] uppercase text-ink-3">Período</dt><dd class="m-0">{{ date(item['startedAt']) }} até {{ date(item['endedAt']) }}</dd></div>
+                    </dl>
+                  </article>
+                }
+              </div>
+            }
+            @if (tab() === 'contacts' && s.contacts.length) {
+              <div class="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1" data-testid="contact-cards">
+                @for (item of s.contacts; track $index) {
+                  <article [class]="pf.card + ' ' + pf.pad">
+                    <strong class="block text-[12.5px] uppercase">{{ item['name'] || '—' }}</strong>
+                    <small class="text-ink-3">{{ item['kinship'] || 'Contato' }}</small>
+                    <dl class="grid gap-y-1.5 mt-3 mb-0 text-[11.5px]">
+                      <div><dt class="inline text-[9.5px] uppercase text-ink-3">E-mail: </dt><dd class="inline m-0">{{ item['email'] || '—' }}</dd></div>
+                      <div><dt class="inline text-[9.5px] uppercase text-ink-3">Telefone: </dt><dd class="inline m-0">{{ item['phone'] || '—' }}</dd></div>
+                      <div><dt class="inline text-[9.5px] uppercase text-ink-3">Celular: </dt><dd class="inline m-0">{{ item['cellPhone'] || '—' }}</dd></div>
+                    </dl>
+                  </article>
+                }
+              </div>
+            }
+          }
+          @if (relationError()) { <p class="m-0 rounded-lg bg-bad-bg p-3 text-[11px] text-bad" role="alert">{{ relationError() }}</p> }
+          <section [class]="pf.card + ' pt-4 px-0 pb-2'">
+            <div class="flex items-center justify-between gap-3 px-5 max-md:px-4"><h3 [class]="pf.title">{{ t.title }}</h3><button type="button" data-testid="relation-add" [class]="ui.btnPrimary + ' min-h-7 px-2.5 text-[10.5px]'" (click)="openRelationEditor(tab())">+ Adicionar</button></div>
+            @for (key of [tab() + ':' + tableVersion()]; track key) {
+              <grid-table [table-key]="'admin-apprentice-' + tab() + '-v2'" [preferences-endpoint]="gridPreferencesUrl('admin-apprentice-' + tab() + '-v2')" theme="default" header-style="board" density="compact" appearance="clean"
+                          [remote]="t.remote" [columns]="t.columns" [per-page]="10" [show-per-page]="false" [show-footer]="true" copyright="Copyright © 2026 ASAM" [persist-cell]="persistFor(tab())"
+                          [emit-row-clicked]="false" [no-data-text]="t.empty">
+                <nifty-grid-column column="actions"><ng-template let-row>
+                  <div class="flex justify-center gap-1.5">
+                    @if (canEdit(tab())) {
+                      <button type="button" data-testid="relation-edit" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Editar" (click)="openRelationEditor(tab(), row)"><svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>
+                    }
+                    <button type="button" data-testid="relation-remove" class="inline-grid size-7 place-items-center rounded-[7px] border border-line bg-card text-bad cursor-pointer hover:border-bad" title="Remover" (click)="deleteRelation(tab(), row)"><svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+                  </div>
+                </ng-template></nifty-grid-column>
+              </grid-table>
+            }
+          </section>
+          @if (tab() === 'occurrences') {
+            <section [class]="pf.card + ' pt-4 px-0 pb-2'" data-testid="contract-notes">
+              <div class="px-5 max-md:px-4"><h3 [class]="pf.title">Ocorrências de contrato</h3></div>
+              @for (key of ['contract-notes:' + tableVersion()]; track key) {
+                <grid-table table-key="admin-apprentice-contract-notes-v1" [preferences-endpoint]="gridPreferencesUrl('admin-apprentice-contract-notes-v1')" theme="default" header-style="board" density="compact" appearance="clean"
+                            [remote]="contractNotes.remote" [columns]="contractNotes.columns" [per-page]="10" [show-per-page]="false" [show-footer]="true" copyright="Copyright © 2026 ASAM"
+                            [emit-row-clicked]="false" no-data-text="Nenhuma ocorrência de contrato." />
+              }
+            </section>
+          }
+        }
+      }
+    </div>

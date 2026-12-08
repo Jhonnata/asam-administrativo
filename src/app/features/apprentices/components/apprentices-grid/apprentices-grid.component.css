@@ -1,0 +1,51 @@
+:host { display: block; min-width: 0; }
+
+.apprentice-cell-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.apprentice-cell-info {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px !important;
+  margin-inline: 8px;
+  flex: 1 1 auto;
+  text-align: left !important;
+}
+
+.apprentice-cell-info > div {
+  min-width: 0;
+  text-align: left;
+}
+
+.apprentice-contract {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  max-width: 120px;
+  align-self: flex-start;
+  margin-left: auto;
+  margin-top: 2px;
+  text-align: right !important;
+}
+
+.apprentice-contract-company {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #94a3b8;
+  font-size: 9px;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apprentice-cell-layout > .nifty-flex-open { flex: 0 0 auto; }

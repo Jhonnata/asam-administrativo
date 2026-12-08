@@ -1,0 +1,72 @@
+<grid-table table-key="admin-apprentices-v3" [preferences-endpoint]="gridPreferencesUrl('admin-apprentices-v3')" user-key="admin-apprentices"
+            theme="default" header-style="board" density="compact"
+            comments-append-to="body" [row-details]="comments"
+            [row-accent]="true" [show-footer]="true" copyright="Copyright © 2026 ASAM" [show-per-page]="true"
+            [show-search]="false" [show-reload]="false"
+            [remote]="remote()" [columns]="columns" [per-page]="15"
+            [per-page-options]="[15, 30, 60]" [persist-cell]="persistCell"
+            [emit-row-clicked]="false" no-data-text="Nenhum aprendiz encontrado.">
+  <div toolbar-left class="flex items-center gap-2 px-1 text-[11px] text-ink-3">
+    <span class="font-semibold text-ink-2">Lista de aprendizes</span>
+  </div>
+
+  <nifty-grid-column column="ra">
+    <ng-template let-row><span [class]="ui.cellPad + (row.ra ? '' : ' ' + ui.cellMuted)">{{ row.ra || '—' }}</span></ng-template>
+  </nifty-grid-column>
+
+  <nifty-grid-column column="apprentice">
+    <ng-template let-row>
+      <div class="nifty-flex-cell-inner-npad">
+        <div class="nifty-flex-cell-inner-space-between apprentice-cell-layout">
+          <div class="nifty-flex-inner-text mx-2 apprentice-cell-info">
+            @if (row.photoThumbUrl || row.photoUrl) {
+              <img class="size-8 shrink-0 rounded-md object-cover" [src]="row.photoThumbUrl || row.photoUrl" [alt]="'Foto de ' + (row.socialName || row.name)">
+            } @else {
+              <span [class]="ui.cellAvatar + ' size-8 shrink-0 rounded-md'" aria-hidden="true">{{ initials(row.name) }}</span>
+            }
+            <div class="min-w-0 flex-1">
+              <strong class="block truncate text-[11.5px] font-semibold text-ink" [title]="row.name">{{ row.socialName || row.name }}</strong>
+              <div class="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] text-ink-3">
+                <span class="shrink-0">CPF {{ formatCpf(row.cpf) }}</span>
+                @if (row.email) { <span class="shrink-0">·</span><span class="truncate" [title]="row.email">{{ row.email }}</span> }
+              </div>
+            </div>
+            @if (contractInfo(row); as contract) {
+              <div class="apprentice-contract" [title]="contract.partner">
+                <span [class]="tag(contract.tone)">{{ contract.label }}</span>
+                @if (contract.partner) { <small class="apprentice-contract-company">{{ contract.partner }}</small> }
+              </div>
+            }
+          </div>
+          <div class="nifty-flex-open" role="button" tabindex="0" [attr.aria-label]="'Abrir perfil de ' + (row.socialName || row.name)"
+               (click)="$event.stopPropagation(); open(row)" (keydown.enter)="open(row)">
+            <div class="nifty-flex-open-content-wrapper"><div class="psi-fit-to nfo-icon"></div><span class="nifty-flex-title">Perfil</span></div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </nifty-grid-column>
+
+  <nifty-grid-column column="classes">
+    <ng-template let-row>
+      <button type="button" class="border-0 bg-transparent px-2 font-[inherit] cursor-pointer" (click)="$event.stopPropagation(); showClasses(row)">
+        @if (row.classes?.length) { <span class="inline-flex items-center gap-1" [title]="classNames(row)"><span [class]="tag('b') + ' max-w-[120px] truncate'">{{ row.classes[0].name }}</span>@if (row.classes.length > 1) { <span [class]="tag('n')">+{{ row.classes.length - 1 }}</span> }</span> }
+        @else { <span class="text-ink-3">—</span> }
+      </button>
+    </ng-template>
+  </nifty-grid-column>
+
+  <nifty-grid-column column="actions">
+    <ng-template let-row>
+      <div class="flex items-center justify-center gap-1.5 px-1">
+        <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Documentos" aria-label="Abrir documentos do aprendiz" (click)="$event.stopPropagation(); openDocuments(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 10h18"/></svg></button>
+        <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Editar" aria-label="Editar aprendiz" (click)="$event.stopPropagation(); edit(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20h9"/><path d="m16.5 3.5 4 4L9 19l-5 1 1-5L16.5 3.5Z"/></svg></button>
+        <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Currículo" aria-label="Abrir currículo do aprendiz" (click)="$event.stopPropagation(); openResume(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h4M8 12h7M8 16h7"/></svg></button>
+        @if (row.cellPhone) {
+          <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Abrir WhatsApp" aria-label="Abrir WhatsApp do aprendiz" (click)="$event.stopPropagation(); openWhatsApp(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path d="M20 11.5a8 8 0 01-11.8 7L4 20l1.5-4A8 8 0 1120 11.5zM9 8c.5 3 2 4.5 5 5l1-1 2 1.5c-.5 2-2 2.5-3.5 2-3.5-1-6-3.5-7-7C6 7 6.5 5.5 8.5 5L10 7z"/></svg></button>
+        }
+        <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Ficha completa" aria-label="Gerar a ficha completa do aprendiz" data-testid="apprentice-record" (click)="$event.stopPropagation(); printRecord(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 01-2-2v-5h18v5a2 2 0 01-2 2h-2M7 14h10v7H7z"/></svg></button>
+      </div>
+    </ng-template>
+  </nifty-grid-column>
+</grid-table>

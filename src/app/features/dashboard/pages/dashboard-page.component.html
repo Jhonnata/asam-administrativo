@@ -1,0 +1,143 @@
+@if (dashboard.loading() && !dashboard.loaded()) {
+  <div [class]="ui.state" role="status"><div [class]="ui.spinner"></div><p>Carregando indicadores…</p></div>
+} @else {
+  <section class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4 max-md:mb-3.5 max-md:pb-3" aria-label="Resumo do painel">
+    <div class="min-w-0">
+      <p class="mb-1 text-[10px] font-bold uppercase tracking-[.14em] text-unip">ASAM · Painel administrativo</p>
+      <h2 class="m-0 text-[21px] font-bold leading-tight tracking-[-.025em] text-ink max-md:text-[18px]">Visão geral</h2>
+      <p class="mt-1 mb-0 text-[12px] text-ink-3">Indicadores e acompanhamentos disponíveis para {{ profile.roleName() }}.</p>
+    </div>
+    <span [class]="tag(profile.isPreviewing() ? 'a' : 'b')">{{ profile.role() }} · {{ profile.roleName() }}</span>
+  </section>
+
+  @if (dashboard.error(); as error) {
+    <div [class]="ui.warning" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" [class]="ui.btnOutline" (click)="reload()" [disabled]="dashboard.loading()">Recarregar</button>
+    </div>
+  }
+
+  @if (kpis().length) {
+    <section [class]="kpiGrid(kpis().length)" [style.--kpi-cols]="kpis().length" aria-label="Indicadores principais">
+      @for (kpi of kpis(); track kpi.id) {
+        <app-kpi-card [label]="kpi.label" [value]="kpi.value" [sub]="kpi.sub" [trend]="kpi.trend" [trendDir]="kpi.trendDir"
+                      [icon]="kpi.icon" [iconBg]="kpi.iconBg" [iconColor]="kpi.iconColor" [valColor]="kpi.valColor" />
+      }
+    </section>
+  }
+
+  <div class="bg-unip-light rounded-[7px] py-2.5 px-3.5 flex items-start gap-2 text-[12px] text-unip mb-3.5 max-md:py-[9px] max-md:px-3 max-md:text-[11.5px] max-md:mb-2.5">
+    <svg class="size-3.5 shrink-0 mt-px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+    <span>
+      <strong>{{ profile.roleName() }}:</strong> {{ profile.profile()?.description ?? 'Indicadores disponíveis para o seu perfil.' }}
+      @if (profile.isPreviewing()) { Você está vendo uma <strong>prévia</strong> deste perfil; os dados respeitam as suas permissões. }
+    </span>
+  </div>
+
+  @if (kpis().length || panels().length || shortcuts().length) {
+    <div [class]="mainPanel() ? grid3 : eqGrid(1)">
+      @if (showModuleChart()) {
+        <section [class]="ui.card">
+          <div [class]="ui.cardHead">
+            <div><div [class]="ui.cardTitle">Visão por módulo</div><div [class]="ui.cardSub">Volume de registros disponíveis para este perfil</div></div>
+            @if (shortcuts()[0]; as link) {
+              <a [class]="ui.btnLink" [routerLink]="link.route" [queryParams]="link.queryParams">{{ link.title }} →</a>
+            }
+          </div>
+          <div [class]="ui.cardBody"><div echarts [options]="moduleChart()" style="height: 240px"></div></div>
+        </section>
+      } @else {
+        <section [class]="ui.card">
+          <div [class]="ui.cardHead">
+            <div><div [class]="ui.cardTitle">Acesso rápido</div><div [class]="ui.cardSub">Listas e acompanhamentos do perfil {{ profile.roleName() }}</div></div>
+          </div>
+          <div [class]="ui.cardBody">
+            @if (shortcuts().length) {
+              <div class="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2.5 max-md:grid-cols-[minmax(0,1fr)] max-md:gap-2">
+                @for (item of shortcuts(); track item.title) {
+                  <a class="flex flex-col gap-2.5 p-3.5 border border-line rounded-[9px] bg-soft text-ink no-underline [transition:border-color_.15s,background_.15s,box-shadow_.15s] hover:border-unip/30 hover:bg-white hover:shadow-[0_4px_14px_rgba(15,23,42,.06)] max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:p-3"
+                     [routerLink]="item.route" [queryParams]="item.queryParams">
+                    <span class="size-8 rounded-[8px] grid place-items-center [&_svg]:size-4 max-md:row-span-2" [style.background]="item.bg" [style.color]="item.color">
+                      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        @switch (item.icon) {
+                          @case ('filter') { <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z"/> }
+                          @case ('calendar') { <rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/> }
+                          @case ('users') { <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a6.5 6.5 0 0113 0v1M16 4.5a3.5 3.5 0 010 7M18 14a5 5 0 013.5 5v1"/> }
+                          @default { <path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14v7"/><path d="M6 11.5v4.5c0 1 2.7 3 6 3s6-2 6-3v-4.5"/> }
+                        }
+                      </svg>
+                    </span>
+                    <strong class="text-[12.5px] font-bold max-md:flex-1 max-md:min-w-0">{{ item.title }}</strong>
+                    <small class="-mt-1.5 text-ink-3 text-[11px] leading-[1.45] max-md:order-3 max-md:w-full max-md:m-0 max-md:pl-11">{{ item.detail }}</small>
+                    <em class="mt-auto text-unip text-[11.5px] not-italic font-semibold max-md:m-0">Abrir →</em>
+                  </a>
+                }
+              </div>
+            } @else {
+              <div echarts [options]="moduleChart()" style="height: 220px"></div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (mainPanel(); as panel) {
+        <ng-container *ngTemplateOutlet="donut; context: {$implicit: panel}" />
+      }
+    </div>
+
+    <div [class]="eqGrid(bottomCols())" [style.--cols]="bottomCols()">
+      @for (panel of otherPanels(); track panel.id) {
+        <ng-container *ngTemplateOutlet="donut; context: {$implicit: panel}" />
+      }
+
+      <section [class]="ui.card">
+        <div [class]="ui.cardHead">
+          <div><div [class]="ui.cardTitle">Pontos de atenção</div><div [class]="ui.cardSub">O que pede acompanhamento agora</div></div>
+          @if (attention().length) {<span [class]="tag('n')">{{ attention().length }}</span>}
+        </div>
+        @if (attention().length) {
+          <ul class="list-none m-0 p-0 max-h-[380px] overflow-auto max-md:max-h-none!" style="max-height: 240px">
+            @for (item of attention(); track item.text) {
+              <li class="flex gap-2.5 items-start py-[9px] px-[18px] border-t border-chip first:border-t-0 text-[12px] text-ink max-md:py-2.5 max-md:px-3.5">
+                <span [class]="dot(item.level)"></span>
+                <span class="flex-1 min-w-0">{{ item.text }}<small class="block text-ink-3 text-[10.5px] mt-px">{{ levelLabel(item.level) }} · {{ item.detail }}</small></span>
+                @if (item.route) {<a [class]="ui.btnLink" [routerLink]="item.route" [queryParams]="item.queryParams">Ver →</a>}
+              </li>
+            }
+          </ul>
+        } @else {
+          <div [class]="ui.empty">Nenhum ponto de atenção no momento.</div>
+        }
+      </section>
+    </div>
+  } @else {
+    <section [class]="ui.card">
+      <div [class]="ui.empty">
+        <strong class="block mb-1 text-ink">Nenhum indicador disponível</strong>
+        O painel de {{ profile.roleName() }} ainda não possui dados liberados para o seu acesso.
+      </div>
+    </section>
+  }
+}
+
+<ng-template #donut let-panel>
+  <section [class]="ui.card">
+    <div [class]="ui.cardHead"><div><div [class]="ui.cardTitle">{{ panel.title }}</div><div [class]="ui.cardSub">{{ panel.sub }}</div></div></div>
+    <div [class]="ui.cardBody">
+      <!-- rosca e legenda lado a lado; empilham quando o cartão fica estreito (container query do cartão) -->
+      <div class="flex gap-4 items-center @max-[341px]/card:flex-col @max-[341px]/card:gap-3">
+        <div echarts [options]="panel.option" class="w-[clamp(120px,40%,160px)] aspect-square h-auto shrink-0 @max-[341px]/card:w-[150px]"></div>
+        <div class="flex flex-col gap-2 flex-1 min-w-0 @max-[341px]/card:w-full">
+          @for (item of panel.items; track item.name) {
+            <div class="flex items-center gap-[7px] text-[11.5px] text-ink-2">
+              <i class="size-2.5 rounded-[3px] shrink-0" [style.background]="item.color"></i>
+              <span class="flex-1 min-w-14 truncate">{{ item.name }}</span>
+              <strong class="text-ink text-[12px]">{{ fmtNum(item.value) }}</strong>
+              <em class="min-w-[38px] text-ink-3 text-[10.5px] not-italic text-right">{{ item.pct }}</em>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</ng-template>

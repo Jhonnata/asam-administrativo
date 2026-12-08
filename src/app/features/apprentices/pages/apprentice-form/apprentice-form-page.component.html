@@ -1,0 +1,94 @@
+<div class="mx-auto max-w-[1380px]">
+  <a class="mb-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip" routerLink="/aprendizes">
+    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Voltar para aprendizes
+  </a>
+
+  <form class="grid grid-cols-[minmax(0,1fr)_260px] items-start gap-3 max-[1050px]:grid-cols-1" [formGroup]="form" (ngSubmit)="save()">
+    <!-- "Possui …?" do legado: marcador que libera o texto -->
+    <ng-template #flagField let-field="field" let-label="label" let-placeholder="placeholder">
+      <div class="flag-field">
+        <label class="flag-field__check" [title]="label"><input type="checkbox" [checked]="isFlagged(field)" (change)="setFlag(field, $any($event.target).checked)" [attr.data-testid]="'flag-' + field"><span>{{ label }}</span></label>
+        <input type="text" [formControlName]="field" [placeholder]="isFlagged(field) ? placeholder : 'Não'" [readonly]="!isFlagged(field)" [attr.data-testid]="'field-' + field">
+      </div>
+    </ng-template>
+    <div class="flex min-w-0 flex-col gap-3">
+      <section class="form-card">
+        <header class="form-card__header"><h2>Informações básicas</h2><p>Identificação e meios de contato do aprendiz.</p></header>
+        <div class="form-card__body"><div class="form-grid">
+          <div class="col-span-2 max-md:col-span-1"><alg-input mode="floating-label" label="Nome completo *" formControlName="name" autocomplete="name" /></div>
+          <div><alg-input mode="floating-label" label="Nome social" formControlName="socialName" /></div><div><alg-input mode="floating-label" label="Matrícula (RA)" formControlName="ra" /></div>
+          <div><alg-input mode="floating-label" label="CPF *" formControlName="cpf" inputmode="numeric" /></div><div><alg-input mode="floating-label" label="E-mail *" type="email" formControlName="email" autocomplete="email" /></div>
+          <div><alg-input mode="floating-label" label="Data de nascimento *" type="date" formControlName="birthdate" /></div>
+          <div class="field"><alg-select-box mode="floating-label" label="Estado civil" formControlName="maritalStatus" dropdown-parent="body" field-value="id" field-text="name" [data]="maritalStatuses()" data-testid="apprentice-marital" /></div>
+          <div class="field"><alg-select-box mode="floating-label" label="Cor / Raça" formControlName="race" dropdown-parent="body" field-value="id" field-text="text" [data]="races" data-testid="apprentice-race" /></div>
+          <div class="field"><alg-select-box mode="floating-label" label="Gênero *" formControlName="gender" dropdown-parent="body" field-value="id" field-text="text" [data]="genders" data-testid="apprentice-gender" /></div>
+          <div class="field"><alg-select-box mode="floating-label" label="Gênero de nascimento" formControlName="birthGender" dropdown-parent="body" field-value="id" field-text="text" [data]="birthGenders" data-testid="apprentice-birth-gender" /></div>
+          <ng-container *ngTemplateOutlet="flagField; context: { field: 'lgbt', label: 'LGBTQIA+?', placeholder: 'Informe' }" />
+          <ng-container *ngTemplateOutlet="flagField; context: { field: 'disability', label: 'Possui deficiência?', placeholder: 'Qual deficiência?' }" />
+          <div><alg-input mode="floating-label" label="Nacionalidade" formControlName="nationality" /></div><div><alg-input mode="floating-label" label="Naturalidade" formControlName="birthPlace" /></div>
+          <div class="field"><alg-select-box mode="floating-label" label="Escolaridade" formControlName="education" dropdown-parent="body" field-value="id" field-text="name" [filter]="true" [data]="educations()" /></div>
+          <div><alg-input mode="floating-label" label="Telefone" formControlName="phone" inputmode="tel" /></div><div><alg-input mode="floating-label" label="Celular" formControlName="cellPhone" inputmode="tel" /></div>
+          <label class="checkbox-field"><input type="checkbox" formControlName="activated"><strong>Cadastro ativo</strong></label>
+        </div></div>
+      </section>
+
+      <section class="form-card"><header class="form-card__header"><h2>Documentos</h2><p>Documentos de identificação e trabalho.</p></header><div class="form-card__body"><div class="form-grid">
+        <div><alg-input mode="floating-label" label="CTPS" formControlName="ctps" /></div><div><alg-input mode="floating-label" label="Título de eleitor" formControlName="voterTitle" /></div><div><alg-input mode="floating-label" label="Reservista" formControlName="reservist" /></div>
+        <div><alg-input mode="floating-label" label="RG" formControlName="rg" /></div><div><alg-input mode="floating-label" label="Órgão emissor" formControlName="rgIssuer" /></div><div><alg-input mode="floating-label" label="UF do RG" maxlength="2" formControlName="rgState" /></div><div><alg-input mode="floating-label" label="Emissão do RG" type="date" formControlName="rgIssueDate" /></div>
+      </div></div></section>
+
+      <section class="form-card"><header class="form-card__header"><h2>Filiação</h2></header><div class="form-card__body"><div class="form-grid">
+        <div><alg-input mode="floating-label" label="Nome da mãe" formControlName="motherName" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Estado civil da mãe" formControlName="motherMaritalStatus" dropdown-parent="body" field-value="id" field-text="name" [data]="maritalStatuses()" /></div>
+        <div><alg-input mode="floating-label" label="Telefone da mãe" formControlName="motherPhone" /></div><div><alg-input mode="floating-label" label="Profissão da mãe" formControlName="motherWork" /></div>
+        <div><alg-input mode="floating-label" label="Nome do pai" formControlName="fatherName" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Estado civil do pai" formControlName="fatherMaritalStatus" dropdown-parent="body" field-value="id" field-text="name" [data]="maritalStatuses()" /></div>
+        <div><alg-input mode="floating-label" label="Telefone do pai" formControlName="fatherPhone" /></div><div><alg-input mode="floating-label" label="Profissão do pai" formControlName="fatherWork" /></div>
+      </div></div></section>
+
+      <section class="form-card"><header class="form-card__header"><h2>Endereço</h2><p>Ao completar o CEP, o endereço é preenchido automaticamente.</p></header><div class="form-card__body"><div class="form-grid">
+        <div><alg-input mode="floating-label" label="CEP" formControlName="zip" (focusout)="lookupZip()" data-testid="apprentice-zip" />@if (cepMessage()) { <small class="mt-1 block text-[10.5px] text-bad">{{ cepMessage() }}</small> }</div>
+        <div><alg-input mode="floating-label" label="Endereço" formControlName="address" /></div><div><alg-input mode="floating-label" label="Número" formControlName="addressNumber" /></div>
+        <div><alg-input mode="floating-label" label="Bairro / Distrito" formControlName="addressDistrict" /></div><div><alg-input mode="floating-label" label="Complemento" formControlName="addressComplement" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Estado" formControlName="addressState" dropdown-parent="body" field-value="abbreviation" field-text="name" [filter]="true" [data]="states()" data-testid="apprentice-state" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Cidade" formControlName="addressCity" dropdown-parent="body" field-value="name" field-text="name" [filter]="true" [data]="cities()" data-testid="apprentice-city" /></div>
+        <div class="col-span-2 max-md:col-span-1"><app-floating-textarea label="Observações" formControlName="addressObs" /></div>
+      </div></div></section>
+
+      <section class="form-card"><header class="form-card__header"><h2>Áreas de interesse</h2><p>Escolha nas listas; em interesse e estudo também dá para digitar uma opção nova.</p></header><div class="form-card__body"><div class="form-grid">
+        @for (item of [{ field: 'interestArea', label: 'Área de interesse' }, { field: 'studyArea', label: 'Área de estudo' }, { field: 'weekendAvailability', label: 'Disponibilidade fim de semana' }]; track item.field) {
+          <div class="field" [class.col-span-2]="item.field === 'weekendAvailability'">
+            <alg-select-box mode="floating-label" [label]="item.label" [formControlName]="item.field" [multiple]="true" [filter]="true" dropdown-parent="body" field-value="id" field-text="text" [data]="$any(listOptions())[item.field]" [attr.data-testid]="'apprentice-' + item.field" />
+            @if (tagFields.includes($any(item.field))) {
+              <div class="tag-add"><input type="text" placeholder="Nova opção" [ngModel]="tagDraft()[item.field] ?? ''" [ngModelOptions]="{ standalone: true }" (ngModelChange)="setTagDraft(item.field, $event)" (keydown.enter)="addTag($any(item.field), $event)" [attr.data-testid]="'tag-' + item.field"><button type="button" [class]="ui.btnOutline + ' min-h-8 px-2.5 text-[10.5px]'" (click)="addTag($any(item.field))">Adicionar</button></div>
+            }
+          </div>
+        }
+      </div></div></section>
+
+      <section class="form-card"><header class="form-card__header"><h2>Perfil socioeconômico</h2></header><div class="form-card__body"><div class="form-grid">
+        <ng-container *ngTemplateOutlet="flagField; context: { field: 'healthProblems', label: 'Possui doenças limitadoras?', placeholder: 'Quais?' }" />
+        <div class="field"><alg-select-box mode="floating-label" label="Convênio médico?" formControlName="medicalInsurance" dropdown-parent="body" field-value="id" field-text="text" [data]="yesNo" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Possui coleta de lixo?" formControlName="garbageCollection" dropdown-parent="body" field-value="id" field-text="text" [data]="yesNo" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Possui rede de esgoto?" formControlName="sewerageSystem" dropdown-parent="body" field-value="id" field-text="text" [data]="yesNo" data-testid="apprentice-sewerage" /></div>
+        <ng-container *ngTemplateOutlet="flagField; context: { field: 'easyAccess', label: 'Possui acesso fácil?', placeholder: 'Descreva' }" />
+        <div><alg-input mode="floating-label" label="Chefe da família" formControlName="headFamily" placeholder="ex.: Pai" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Formação do chefe da família" formControlName="educationHeadFamily" dropdown-parent="body" field-value="id" field-text="name" [filter]="true" [data]="educations()" /></div>
+        <div><alg-input mode="floating-label" label="Número de pessoas" type="number" min="0" formControlName="numberOfPeople" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Renda familiar" formControlName="familyIncome" dropdown-parent="body" field-value="id" field-text="text" [data]="familyIncomes" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Tipo de moradia" formControlName="typeHousing" dropdown-parent="body" field-value="id" field-text="text" [data]="housings" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Zona" formControlName="zona" dropdown-parent="body" field-value="id" field-text="text" [data]="zones" /></div>
+        <div><alg-input mode="floating-label" label="NIS" formControlName="nis" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Benefícios" formControlName="benefit" [multiple]="true" dropdown-parent="body" field-value="id" field-text="text" [data]="listOptions().benefit" data-testid="apprentice-benefit" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Tipo de encaminhamento" formControlName="forwardingType" dropdown-parent="body" field-value="id" field-text="text" [data]="forwardings" /></div>
+        <div class="field"><alg-select-box mode="floating-label" label="Impacto social" formControlName="socialImpact" [multiple]="true" dropdown-parent="body" field-value="id" field-text="text" [data]="listOptions().socialImpact" data-testid="apprentice-social-impact" /></div>
+        <div><alg-input mode="floating-label" label="CRAS" formControlName="cras" /></div>
+      </div></div></section>
+    </div>
+
+    <aside class="sticky top-3 flex flex-col gap-3 max-[1050px]:static">
+      <section class="form-card p-4"><h3 class="m-0 text-[13px] font-bold">{{ editing() ? 'Editar aprendiz' : 'Novo aprendiz' }}</h3><p class="mt-1 mb-4 text-[10.5px] leading-4 text-ink-3">Os campos marcados com * são obrigatórios.@if (editing()) { A escolaridade não muda depois do cadastro. }</p>@if (message()) { <p [class]="'mb-3 rounded-lg p-3 text-[11px] ' + (saved() ? 'bg-teal-pale text-teal' : 'bg-bad-bg text-bad')" data-testid="apprentice-form-message">{{ message() }}</p> }<button type="submit" [class]="ui.btnPrimary + ' w-full'" [disabled]="saving()" data-testid="apprentice-save">{{ saving() ? 'Salvando…' : 'Salvar aprendiz' }}</button><a [class]="ui.btnOutline + ' mt-2 w-full no-underline'" routerLink="/aprendizes">Cancelar</a></section>
+      @if (editing()) { <section class="form-card p-4"><h3 class="m-0 text-[12px] font-bold">Foto do aprendiz</h3><label class="mt-3 grid min-h-28 cursor-pointer place-items-center rounded-lg border-2 border-dashed border-line bg-soft p-4 text-center hover:border-unip"><input class="sr-only" type="file" accept="image/*" (change)="selectPhoto($event)"><span class="text-[11px] text-ink-3">{{ photo()?.name || 'Selecionar uma imagem' }}</span></label>@if (photo()) { <button type="button" [class]="ui.btnOutline + ' mt-2 w-full'" (click)="uploadPhoto()">Enviar foto</button> }</section> }
+    </aside>
+  </form>
+</div>

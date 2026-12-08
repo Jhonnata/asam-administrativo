@@ -1,0 +1,15 @@
+<section class="sticky top-3 min-w-0 overflow-hidden rounded-[10px] border border-line bg-card max-[1150px]:static">
+  <header class="flex items-center justify-between border-b border-line px-5 py-3"><div><h2 class="m-0 text-[13px] font-bold">Pré-visualização</h2><p class="mt-0.5 mb-0 text-[10px] text-ink-3">Formato A4</p></div><button type="button" [class]="ui.btnOutline" (click)="printRequested.emit()">Imprimir / Salvar PDF</button></header>
+  <div class="max-h-[calc(100vh-190px)] overflow-auto bg-[#eef1f5] p-5 max-[1150px]:max-h-none">
+    <article id="resume-print-area" class="mx-auto min-h-[900px] w-full max-w-[760px] bg-white shadow-lg" [attr.data-theme]="resume().selectedTheme">
+      <header class="resume-header"><h1>{{ resume().data.personal.fullName || resume().apprenticeName || 'Nome do aprendiz' }}</h1><p>{{ resume().data.personal.jobTitle || 'Objetivo profissional' }}</p><div><span>{{ resume().data.personal.email }}</span><span>{{ resume().data.personal.phone }}</span><span>{{ resume().data.personal.address }}</span></div></header>
+      <div class="resume-body">
+        @if (resume().data.summary) { <section><h2>Perfil profissional</h2><p>{{ resume().data.summary }}</p></section> }
+        @if (resume().data.experiences.length) { <section><h2>Experiência</h2>@for (item of resume().data.experiences; track $index) { <div class="resume-item"><div><strong>{{ item.position }}</strong><span>{{ item.period }}</span></div><h3>{{ item.company }}</h3><p>{{ item.description }}</p></div> }</section> }
+        @if (resume().data.education.academic.length) { <section><h2>Formação</h2>@for (item of resume().data.education.academic; track $index) { <div class="resume-item"><strong>{{ item.course || item.level }}</strong><p>{{ item.institution }} · {{ item.year }}</p></div> }</section> }
+        @if (resume().data.skills.length) { <section><h2>Competências</h2><div class="skills">@for (item of resume().data.skills; track item) { <span>{{ item }}</span> }</div></section> }
+        @if (resume().data.additionalInfo) { <section><h2>Informações adicionais</h2><p>{{ resume().data.additionalInfo }}</p></section> }
+      </div>
+    </article>
+  </div>
+</section>

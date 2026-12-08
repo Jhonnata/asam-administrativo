@@ -1,0 +1,11 @@
+<div class="mx-auto max-w-[1500px]">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <a class="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip" [routerLink]="['/aprendizes', apprenticeId]"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Voltar para o perfil</a>
+    <div class="flex gap-2"><button type="button" [class]="ui.btnOutline" (click)="newResume()">+ Novo currículo</button><button type="button" [class]="ui.btnPrimary" [disabled]="saving()" (click)="save()">{{ saving() ? 'Salvando…' : 'Salvar currículo' }}</button></div>
+  </div>
+  @if (message()) { <p class="mb-3 rounded-lg bg-unip-light p-3 text-[11px] text-unip">{{ message() }}</p> }
+  <div class="grid grid-cols-[minmax(480px,.9fr)_minmax(520px,1.1fr)] items-start gap-3 max-[1150px]:grid-cols-1">
+    <app-resume-editor [resume]="resume" [resumes]="resumes()" (selected)="selectResume($event)" (deleteRequested)="deleteResume()" />
+    <app-resume-preview [resume]="resume" (printRequested)="print()" />
+  </div>
+</div>

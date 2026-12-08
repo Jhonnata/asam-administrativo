@@ -1,0 +1,114 @@
+@let c = cls();
+<aside [class]="c.aside" aria-label="Menu">
+  <div [class]="c.logo">
+    <div [class]="c.logoMark">A</div>
+    <span [class]="c.logoText">
+      <span [class]="c.logoName">ASAM</span>
+      <span [class]="c.logoSub">Administrativo</span>
+    </span>
+    <button type="button" [class]="c.toggle" (click)="layout.toggle()"
+            [attr.aria-label]="mini() ? 'Expandir menu' : layout.overlay() ? 'Fechar menu' : 'Recolher menu'" [title]="mini() ? 'Expandir menu' : layout.overlay() ? 'Fechar menu' : 'Recolher menu'">
+      <svg [class]="c.toggleIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+  </div>
+
+  <!-- filtro do menu: no recolhido vira uma lupa que expande o menu e foca o campo -->
+  @if (mini()) {
+    <button type="button" [class]="c.searchMini" data-tip="Filtrar menu" aria-label="Filtrar menu" (click)="openSearch()">
+      <svg [class]="c.icon(0)" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+  } @else {
+    <div [class]="c.search" role="search">
+      <svg [class]="c.searchIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input #search type="search" [class]="c.searchInput" placeholder="Filtrar menu" aria-label="Filtrar menu" autocomplete="off" [value]="query()"
+             (input)="query.set($any($event.target).value)" (keydown.escape)="clearSearch($event)" (keydown.enter)="openFirst()" />
+      @if (query()) {
+        <button type="button" [class]="c.searchClear" aria-label="Limpar filtro" (click)="query.set(''); search.focus()">×</button>
+      }
+    </div>
+  }
+
+  <nav [class]="c.nav" (mouseleave)="scheduleClose()" (mouseenter)="cancelClose()">
+    @if (filtering() && !filtered().length) {
+      <p [class]="c.empty">Nenhum item para “{{ query() }}”.</p>
+    }
+    @for (group of filtered(); track group.id; let first = $first) {
+      <div [class]="c.group(first)">
+        <div [class]="c.label">{{ group.category }}</div>
+        @for (item of group.items; track item.id) {
+          <ng-container *ngTemplateOutlet="node; context: {$implicit: item, siblings: topItems(), level: 0, flyout: false}" />
+        }
+      </div>
+    }
+  </nav>
+
+  @if (showProfile()) {
+  <div [class]="c.user" data-testid="sidebar-profile">
+    <div [class]="c.avatar" [title]="userName()">{{ initials() }}</div>
+    <div [class]="c.userInfo">
+      <div [class]="c.userName" [title]="userName()">{{ userName() }}</div>
+      <div [class]="c.userRole">{{ roleName() }}</div>
+    </div>
+    <button type="button" [class]="c.logout" (click)="logout.emit()" title="Sair" aria-label="Sair">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    </button>
+  </div>
+  }
+</aside>
+
+<!-- submenu do modo recolhido, ao lado do ícone -->
+@if (mini() && flyoutNode(); as item) {
+  <div [class]="c.flyout" [style.top.px]="layout.flyout()?.top" [style.left.px]="layout.flyout()?.left" role="menu" [attr.aria-label]="item.title"
+       (mouseenter)="cancelClose()" (mouseleave)="scheduleClose()">
+    <span [class]="c.flyoutArrow" aria-hidden="true"></span>
+    <div [class]="c.flyoutTitle">{{ item.title }} @if (item.badge) {<span [class]="c.badge({ level: 1, flyout: true, warn: item.badgeTone === 'warn' })">{{ item.badge }}</span>}</div>
+    @for (child of item.children; track child.id) {
+      <ng-container *ngTemplateOutlet="node; context: {$implicit: child, siblings: item.children, level: 1, flyout: true}" />
+    }
+  </div>
+}
+
+<!-- um item do menu, em qualquer nível -->
+<ng-template #node let-item let-siblings="siblings" let-level="level" let-flyout="flyout">
+  @if (item.children.length) {
+    @let open = mini() && level === 0 ? layout.flyout()?.id === item.id : isOpen(item);
+    <button type="button" [class]="c.item({ level, flyout, group: true, on: layout.contains(item), open })"
+            [style.--lvl]="level" [attr.aria-expanded]="open" [attr.data-tip]="item.title"
+            (click)="toggle(item, siblings, level, $event)" (mouseenter)="hover(item, level, $event)">
+      <ng-container *ngTemplateOutlet="icon; context: {$implicit: item.icon, level, flyout, on: layout.contains(item)}" />
+      <span [class]="c.text(level, flyout)">{{ item.title }}</span>
+      @if (item.badge) {<span [class]="c.badge({ level, flyout, warn: item.badgeTone === 'warn' })">{{ item.badge }}</span>}
+      <svg [class]="c.caret({ level, flyout, group: true, on: false, open })" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    @if (!mini() || level > 0) {
+      <div [class]="c.sub(isOpen(item))" [attr.inert]="isOpen(item) ? null : ''">
+        <div [class]="c.subInner(isOpen(item))">
+          @for (child of item.children; track child.id) {
+            <ng-container *ngTemplateOutlet="node; context: {$implicit: child, siblings: item.children, level: level + 1, flyout}" />
+          }
+        </div>
+      </div>
+    }
+  } @else if (item.pending) {
+    <span [class]="c.item({ level, flyout, group: false, on: false, open: false }) + ' opacity-50 cursor-not-allowed'" [style.--lvl]="level" [attr.data-tip]="item.title + ' (em breve)'"
+          aria-disabled="true" title="Ainda não migrado: continua no admin antigo" (mouseenter)="hover(item, level, $event)">
+      <ng-container *ngTemplateOutlet="icon; context: {$implicit: item.icon, level, flyout, on: false}" />
+      <span [class]="c.text(level, flyout)">{{ item.title }}</span>
+      <span [class]="c.badge({ level, flyout, warn: false })">em breve</span>
+    </span>
+  } @else {
+    <a [class]="c.item({ level, flyout, group: false, on: layout.isActive(item), open: false })" [style.--lvl]="level" [attr.data-tip]="item.title"
+       [attr.aria-current]="layout.isActive(item) ? 'page' : null"
+       [routerLink]="item.route" [queryParams]="item.queryParams ?? undefined" (click)="navigated($event)" (mouseenter)="hover(item, level, $event)">
+      <ng-container *ngTemplateOutlet="icon; context: {$implicit: item.icon, level, flyout, on: layout.isActive(item)}" />
+      <span [class]="c.text(level, flyout)">{{ item.title }}</span>
+      @if (item.badge) {<span [class]="c.badge({ level, flyout, warn: item.badgeTone === 'warn' })">{{ item.badge }}</span>}
+    </a>
+  }
+</ng-template>
+
+<ng-template #icon let-name let-level="level" let-flyout="flyout" let-on="on">
+  @if (name) {<i [class]="name + ' ' + c.icon(level, flyout)" aria-hidden="true"></i>}
+  @else if (level > 0) {<span [class]="c.dot(on)" aria-hidden="true"></span>}
+  @else {<i [class]="'pli-information ' + c.icon(level, flyout)" aria-hidden="true"></i>}
+</ng-template>

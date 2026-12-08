@@ -1,0 +1,8 @@
+/* Ajustes do toastui ao visual do admin (fonte, borda e cores do tema). */
+.app-markdown .toastui-editor-defaultUI { border-color: var(--color-line); border-radius: 7px; font-family: inherit; }
+.app-markdown .toastui-editor-contents { font-family: inherit; font-size: 13px; color: var(--color-ink); }
+.app-markdown .toastui-editor-contents h1, .app-markdown .toastui-editor-contents h2 { border-bottom: 0; color: var(--color-ink); }
+.app-markdown .toastui-editor-contents h2 { font-size: 1.15rem; line-height: 1.4; margin: .4rem 0; }
+.app-markdown .toastui-editor-contents p { color: var(--color-ink); }
+.app-markdown-viewer .toastui-editor-contents > :first-child { margin-top: 0; }
+.app-markdown-viewer .toastui-editor-contents > :last-child { margin-bottom: 0; }

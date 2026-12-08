@@ -1,0 +1,14 @@
+.resume-header { padding: 36px 40px; background: #174f7f; color: white; }
+.resume-header h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.resume-header p { margin: 8px 0 0; font-size: 14px; opacity: .9; }
+.resume-header div { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; font-size: 10px; opacity: .9; }
+.resume-body { display: grid; gap: 28px; padding: 32px 40px; color: #293241; }
+.resume-body h2 { margin: 0 0 12px; padding-bottom: 6px; border-bottom: 2px solid #174f7f; color: #174f7f; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.resume-body p { margin: 0; white-space: pre-line; font-size: 11px; line-height: 1.65; }
+.resume-item { margin-bottom: 16px; }
+.resume-item > div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.resume-item > div span { color: #64748b; font-size: 10px; }
+.resume-item h3 { margin: 2px 0 4px; color: #174f7f; font-size: 11px; }
+.skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.skills span { padding: 4px 10px; border-radius: 999px; background: #f1f5f9; font-size: 10px; }
+@media print { :host { position: fixed; inset: 0; z-index: 9999; background: white; } section > header, section > div { max-height: none !important; padding: 0 !important; background: white !important; } #resume-print-area { min-height: 0; max-width: none; box-shadow: none; } }

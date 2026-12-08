@@ -1,0 +1,17 @@
+<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+  <a class="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip [&_svg]:size-4"
+     routerLink="/aprendizes" aria-label="Voltar para a lista de aprendizes">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+    Voltar para a lista
+  </a>
+  <div class="flex gap-2">
+    <a class="inline-flex min-h-8 items-center justify-center rounded-[7px] border border-line bg-card px-3 text-[11.5px] font-medium text-ink-2 no-underline hover:border-unip hover:text-unip"
+       [routerLink]="['/aprendizes', id(), 'editar']">Editar cadastro</a>
+    <a class="inline-flex min-h-8 items-center justify-center rounded-[7px] border border-unip bg-unip px-3 text-[11.5px] font-semibold text-white no-underline hover:bg-unip-2"
+       [routerLink]="['/aprendizes', id(), 'curriculo']">Abrir currículo</a>
+  </div>
+</div>
+
+@for (key of [id()]; track key) {
+  <app-apprentice-profile [apprenticeId]="key" [seed]="seed" [initialTab]="initialTab()" />
+}
