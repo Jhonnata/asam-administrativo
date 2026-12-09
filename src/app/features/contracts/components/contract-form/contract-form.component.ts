@@ -1,8 +1,7 @@
 import { ChangeDetectorRef, Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
+import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent } from '@algures/components';
 import { apiErrorMessage, fieldErrors } from '../../../../core/api-error';
-import { RichTextComponent } from '../../../../shared/components/rich-text/rich-text.component';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { CONTRACT_STATUS, DEPARTMENTS } from '../../../apprentices/components/apprentice-relation-form/apprentice-relation-form.component';
@@ -68,7 +67,7 @@ export const classText = (row: Row) => `${row['name']}${row['identifier'] ? ` ($
             </div>
             <div class="pt-1"><alg-toggle-switch label="Folha Asam?" name="payroll" [(ngModel)]="payroll" data-testid="field-payroll" /></div>
           </div>
-          <app-rich-text label="Observações:" placeholder="Observações do contrato" [value]="note" (valueChange)="note = $event" data-testid="field-note" />
+          <alg-rich-text label="Observações:" placeholder="Observações do contrato" [value]="note" (valueChange)="note = $event" data-testid="field-note" />
         </div>
       </div>
       <div [class]="ui.asideFooter">

@@ -1,0 +1,82 @@
+<div class="page" data-testid="performance-page">
+  @if (store.error()) { <div [class]="ui.formError" role="alert">{{ store.error() }}</div> }
+  @if (recordError()) { <div [class]="ui.formError" role="alert">{{ recordError() }}</div> }
+  @if (store.notice()) { <div [class]="ui.notice" role="status" data-testid="performance-notice">{{ store.notice() }}</div> }
+
+  @if (store.card(); as card) {
+    <app-subscriber-hero [card]="card" kind="desempenho" [subscribers]="store.subscribers()" [previous]="store.neighbours().previous" [next]="store.neighbours().next" (pick)="choose($event)">
+      <button type="button" [class]="ui.btnOutline" (click)="pdf()" data-testid="card-pdf">Baixar PDF</button>
+      <button type="button" [class]="ui.btnOutline" [disabled]="recording()" (click)="record()" data-testid="card-record">{{ recording() ? 'Gerando…' : 'Ficha completa' }}</button>
+      <button type="button" [class]="ui.btnOutline" (click)="certificate()" data-testid="card-certificate">Gerar certificado</button>
+      <a [class]="ui.btnPrimary" [routerLink]="['/turmas', card.class.id, 'aprendizes', card.apprentice.id, 'boletim']" data-testid="card-other">Ver boletim</a>
+    </app-subscriber-hero>
+
+    <section class="summary">
+      <div class="overall" data-testid="performance-overall">
+        <app-performance-ring [value]="card.general.performance" [size]="112" />
+        <div>
+          <div class="label">Desempenho geral</div>
+          <div class="big">{{ percent(card.general.performance) }}</div>
+          <div class="muted">Média geral {{ score(card.general.average) }}</div>
+        </div>
+      </div>
+      <app-stat-tile icon="check" tone="g" label="Presença" [value]="percent(card.frequency.average_attended)" [hint]="card.frequency.total_sheets + ' listas de presença'" />
+      <app-stat-tile icon="alert" label="Faltas" [value]="percent(card.frequency.average_absent)" [tone]="card.frequency.average_absent > 25 ? 'r' : 'n'" hint="das listas da turma" />
+      <app-stat-tile icon="clock" tone="n" label="Carga cumprida" [value]="card.frequency.workload_hours + 'h'" [hint]="card.class.course_hours ? 'de ' + card.class.course_hours + 'h do curso' : ''" />
+    </section>
+
+    <div class="two">
+      <section class="panel" data-testid="performance-about">
+        <h3>Sobre o aprendiz</h3>
+        <dl>
+          <div><dt>CPF</dt><dd>{{ formatCpf(card.apprentice.cpf) }}</dd></div>
+          <div><dt>Celular</dt><dd>{{ card.apprentice.cell_phone || '—' }}</dd></div>
+          <div><dt>E-mail</dt><dd class="wrap">{{ card.apprentice.email || '—' }}</dd></div>
+          <div><dt>Escolaridade</dt><dd>{{ card.education_name || '—' }}</dd></div>
+          <div class="full"><dt>Endereço</dt><dd>{{ address() }}</dd></div>
+        </dl>
+        <div class="areas">
+          <div><div class="label">Área de interesse</div><div class="chips">@for (item of card.apprentice.interest_area ?? []; track item) { <span [class]="tag('b')">{{ item }}</span> } @empty { <span class="muted">—</span> }</div></div>
+          <div><div class="label">Área de estudo</div><div class="chips">@for (item of card.apprentice.study_area ?? []; track item) { <span [class]="tag('g')">{{ item }}</span> } @empty { <span class="muted">—</span> }</div></div>
+        </div>
+      </section>
+
+      <section class="panel" data-testid="performance-description">
+        <div class="panel-head">
+          <h3>Descrição de desempenho</h3>
+          @if (!editing()) { <button type="button" [class]="ui.btnLink" (click)="edit()" data-testid="description-edit">{{ card.performance_description ? 'Editar' : 'Escrever' }}</button> }
+        </div>
+        @if (editing()) {
+          <textarea class="text" rows="6" maxlength="65535" [ngModel]="draft()" (ngModelChange)="draft.set($event)" aria-label="Descrição de desempenho" data-testid="description-input"></textarea>
+          <p class="muted small">Deixe vazio para limpar o texto.</p>
+          <div class="row">
+            <button type="button" [class]="ui.btnOutline" (click)="editing.set(false)">Cancelar</button>
+            <button type="button" [class]="ui.btnPrimary" [disabled]="store.saving()" (click)="saveDescription()" data-testid="description-save">{{ store.saving() ? 'Salvando…' : 'Salvar' }}</button>
+          </div>
+        } @else if (card.performance_description) {
+          <p class="description" data-testid="description-text">{{ card.performance_description }}</p>
+        } @else {
+          <p class="muted">Ainda não há descrição para este aprendiz na turma.</p>
+        }
+      </section>
+    </div>
+
+    <div class="toolbar">
+      <h2>Desempenho por atividade</h2>
+      <alg-pill-select [data]="views" [value]="view()" (valueChange)="view.set($event ?? 'cards')" label="Visualização" data-testid="card-view" />
+    </div>
+
+    @switch (view()) {
+      @case ('chart') { <app-subject-bars [rooms]="card.classrooms" data-testid="view-chart" /> }
+      @case ('table') { <app-subject-table [rooms]="card.classrooms" data-testid="view-table" /> }
+      @default {
+        <div class="grid" data-testid="view-cards">
+          @for (room of card.classrooms; track room.classroom_id) { <app-subject-card [room]="room" mode="desempenho" /> }
+          @empty { <p class="empty">Nenhuma atividade socioeducativa nesta turma.</p> }
+        </div>
+      }
+    }
+  } @else if (!store.error()) {
+    <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando o desempenho…</div>
+  }
+</div>

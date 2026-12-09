@@ -1,0 +1,15 @@
+<section class="panel" data-testid="subject-bars">
+  <h3>Desempenho por atividade</h3>
+  @for (room of rooms(); track room.classroom_id) {
+    <div class="row">
+      <div class="name" [title]="room.subject_name">{{ room.subject_name }}</div>
+      <div class="track" role="img" [attr.aria-label]="room.subject_name + ': ' + percent(room.performance)">
+        <div class="bar" [style.width.%]="width(room.performance)" [style.background]="color(room.performance)"></div>
+        <div class="mark" style="left: 70%"></div>
+      </div>
+      <div class="value">{{ percent(room.performance) }}</div>
+      <div class="side">Nota {{ score(room.average) }} · Presença {{ percent(room.average_attended) }}</div>
+    </div>
+  } @empty { <p class="empty">Nenhuma atividade socioeducativa.</p> }
+  <p class="legend"><span class="dot" style="background: #059669"></span> 70% ou mais <span class="dot" style="background: #d97706"></span> de 50% a 70% <span class="dot" style="background: #dc2626"></span> abaixo de 50%</p>
+</section>

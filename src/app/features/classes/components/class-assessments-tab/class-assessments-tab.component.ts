@@ -22,9 +22,10 @@ const today = () => { const now = new Date(); return `${now.getFullYear()}-${Str
   imports: [CrudTableComponent],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
-      <label class="inline-flex items-center gap-2 text-[12.5px] text-ink">
-        <input type="checkbox" class="size-4 accent-unip" [checked]="showAll()" (change)="showAll.set($any($event.target).checked)" data-testid="assessments-all" /> Mostrar Todas
-      </label>
+      <div [class]="ui.segTabs" role="group" aria-label="Filtro">
+        <button type="button" [class]="ui.segTab" [attr.aria-pressed]="!showAll()" (click)="showAll.set(false)">A partir de hoje</button>
+        <button type="button" [class]="ui.segTab" [attr.aria-pressed]="showAll()" (click)="showAll.set(true)" data-testid="assessments-all">Mostrar Todas</button>
+      </div>
       @if (canUpdate()) {
         <div class="flex flex-wrap gap-2">
           <button type="button" [class]="ui.btnOutline" (click)="form('knowledge')" data-testid="assessments-new">Adicionar Avaliação</button>
@@ -56,7 +57,7 @@ export class ClassAssessmentsTabComponent {
 
   subscribers(kind: 'knowledge' | 'exam', row: CrudRow): false {
     this.aside.open(AssessmentSubscribersComponent, {
-      inputs: { kind, assessmentId: String(kind === 'knowledge' ? row['uuid'] : row['id']), classId: Number(this.id()), maxGrade: row['grade'] ?? null },
+      inputs: { kind, assessmentId: String(kind === 'knowledge' ? row['uuid'] : row['id']), classId: this.id(), maxGrade: row['grade'] ?? null },
       outputs: { changed: () => this.reload() },
       title: `${kind === 'knowledge' ? 'Aprendizes' : 'Notas'} · ${row['test_name'] ?? row['name']}`, target: 'custom', size: EAsideCustomSize.w50, id: `assessment-${kind}-${row['uuid'] ?? row['id']}`,
     });
@@ -65,7 +66,7 @@ export class ClassAssessmentsTabComponent {
 
   form(kind: 'knowledge' | 'exam'): void {
     this.aside.open(AssessmentFormComponent, {
-      inputs: { kind, classId: Number(this.id()) },
+      inputs: { kind, classId: this.id() },
       outputs: { changed: () => this.reload() },
       title: kind === 'knowledge' ? 'Adicionar avaliação' : 'Criar lista de avaliação (avulso)', target: 'custom', size: EAsideCustomSize.w40, id: `assessment-form-${kind}`,
     });

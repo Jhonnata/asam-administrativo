@@ -1,0 +1,17 @@
+<div [class]="ui.asideBody" data-testid="classrooms-aside">
+  <ul class="list">
+    @for (room of rooms(); track room['id']) {
+      <li class="item">
+        <span class="avatar" aria-hidden="true">{{ initials(room['employee_name'] || room['subject_name']) }}</span>
+        <div class="text">
+          <strong>{{ room['subject_name'] }}</strong>
+          <span>{{ room['employee_name'] ? titleCase(room['employee_name']) : 'Sem educador definido' }}</span>
+        </div>
+        @if (room['workload']) { <span class="hours">{{ room['workload'] }}h</span> }
+      </li>
+    } @empty {
+      <li class="empty">Nenhuma atividade socioeducativa nesta turma.</li>
+    }
+  </ul>
+</div>
+<div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Fechar</button></div>

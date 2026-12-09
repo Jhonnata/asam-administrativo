@@ -1,0 +1,30 @@
+:host { display: flex; flex-direction: column; min-height: 100%; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-3); }
+h3 { margin: 2px 0 0; font-size: 16px; font-weight: 600; color: var(--color-ink); }
+.sep { margin: 0 4px; color: var(--color-ink-3); }
+.counts { display: flex; flex-wrap: wrap; gap: 6px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 10px; border: 1px dashed var(--color-line); border-radius: 10px; background: var(--color-soft); }
+.person { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 4px 6px 8px; }
+.person.four { box-shadow: inset 3px 0 0 var(--color-warn); }
+.pick { width: 15px; height: 15px; accent-color: var(--color-unip); cursor: pointer; }
+.company { padding: 6px 8px; }
+.person img { width: 40px; height: 40px; flex: none; border-radius: 8px; object-fit: cover; border: 1px solid var(--color-line); }
+.who { display: grid; min-width: 0; flex: 1; gap: 1px; }
+.name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.name-line strong { font-size: 12.5px; font-weight: 600; }
+.small { font-size: 11px; color: var(--color-ink-3); overflow-wrap: anywhere; }
+.remove { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--color-ink-3); cursor: pointer; }
+.remove:hover { border-color: var(--color-line); color: var(--color-bad); }
+.remove svg { width: 15px; height: 15px; }
+.company strong, .company span { display: block; }
+.company strong { font-size: 11.5px; font-weight: 600; }
+.company span { font-size: 11px; color: var(--color-ink-2); }
+.company .warn { color: var(--color-warn); }
+.occurrences { display: grid; gap: 4px; margin: 4px 0 0; padding: 6px 8px; list-style: none; font-size: 11.5px; border-radius: 6px; background: var(--color-warn-bg); }
+.occurrences small { margin-left: 8px; color: var(--color-ink-3); }
+/* Linhas do grid-table crescem com o conteúdo (foto, selos, empresa e ocorrências); a altura fixa cortava o texto. */
+:host ::ng-deep [data-testid="sheet-grid"] .ngt-data-row { height: auto; min-height: 56px; }
+.pick-all { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; font-size: 12px; color: var(--color-ink-2); cursor: pointer; }

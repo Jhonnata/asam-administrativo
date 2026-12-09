@@ -86,8 +86,7 @@ export function whatsappUrl(phone: string | null | undefined): string | null {
           <div class="grid grid-cols-2 items-start gap-2.5 max-md:grid-cols-1">
             <alg-select-box mode="floating-label" label="Gênero" name="gender" [allow-clear]="false" [data]="genders" field-value="id" field-text="text" [disabled]="!canEdit()"
                             [ngModel]="gender()" (ngModelChange)="genderEdit.set($event)" data-testid="profile-gender" />
-            <div class="dp-float"><span class="dp-label">Nascimento</span>
-              <alg-datepicker [value]="birth()" (valueChange)="birthEdit.set($event)" [clearable]="false" placeholder="dd/mm/aaaa" modal-parent="body" [disabled]="!canEdit()" data-testid="profile-birthdate" /></div>
+            <alg-datepicker input-mode="floating-label" label="Nascimento" [value]="birth()" (valueChange)="birthEdit.set($event)" [clearable]="false" modal-parent="body" [disabled]="!canEdit()" data-testid="profile-birthdate" />
           </div>
           @if (canEdit() && dirty()) {
             <div class="flex justify-end"><button type="button" [class]="ui.btnOutline" [disabled]="busy()" (click)="saveData()" data-testid="profile-save">{{ busy() ? 'Salvando…' : 'Salvar dados da inscrição' }}</button></div>

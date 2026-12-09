@@ -4,6 +4,7 @@ import { InputComponent, SelectBox } from '@algures/components';
 import { apiErrorMessage } from '../../../../core/api-error';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
+import { PublicId } from '../../../../core/public-id';
 
 /** Dados de `classes/{id}/subscribers/{apprentice}/certificate`. */
 interface CertificateData {
@@ -78,7 +79,7 @@ const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&am
 export class CertificateIssueComponent implements OnInit {
   readonly ui = ui;
   readonly brDate = brDate;
-  readonly classId = input.required<number>();
+  readonly classId = input.required<PublicId>();
   readonly apprenticeId = input.required<number>();
   readonly issued = output<void>();
   private readonly api = inject(ApiResource);

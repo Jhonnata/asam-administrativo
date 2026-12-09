@@ -44,12 +44,11 @@
 
         <div>
           <div class="date-time" data-testid="field-attendance_date">
-            <div class="dp-float min-w-0">
-              <span class="dp-label">Data e hora *</span>
-              <alg-datepicker [value]="day" (valueChange)="setDay($event)" [clearable]="false" placeholder="dd/mm/aaaa"
-                              modal-parent="body" data-testid="field-attendance_date-date" />
+            <div class="min-w-0">
+              <alg-datepicker input-mode="floating-label" label="Data e hora *" [value]="day" (valueChange)="setDay($event)"
+                              [clearable]="false" modal-parent="body" data-testid="field-attendance_date-date" />
             </div>
-            <alg-input mode="floating-label" label="Hora" type="time" name="time" [ngModel]="time"
+            <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" name="time" [ngModel]="time"
                        (ngModelChange)="setTime($event)" data-testid="field-attendance_date-time" />
           </div>
           @if (errors()['attendance_date']) {
@@ -79,7 +78,7 @@
           }
           @if (showsEditor()) {
             <div [class.mt-2]="collapsesMessage()">
-              <app-rich-text [label]="messageLabel()" [value]="form().description"
+              <alg-rich-text [label]="messageLabel()" [value]="form().description"
                              (valueChange)="set('description', $event)" data-testid="field-description" />
             </div>
           }
@@ -92,32 +91,16 @@
         @if (isEdit()) {
           <div class="divider"><span class="line"></span></div>
 
+          <alg-pill-select label="Retorno" [data]="returns" allow-clear [value]="form().info_status"
+                           (valueChange)="set('info_status', $event)" data-testid="field-info_status" />
 
-          <div data-testid="field-info_status">
-            <span class="caption">Retorno</span>
-            <div class="pills" role="group" aria-label="Retorno">
-              @for (option of returns; track option.id) {
-                <button type="button" class="pill" [attr.aria-pressed]="form().info_status === option.id"
-                        [attr.data-testid]="'segment-' + option.id" (click)="toggleReturn(option.id)">{{ option.text }}
-                </button>
-              }
-            </div>
-            @if (form().info_status) {
-              <button type="button" class="clear" data-testid="clear-info_status" (click)="set('info_status', null)">×
-                Limpar
-              </button>
-            }
-          </div>
-
-          <div>
-            <alg-toggle-switch label="Participou" name="attended" [ngModel]="form().attended"
-                               (ngModelChange)="set('attended', $event)" />
-          </div>
+          <alg-pill-select label="Participou" [data]="attendance" [value]="form().attended"
+                           (valueChange)="set('attended', $event)" data-testid="field-attended" />
 
           @if (form().attended) {
             <div class="wide">
               <span class="caption">Observações</span>
-              <app-rich-text label="Observações" [value]="form().note" (valueChange)="set('note', $event)"
+              <alg-rich-text label="Observações" [value]="form().note" (valueChange)="set('note', $event)"
                              data-testid="field-note" />
               @if (errors()['note']) {
                 <div [class]="ui.fieldError">{{ errors()['note'] }}</div>
@@ -127,7 +110,7 @@
 
           <div class="wide">
             <span class="caption">Acompanhamento</span>
-            <app-rich-text label="Acompanhamento" [value]="form().follow_up" (valueChange)="set('follow_up', $event)"
+            <alg-rich-text label="Acompanhamento" [value]="form().follow_up" (valueChange)="set('follow_up', $event)"
                            data-testid="field-follow_up" />
             @if (errors()['follow_up']) {
               <div [class]="ui.fieldError">{{ errors()['follow_up'] }}</div>

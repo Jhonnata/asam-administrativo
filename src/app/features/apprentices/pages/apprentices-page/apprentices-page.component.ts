@@ -7,10 +7,11 @@ import { ApprenticesGridComponent } from '../../components/apprentices-grid/appr
 import { ui } from '../../../../shared/ui/tw';
 import { ApplicantLookupComponent } from '../../components/applicant-lookup/applicant-lookup.component';
 import { ApiResource } from '../../../../shared/services/api-resource';
+import { PublicId } from '../../../../core/public-id';
 
 /** Filtros da lista guardados no navegador, como o legado fazia (turma, situação e matrícula). */
 const FILTERS_KEY = 'admin-apprentices-filters';
-interface SavedFilters { status?: string; registration?: string; classId?: number | null }
+interface SavedFilters { status?: string; registration?: string; classId?: PublicId | null }
 
 function savedFilters(): SavedFilters {
   try { return JSON.parse(localStorage.getItem(FILTERS_KEY) ?? '{}') as SavedFilters; } catch { return {}; }
@@ -32,7 +33,7 @@ export class ApprenticesPageComponent {
   readonly status = signal(this.saved.status ?? '');
   readonly statusOptions = [{ id: 'all', text: 'Todos' }, { id: '1', text: 'Ativos' }, { id: '0', text: 'Inativos' }];
   readonly registration = signal(this.saved.registration ?? '');
-  readonly classId = signal<number | null>(this.saved.classId ?? null);
+  readonly classId = signal<PublicId | null>(this.saved.classId ?? null);
   readonly classes = signal<{ id: number; name: string }[]>([]);
   readonly exporting = signal<'xlsx' | 'pdf' | null>(null);
   readonly importOpen = signal(false);

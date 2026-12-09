@@ -1,0 +1,38 @@
+<div class="top">
+  <a class="back" routerLink="/turmas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6" /></svg>Voltar
+  </a>
+  @if (store.record() && canUpdate()) {
+    <button type="button" [class]="ui.btnOutline" (click)="edit(store.record()!)" data-testid="detail-edit">Editar</button>
+  }
+</div>
+
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+
+@if (store.record(); as record) {
+  <app-class-overview-panel [id]="id()" [record]="record" [reload]="reload" />
+
+  <section [class]="ui.panel" id="class-tabs">
+    <div class="tabs">
+      <div [class]="ui.pillTabs" role="tablist">
+        @for (tab of tabs(); track tab.key) {
+          <button type="button" role="tab" [class]="ui.pillTab" [attr.aria-pressed]="active() === tab.key" [attr.data-testid]="'tab-' + tab.key" (click)="select(tab.key)">{{ tab.label }}</button>
+        }
+      </div>
+    </div>
+    <div class="body">
+      @for (version of [store.version()]; track version) {
+        @switch (active()) {
+          @case ('subscribers') {<app-class-subscribers-tab [id]="id()" [record]="record" />}
+          @case ('sheets') {<app-class-sheets-tab [id]="id()" [record]="record" />}
+          @case ('exams') {<app-class-assessments-tab [id]="id()" [record]="record" />}
+          @case ('personality') {<app-class-personality-tab [id]="id()" [record]="record" />}
+          @case ('carometro') {<app-class-carometro-tab [id]="id()" [record]="record" />}
+          @case ('initiation') {<app-initiation-panel [id]="id()" [record]="record" />}
+        }
+      }
+    </div>
+  </section>
+} @else if (!store.error()) {
+  <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>
+}

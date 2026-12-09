@@ -29,7 +29,7 @@ import { CrudRow, DetailAction, DetailConfig, DetailSummary, DetailTab } from '.
         @if (config().edit && can('update')) {<div class="mb-2 flex justify-end"><button type="button" [class]="ui.btnOutline" (click)="edit(row)" data-testid="detail-edit">Editar</button></div>}
         <ng-container *ngComponentOutlet="panel; inputs: { id: id(), record: row, reload: reloader }" />
       } @else {
-      <section [class]="ui.card + ' mb-3.5'">
+      <section [class]="ui.panel + ' mb-3.5'">
         <div [class]="ui.cardHead">
           <div>
             <h2 class="text-[16px] font-bold text-ink" data-testid="detail-title">{{ config().title(row) }}</h2>
@@ -53,12 +53,12 @@ import { CrudRow, DetailAction, DetailConfig, DetailSummary, DetailTab } from '.
         </div>
       </section>
       }
-      <section [class]="ui.card" id="process-tabs">
-        <div [class]="ui.tabs" role="tablist">
+      <section [class]="ui.panel" id="process-tabs">
+        <div class="px-4 pt-4"><div [class]="ui.pillTabs" role="tablist">
           @for (tab of tabs(); track tab.key) {
-            <button type="button" role="tab" [class]="ui.tab" [attr.aria-pressed]="active()?.key === tab.key" [attr.data-testid]="'tab-' + tab.key" (click)="select(tab)">{{ tab.label }}</button>
+            <button type="button" role="tab" [class]="ui.pillTab" [attr.aria-pressed]="active()?.key === tab.key" [attr.data-testid]="'tab-' + tab.key" (click)="select(tab)">{{ tab.label }}</button>
           }
-        </div>
+        </div></div>
         <div class="p-1">
           @if (active(); as tab) {
             @if (tab.crud) {@for (version of [refreshed()]; track version) {<app-crud-table [config]="tab.crud" [pathParams]="{ id: id() }" />}}
@@ -81,6 +81,8 @@ export class DetailPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly data = toSignal(this.route.data, { requireSync: true });
   private readonly paramMap = toSignal(this.route.paramMap, { requireSync: true });
+  /** `?aba=chave` abre uma aba (ex.: o botão Testes de Personalidade do overview da turma abre Interesses). */
+  private readonly queryTab = toSignal(this.route.queryParamMap, { requireSync: true });
 
   readonly config = computed(() => this.data()['detail'] as DetailConfig);
   readonly id = computed(() => this.paramMap().get('id') ?? '');
@@ -106,6 +108,11 @@ export class DetailPageComponent {
       const id = this.id();
       const config = this.config();
       untracked(() => { this.record.set(null); this.active.set(null); void this.load(config, id); });
+    });
+    effect(() => {
+      const key = this.queryTab().get('aba');
+      const tab = key ? this.tabs().find(item => item.key === key) : null;
+      if (tab && this.record()) untracked(() => { if (this.active()?.key !== tab.key) { void this.select(tab); document.getElementById('process-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     });
   }
 
@@ -165,7 +172,8 @@ export class DetailPageComponent {
     try {
       this.record.set(await this.api.get<CrudRow>(`${config.resource}/${id}`, config.params ?? {}));
       if (config.panel && !this.panelType()) this.panelType.set(await config.panel() as Type<unknown>);
-      const first = this.tabs()[0];
+      const wanted = this.queryTab().get('aba');
+      const first = this.tabs().find(tab => tab.key === wanted) ?? this.tabs()[0];
       if (first && !this.active()) await this.select(first);
     } catch (error: unknown) {
       this.error.set(apiErrorMessage(error));

@@ -1,12 +1,14 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AsideService, EAsideCustomSize, SelectBox } from '@algures/components';
 import { apiErrorMessage } from '../../../../core/api-error';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { tag, ui } from '../../../../shared/ui/tw';
 import { CertificateIssueComponent } from '../../../classes/components/certificate-issue/certificate-issue.component';
+import { PublicId } from '../../../../core/public-id';
 
 interface Classroom {
   classroom_id: number; subject_name: string; approved: boolean | null; average: number; performance: number;
@@ -18,7 +20,7 @@ interface Performance {
   frequency: { total_sheets: number; average_attended: number; workload_hours: number };
   classrooms: Classroom[];
 }
-interface CourseCard { classId: number; className: string; loading: boolean; error: string; data: Performance | null; performance: number; average: number; open: boolean }
+interface CourseCard { classId: PublicId; className: string; loading: boolean; error: string; data: Performance | null; performance: number; average: number; open: boolean }
 interface Attempt { id: number; status: string; test: { id: number; name: string }; created_at: string | null; completed_at: string | null }
 
 const STATUS: Record<string, [string, 'g' | 'b' | 'o' | 'r' | 'n']> = {
@@ -34,7 +36,7 @@ const brDate = (value: string | null) => (value ? value.slice(0, 10).split('-').
 @Component({
   selector: 'app-apprentice-courses',
   standalone: true,
-  imports: [DecimalPipe, FormsModule, SelectBox],
+  imports: [DecimalPipe, FormsModule, RouterLink, SelectBox],
   template: `
     <div class="grid grid-cols-[minmax(0,1fr)_minmax(300px,.55fr)] items-start gap-3 max-[1100px]:grid-cols-1">
       <section class="min-w-0 rounded-[10px] border border-line bg-card p-5 max-md:p-4" data-testid="apprentice-courses">
@@ -56,6 +58,8 @@ const brDate = (value: string | null) => (value ? value.slice(0, 10).split('-').
                   </p>
                   <div class="mt-3 flex flex-wrap gap-2">
                     <button type="button" [class]="ui.btnOutline + ' min-h-7 px-2.5 text-[10.5px]'" (click)="toggle(card)" [attr.aria-expanded]="card.open">{{ card.open ? 'Ocultar desempenho' : 'Ver desempenho' }}</button>
+                    <a [class]="ui.btnOutline + ' min-h-7 px-2.5 text-[10.5px]'" [routerLink]="['/turmas', card.classId, 'aprendizes', apprenticeId(), 'desempenho']" [attr.data-testid]="'performance-page-' + card.classId">Página de desempenho</a>
+                    <a [class]="ui.btnOutline + ' min-h-7 px-2.5 text-[10.5px]'" [routerLink]="['/turmas', card.classId, 'aprendizes', apprenticeId(), 'boletim']" [attr.data-testid]="'report-card-page-' + card.classId">Boletim</a>
                     <button type="button" [class]="ui.btnOutline + ' min-h-7 px-2.5 text-[10.5px]'" (click)="certificate(card)" [attr.data-testid]="'certificate-' + card.classId">Certificado</button>
                   </div>
                 }
@@ -114,7 +118,7 @@ export class ApprenticeCoursesComponent implements OnInit {
   readonly tag = tag;
   readonly brDate = brDate;
   readonly apprenticeId = input.required<string>();
-  readonly classes = input<{ id: number; name: string }[]>([]);
+  readonly classes = input<{ id: PublicId; name: string }[]>([]);
   private readonly api = inject(ApiResource);
   private readonly aside = inject(AsideService);
   private readonly confirm = inject(ConfirmService);
@@ -138,11 +142,11 @@ export class ApprenticeCoursesComponent implements OnInit {
       .catch(() => this.tests.set([]));
   }
 
-  private patch(classId: number, changes: Partial<CourseCard>): void {
+  private patch(classId: PublicId, changes: Partial<CourseCard>): void {
     this.cards.update(cards => cards.map(card => (card.classId === classId ? { ...card, ...changes } : card)));
   }
 
-  private async loadCard(classId: number): Promise<void> {
+  private async loadCard(classId: PublicId): Promise<void> {
     try {
       const data = await this.api.get<Performance>(`classes/${classId}/subscribers/${this.apprenticeId()}/performance`);
       this.patch(classId, { loading: false, data, performance: mean(data.classrooms.map(room => room.performance)), average: mean(data.classrooms.map(room => room.average)) });

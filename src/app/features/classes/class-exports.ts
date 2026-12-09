@@ -1,6 +1,7 @@
 import { CrudRow } from '../crud/crud.models';
 import { save, zip } from '../../shared/utils/table-export';
 import { PdfLine, textPdf } from '../../shared/utils/text-pdf';
+import { PublicId } from '../../core/public-id';
 
 type Row = Record<string, any>;
 type Get = <T>(path: string, params?: Record<string, string | number>) => Promise<T>;
@@ -69,7 +70,7 @@ export async function exportClassResumes(get: Get, row: CrudRow): Promise<string
  * "Extrair testes de personalidade" (`classes.downloadPersonalityTestsZip`): um PDF por CPF com os testes
  * respondidos pelos aprendizes ativos da turma, num ZIP. Até 100 aprendizes ativos, como no legado.
  */
-export async function downloadPersonalityZip(load: () => Promise<{ items: Row[]; active: number }>, classId: number): Promise<string> {
+export async function downloadPersonalityZip(load: () => Promise<{ items: Row[]; active: number }>, classId: PublicId): Promise<string> {
   const { items, active } = await load();
   if (active > 100) throw new Error('A turma possui mais de 100 aprendizes ativos. Divida a seleção antes de exportar.');
   if (!items.length) throw new Error('Nenhum teste respondido foi encontrado para esta turma.');

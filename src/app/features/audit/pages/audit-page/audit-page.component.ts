@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { AlguresDatepickerComponent, InputComponent, SelectBox } from '@algures/components';
+import { AlguresDatepickerComponent, AlguresTimepickerComponent, InputComponent, SelectBox } from '@algures/components';
 import { apiErrorMessage } from '../../../../core/api-error';
 import { apiUrl } from '../../../../core/api-url';
 import { formatDay, parseDay } from '../../../../core/format';
@@ -39,7 +39,7 @@ const PLAIN = ['user', 'module', 'record', 'action', 'field', 'origin', 'q', 'ta
 @Component({
   selector: 'app-audit-page',
   standalone: true,
-  imports: [FormsModule, InputComponent, SelectBox, AlguresDatepickerComponent],
+  imports: [FormsModule, InputComponent, SelectBox, AlguresDatepickerComponent, AlguresTimepickerComponent],
   template: `
     <section [class]="ui.card" data-testid="audit-page">
       <div [class]="ui.cardHead">
@@ -50,12 +50,12 @@ const PLAIN = ['user', 'module', 'record', 'action', 'field', 'origin', 'q', 'ta
 
       <form class="grid grid-cols-12 gap-2 px-[18px] pt-3 max-md:grid-cols-2" (ngSubmit)="apply()" autocomplete="off" data-testid="audit-filters">
         <div class="col-span-3 grid grid-cols-[minmax(0,1fr)_96px] gap-2 max-md:col-span-2">
-          <div class="dp-float min-w-0"><span class="dp-label">De (horário de Brasília)</span><alg-datepicker [value]="day(form.from_day)" (valueChange)="form.from_day = formatDay($event)" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="audit-from" /></div>
-          <alg-input mode="floating-label" label="Hora" type="time" name="from_time" [(ngModel)]="form.from_time" data-testid="audit-from-time" />
+          <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="De (horário de Brasília)" [value]="day(form.from_day)" (valueChange)="form.from_day = formatDay($event)" modal-parent="body" data-testid="audit-from" /></div>
+          <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" name="from_time" [(ngModel)]="form.from_time" data-testid="audit-from-time" />
         </div>
         <div class="col-span-3 grid grid-cols-[minmax(0,1fr)_96px] gap-2 max-md:col-span-2">
-          <div class="dp-float min-w-0"><span class="dp-label">Até (horário de Brasília)</span><alg-datepicker [value]="day(form.to_day)" (valueChange)="form.to_day = formatDay($event)" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="audit-to" /></div>
-          <alg-input mode="floating-label" label="Hora" type="time" name="to_time" [(ngModel)]="form.to_time" data-testid="audit-to-time" />
+          <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Até (horário de Brasília)" [value]="day(form.to_day)" (valueChange)="form.to_day = formatDay($event)" modal-parent="body" data-testid="audit-to" /></div>
+          <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" name="to_time" [(ngModel)]="form.to_time" data-testid="audit-to-time" />
         </div>
         <alg-input class="col-span-3 max-md:col-span-1" mode="floating-label" label="Usuário (nome ou ID)" name="user" [(ngModel)]="form.user" data-testid="audit-user" />
         <alg-input class="col-span-3 max-md:col-span-1" mode="floating-label" label="Módulo ou tabela (ex.: apprentice)" name="module" [(ngModel)]="form.module" data-testid="audit-module" />

@@ -26,6 +26,15 @@ export const ui = {
   btnIcon: `${BTN} w-8 p-0 bg-card border-[1.5px] border-line rounded-[7px] text-ink-2 hover:enabled:border-unip hover:enabled:text-unip [&_svg]:size-[15px] max-md:w-9 max-md:min-h-9`,
   btnLink: `p-0 border-0 bg-transparent text-unip font-[inherit] text-[11.5px] font-semibold cursor-pointer no-underline whitespace-nowrap hover:underline ${FOCUS}`,
 
+  /** Painel moderno (turmas): cantos grandes, sem borda, sombra suave. */
+  panel: 'bg-card rounded-[20px] shadow-[0_1px_2px_rgb(16_24_40/.04),0_6px_20px_rgb(16_24_40/.05)] overflow-hidden min-w-0',
+  /** Abas em pílula dentro de uma trilha suave. */
+  /** Alternância pequena e quadradinha (filtros como "Mostrar Todas"). */
+  segTabs: 'inline-flex gap-0.5 p-0.5 rounded-[7px] border border-line bg-soft',
+  segTab: 'px-2.5 py-1 rounded-[5px] border-0 bg-transparent text-ink-3 font-[inherit] text-[11px] font-medium leading-none cursor-pointer transition-colors hover:text-ink aria-pressed:bg-card aria-pressed:text-unip aria-pressed:font-semibold aria-pressed:shadow-sm',
+  pillTabs: 'inline-flex max-w-full gap-1 p-1 rounded-full bg-chip overflow-x-auto [scrollbar-width:none]',
+  pillTab: 'shrink-0 px-4 py-1.5 rounded-full border-0 bg-transparent text-ink-2 font-[inherit] text-[12px] font-medium cursor-pointer transition-colors hover:text-ink aria-pressed:bg-card aria-pressed:text-unip aria-pressed:font-semibold aria-pressed:shadow-sm',
+
   /** Cartão com cabeçalho e corpo */
   card: 'bg-card border border-line rounded-[10px] overflow-hidden min-w-0 @container/card',
   cardHead: 'pt-[15px] px-[18px] flex items-start justify-between gap-2.5 mb-1 max-md:flex-wrap max-md:pt-[13px] max-md:px-3.5',

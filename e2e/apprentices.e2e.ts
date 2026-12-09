@@ -107,10 +107,10 @@ test.describe('aprendizes na API v2', () => {
     const outside: string[] = [];
     page.on('request', request => { if (/asam\.org\.br/.test(request.url())) outside.push(request.url()); });
     await page.goto('/dashboard');
+    await expect.poll(() => api.requests.some(request => request.path === 'apprentices/info')).toBe(true);
     await page.goto('/aprendizes');
     await expect(page.getByText('CARLA APRENDIZ')).toBeVisible();
     expect(outside).toEqual([]);
-    expect(api.requests.some(request => request.path === 'apprentices/info')).toBe(true);
   });
 });
 

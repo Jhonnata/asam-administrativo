@@ -2,9 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { ToggleSwitchComponent } from '@algures/components';
+import { ToggleSwitchComponent, RichTextComponent } from '@algures/components';
 import { FloatingTextareaComponent } from '../../../../shared/components/floating-textarea/floating-textarea.component';
-import { RichTextComponent } from '../../../../shared/components/rich-text/rich-text.component';
 import { ui } from '../../../../shared/ui/tw';
 
 export interface DecisionOptions {
@@ -62,7 +61,7 @@ export interface DecisionResult {
         <div class="grid gap-3 rounded-md border border-line bg-soft p-3">
           <alg-toggle-switch label="Notificar o candidato por e-mail" name="notify" [(ngModel)]="notify" data-testid="decision-notify" />
           @if (notify) {
-            <app-rich-text label="Mensagem do e-mail *" [value]="message" (valueChange)="message = $event" data-testid="decision-message" />
+            <alg-rich-text label="Mensagem do e-mail *" [value]="message" (valueChange)="message = $event" data-testid="decision-message" />
           }
           <alg-toggle-switch label="Agendar uma entrevista depois" name="interview" [(ngModel)]="interview" data-testid="decision-interview" />
         </div>

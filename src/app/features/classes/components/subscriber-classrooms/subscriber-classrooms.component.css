@@ -1,0 +1,13 @@
+:host { display: flex; flex-direction: column; min-height: 100%; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--color-line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { padding: 8px 10px; background: var(--color-soft); text-align: left; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--color-ink-3); }
+td { padding: 9px 10px; border-top: 1px solid var(--color-line); color: var(--color-ink); }
+td strong { font-weight: 600; }
+.num { text-align: center; white-space: nowrap; }
+.meter { display: inline-flex; width: 70px; height: 3px; margin-right: 6px; overflow: hidden; vertical-align: middle; border-radius: 999px; background: var(--color-chip); }
+.meter .g { background: var(--color-teal); }
+.meter .r { background: var(--color-bad); }
+small { font-size: 11px; color: var(--color-ink-2); }
+.empty { padding: 20px; text-align: center; color: var(--color-ink-3); }
+.add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 10px; border: 1px dashed var(--color-line); border-radius: 10px; background: var(--color-soft); }

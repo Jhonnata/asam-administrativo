@@ -4,6 +4,7 @@ import { apiErrorMessage } from '../../../../core/api-error';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { AuthStore } from '../../../auth/states/auth.store';
+import { PublicId } from '../../../../core/public-id';
 
 export interface SubscriberLesson { id: number; name: string; activated: boolean; concluded: boolean }
 
@@ -38,7 +39,7 @@ export interface SubscriberLesson { id: number; name: string; activated: boolean
 })
 export class SubscriberLessonsComponent {
   readonly ui = ui;
-  readonly classId = input.required<number>();
+  readonly classId = input.required<PublicId>();
   readonly apprenticeId = input.required<number>();
   readonly lessons = input<SubscriberLesson[]>([]);
   readonly changed = output<void>();

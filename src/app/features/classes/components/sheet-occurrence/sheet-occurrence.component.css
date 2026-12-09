@@ -1,0 +1,6 @@
+:host, .form { display: flex; flex-direction: column; min-height: 100%; }
+.draft { display: flex; gap: 8px; }
+.field { height: 32px; min-width: 0; flex: 1; padding: 0 10px; border: 1.5px solid var(--color-line); border-radius: 7px; background: var(--color-card); font: inherit; font-size: 12px; }
+.field:focus, textarea:focus { border-color: var(--color-unip); outline: none; }
+.note span { display: block; margin-bottom: 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--color-ink-3); }
+textarea { width: 100%; padding: 8px 10px; border: 1.5px solid var(--color-line); border-radius: 7px; font: inherit; font-size: 12px; resize: vertical; }

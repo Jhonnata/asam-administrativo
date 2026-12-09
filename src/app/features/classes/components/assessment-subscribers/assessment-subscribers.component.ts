@@ -8,6 +8,7 @@ import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { ui } from '../../../../shared/ui/tw';
 import { AuthStore } from '../../../auth/states/auth.store';
 import { CrudOption } from '../../../crud/crud.models';
+import { PublicId } from '../../../../core/public-id';
 
 type Row = Record<string, any>;
 
@@ -69,7 +70,7 @@ export class AssessmentSubscribersComponent implements OnInit {
   readonly kind = input.required<'knowledge' | 'exam'>();
   /** uuid da aplicação ou id da prova. */
   readonly assessmentId = input.required<string>();
-  readonly classId = input.required<number>();
+  readonly classId = input.required<PublicId>();
   readonly maxGrade = input<number | null>(null);
   readonly changed = output<void>();
   readonly aside = inject(AsideService);

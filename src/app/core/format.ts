@@ -26,3 +26,10 @@ export function formatDay(date: Date | null): string {
   if (!date || Number.isNaN(date.getTime())) return '';
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+
+/** "ANDRE DE SOUZA" → "Andre de Souza" (nomes que vêm em caixa alta do banco). */
+export function titleCase(value: unknown): string {
+  const small = new Set(['da', 'das', 'de', 'do', 'dos', 'e']);
+  return String(value ?? '').toLowerCase().split(/\s+/).filter(Boolean)
+    .map((word, index) => (index > 0 && small.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
+}

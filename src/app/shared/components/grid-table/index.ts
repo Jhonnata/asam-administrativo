@@ -8,5 +8,6 @@ export {
   type IGridItemChangePayload,
   type IGridColumn,
   type IGridRow,
+  type IGridStatusChangePayload,
   type GridCatalogSource,
 } from '@algures/grid-table';

@@ -1,0 +1,36 @@
+<div [class]="ui.asideBody" data-testid="subscriber-classrooms">
+  @if (notice()) {<div [class]="ui.notice + ' !mb-0'" role="status">{{ notice() }}</div>}
+  @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Atividade socioeducativa</th><th class="num">Média</th><th class="num">Atividades</th><th class="num">Presença</th></tr></thead>
+      <tbody>
+        @for (room of rooms(); track room.classroom_id) {
+          <tr>
+            <td><strong>{{ room.subject_name }}</strong>@if (room.concept) {<span [class]="tag('n') + ' ml-1.5'" [title]="room.concept.name">{{ room.concept.abbreviation ?? room.concept.name }}</span>}</td>
+            <td class="num">{{ score(room.average) }}</td>
+            <td class="num"><span [class]="tag(tone(room.performance))">{{ percent(room.performance) }}</span></td>
+            <td class="num">
+              <span class="meter" [title]="'Presença ' + percent(room.average_attended) + ' · Faltas ' + percent(room.average_absent)">
+                <span class="g" [style.width.%]="room.average_attended"></span><span class="r" [style.width.%]="room.average_absent"></span>
+              </span>
+              <small>{{ percent(room.average_attended) }}</small>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="empty">{{ loading() ? 'Carregando…' : 'O aprendiz não está em nenhuma atividade desta turma.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (canUpdate() && missing().length) {
+    <div class="add">
+      <alg-select-box class="flex-1" mode="floating-label" label="Adicionar Aprendiz na disciplina" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="missing()" field-value="id" field-text="text" name="room" [(ngModel)]="room" data-testid="subscriber-classroom-select" />
+      <button type="button" [class]="ui.btnPrimary" [disabled]="!room || saving()" (click)="add()" data-testid="subscriber-classroom-add">Adicionar</button>
+    </div>
+  }
+</div>
+<div [class]="ui.asideFooter">
+  <button type="button" [class]="ui.btnOutline" (click)="reportCard()">Ver boletim completo</button>
+  <button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Fechar</button>
+</div>

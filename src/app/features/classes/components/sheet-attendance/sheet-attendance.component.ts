@@ -1,113 +1,172 @@
 import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { apiUrl } from '../../../../core/api-url';
+import { GridTableComponent, IGridCellPersistRequest, IGridColumn, IGridStatusChangePayload, NGridColumn } from '../../../../shared/components/grid-table';
 import { FormsModule } from '@angular/forms';
-import { AsideService, SelectBox } from '@algures/components';
+import { AsideService, EAsideCustomSize, SelectBox } from '@algures/components';
 import { apiErrorMessage } from '../../../../core/api-error';
+import { shortDate } from '../../../../core/format';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
+import { tag, ui } from '../../../../shared/ui/tw';
+import { downloadXlsx, printPdf } from '../../../../shared/utils/table-export';
 import { AuthStore } from '../../../auth/states/auth.store';
 import { CrudOption } from '../../../crud/crud.models';
+import { StatusCatalogs } from '../../../../shared/services/status-catalogs';
+import { SheetOccurrenceComponent } from '../sheet-occurrence/sheet-occurrence.component';
+import { PublicId } from '../../../../core/public-id';
 
 type Row = Record<string, any>;
+type Mark = 'present' | 'absent';
+
+
+/** Carga de 4 horas do contrato: o legado pintava a linha (`bg-workload`). */
+export const isFourHours = (value: unknown) => String(value ?? '').trim().toUpperCase().startsWith('4');
 
 /**
- * Detalhe da lista de presença (`overview.asideAttendanceSheet`): cada aprendiz com Presente / Falta, o motivo e a
- * justificativa da falta, marcar todos presentes, adicionar aprendizes da turma e tirar da lista.
+ * Lista de presença de um encontro (`overview.asideAttendanceSheet` do legado): seleção, "Compareceu" para os
+ * selecionados, adicionar aprendizes da turma, PDF e Excel, "Add Ocorrência", busca e paginação; por aprendiz a foto,
+ * CPF, email, os selos Desligado / horário / carga do contrato, ocorrências e entrevistas do dia, remover da lista, a
+ * empresa (turma de empresa), Presente e Ausente (com "todos" no cabeçalho), Justificativa e Observação.
  */
 @Component({
   selector: 'app-sheet-attendance',
   standalone: true,
-  imports: [FormsModule, SelectBox],
-  template: `
-    <div [class]="ui.asideBody" data-testid="sheet-attendance">
-      @if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
-      @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
-      <div class="flex flex-wrap items-end gap-2">
-        <div class="min-w-64 flex-1">
-          <alg-select-box mode="floating-label" label="Adicionar aprendiz(es)" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true"
-                          [data]="missing()" field-value="id" field-text="text" name="add" [(ngModel)]="toAdd" [disabled]="!canWrite()" data-testid="sheet-add-select" />
-        </div>
-        <button type="button" [class]="ui.btnOutline" [disabled]="!canWrite() || !toAdd.length" (click)="add()" data-testid="sheet-add">Adicionar</button>
-        <button type="button" [class]="ui.btnOutline" [disabled]="!canWrite() || !rows().length" (click)="allPresent()" data-testid="sheet-all-present">Todos presentes</button>
-      </div>
-      <table class="w-full border-collapse text-[12.5px]">
-        <thead><tr class="text-left text-[10.5px] uppercase tracking-[.04em] text-ink-3"><th class="py-2 pr-2">Aprendiz</th><th class="w-44 py-2 text-center">Presença</th><th class="py-2">Justificativa</th><th class="w-10"></th></tr></thead>
-        <tbody>
-          @for (row of rows(); track row['apprentice']['id']) {
-            <tr class="border-t border-line align-top">
-              <td class="py-2 pr-2">
-                <div class="font-medium text-ink">{{ row['apprentice']['name'] }}</div>
-                <div class="text-[11px] text-ink-3">{{ row['apprentice']['cpf'] ?? '___.___.___-__' }}@if (row['contract']?.partner) { · {{ row['contract'].partner }}}</div>
-              </td>
-              <td class="py-2 text-center">
-                <div class="inline-flex overflow-hidden rounded-md border border-line">
-                  <button type="button" class="px-2.5 py-1 text-[11.5px]" [class]="row['present'] === true ? 'bg-teal text-white' : 'bg-card text-ink-2'" [disabled]="!canWrite()" (click)="mark(row, true)" [attr.data-testid]="'present-' + row['apprentice']['id']">Presente</button>
-                  <button type="button" class="border-l border-line px-2.5 py-1 text-[11.5px]" [class]="row['present'] === false ? 'bg-bad text-white' : 'bg-card text-ink-2'" [disabled]="!canWrite()" (click)="mark(row, false)" [attr.data-testid]="'absent-' + row['apprentice']['id']">Falta</button>
-                </div>
-              </td>
-              <td class="py-2">
-                @if (row['present'] === false) {
-                  <input class="h-8 w-full rounded-md border border-line bg-surface px-2 text-[12px] text-ink outline-none focus:border-unip" placeholder="Justificativa" [disabled]="!canWrite()"
-                         [ngModel]="row['justified']" (change)="justify(row, $any($event.target).value)" [attr.data-testid]="'justify-' + row['apprentice']['id']" />
-                } @else {<span class="text-ink-3">—</span>}
-              </td>
-              <td class="py-2 text-right">
-                @if (canWrite()) {<button type="button" [class]="ui.btnIcon" title="Remover da lista" (click)="remove(row)" [attr.data-testid]="'sheet-remove-' + row['apprentice']['id']"><i class="pli-trash" aria-hidden="true"></i></button>}
-              </td>
-            </tr>
-          } @empty {<tr><td colspan="4" class="py-6 text-center text-ink-3">{{ loading() ? 'Carregando…' : 'Nenhum aprendiz nesta lista.' }}</td></tr>}
-        </tbody>
-      </table>
-    </div>
-    <div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Voltar</button></div>
-  `,
+  imports: [FormsModule, SelectBox, GridTableComponent, NGridColumn],
+  templateUrl: './sheet-attendance.component.html',
+  styleUrl: './sheet-attendance.component.css',
 })
 export class SheetAttendanceComponent implements OnInit {
   readonly ui = ui;
-  readonly sheetId = input.required<number>();
-  readonly classId = input.required<number>();
+  readonly tag = tag;
+  readonly fourHours = isFourHours;
+  readonly date = (value: unknown, time = false) => shortDate(value, time);
+  readonly sheetId = input.required<PublicId>();
+  readonly classId = input.required<PublicId>();
+  /** Tema / atividade e data da lista, para o título e o PDF. */
+  readonly name = input('');
+  readonly day = input<string | null>(null);
+  readonly className = input('');
+  /** Turma de ambientação: mostra o horário do aprendiz. */
+  readonly ambiance = input(false);
+  /** Turma de empresa: mostra a carga e a empresa do contrato. */
+  readonly onlyWithContract = input(false);
   readonly changed = output<void>();
   readonly aside = inject(AsideService);
   private readonly api = inject(ApiResource);
   private readonly auth = inject(AuthStore);
   private readonly confirm = inject(ConfirmService);
   private readonly changes = inject(ChangeDetectorRef);
+  private readonly http = inject(HttpClient);
+  private readonly catalogs = inject(StatusCatalogs);
 
   toAdd: number[] = [];
   readonly rows = signal<Row[]>([]);
   readonly subscribers = signal<CrudOption[]>([]);
-  readonly missing = computed(() => { const inside = new Set(this.rows().map(row => row['apprentice']['id'])); return this.subscribers().filter(option => !inside.has(option.id)); });
   readonly loading = signal(true);
+  readonly busy = signal(false);
   readonly notice = signal<string | null>(null);
   readonly error = signal<string | null>(null);
+  readonly selected = signal<Set<number>>(new Set());
+  readonly opened = signal<number | null>(null);
+  readonly adding = signal(false);
   readonly canWrite = computed(() => this.auth.can()('classes', 'update'));
+
+  readonly missing = computed(() => {
+    const inside = new Set(this.rows().map(row => row['apprentice']['id']));
+    return this.subscribers().filter(option => !inside.has(option.id));
+  });
+  readonly totals = computed(() => {
+    const rows = this.rows();
+    return { all: rows.length, present: rows.filter(row => row['present'] === true).length, absent: rows.filter(row => row['present'] === false).length };
+  });
+  readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every(row => this.selected().has(row['apprentice']['id'])));
+  /** Linhas da grade: o aprendiz achatado (`id`) e a presença em dois interruptores (Presente / Ausente). */
+  readonly gridRows = computed(() => this.rows().map(row => ({ ...row, id: row['apprentice']['id'], name: row['apprentice']['name'], is_present: row['present'] === true, is_absent: row['present'] === false })));
+  /**
+   * Colunas do grid-table. Presente e Ausente são `switcher` com `bulkUpdate`: o menu do cabeçalho grava nas linhas
+   * visíveis ou em todos os aprendizes da lista (no servidor), recurso nativo da grade.
+   */
+  readonly columns = computed<IGridColumn[]>(() => {
+    const write = this.canWrite();
+    return [
+      { columnDef: 'select', field: 'id', text: '', type: 'text', width: '44px', align: 'center', resizable: false },
+      { columnDef: 'apprentice', field: 'name', text: 'Aprendiz', type: 'text', sort: true, minWidth: 320 },
+      ...(this.onlyWithContract() ? [{ columnDef: 'company', field: 'contract', text: 'Empresa', type: 'text', minWidth: 240 } as IGridColumn] : []),
+      { columnDef: 'is_present', field: 'is_present', text: 'Presente', type: 'switcher', editable: write, bulkUpdate: write, width: '110px', align: 'center' },
+      { columnDef: 'is_absent', field: 'is_absent', text: 'Ausente', type: 'switcher', editable: write, bulkUpdate: write, width: '110px', align: 'center' },
+      { columnDef: 'justified', field: 'justified', text: 'Justificativa', type: 'textbox', editable: write, minWidth: 180 },
+      { columnDef: 'note', field: 'note', text: 'Obs.:', type: 'textbox', editable: write, minWidth: 180 },
+    ];
+  });
+  readonly title = computed(() => ({ date: this.date(this.day()), name: this.name() }));
 
   async ngOnInit(): Promise<void> {
     await this.load();
     try {
       const subscribers = await this.api.get<Row[]>(`classes/${this.classId()}/subscribers`, { all: 1 });
-      this.subscribers.set(subscribers.map(row => ({ id: row['apprentice']['id'], text: row['apprentice']['name'] })));
+      this.subscribers.set(subscribers.map(row => ({ id: row['apprentice']['id'], text: `${row['apprentice']['name']}${row['apprentice']['cpf'] ? ' · ' + row['apprentice']['cpf'] : ''}` })));
     } catch { /* a lista continua utilizável sem a busca de inscritos */ }
     this.changes.markForCheck();
   }
 
-  async mark(row: Row, present: boolean): Promise<void> {
-    await this.write(() => this.api.update(`attendance-sheets/${this.sheetId()}/subscribers`, row['apprentice']['id'], { present }), present ? 'Presença marcada.' : 'Falta marcada.');
+  toggle(id: number): void {
+    this.selected.update(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   }
 
-  async justify(row: Row, justified: string): Promise<void> {
-    await this.write(() => this.api.update(`attendance-sheets/${this.sheetId()}/subscribers`, row['apprentice']['id'], { justified: justified.trim() || null }), 'Justificativa salva.');
+  toggleAll(): void {
+    const ids = this.rows().map(row => row['apprentice']['id'] as number);
+    const every = this.allSelected();
+    this.selected.update(current => { const next = new Set(current); for (const id of ids) { if (every) next.delete(id); else next.add(id); } return next; });
   }
 
-  async allPresent(): Promise<void> {
+  /** "Compareceu": presença para os selecionados, depois de confirmar (como o legado). */
+  async attended(): Promise<void> {
+    const ids = [...this.selected()];
+    if (!ids.length) { this.error.set('Você deve selecionar ao menos um aprendiz!'); return; }
+    if (!await this.confirm.ask({ title: 'Informar presença', message: `Realmente deseja informar a presença do(s) ${ids.length} aprendiz(es) selecionado(s)?`, confirmLabel: 'Continuar' })) return;
+    await this.write(() => this.api.patch(`attendance-sheets/${this.sheetId()}/subscribers`, { apprentice_ids: ids, present: true }), 'Presenças confirmadas.');
+    this.selected.set(new Set());
+  }
+
+  /**
+   * Gravação de uma célula: Presente / Ausente viram `present` (true, false ou null ao desligar) e os textos vão como
+   * estão. Depois de cada interruptor a lista é recarregada, porque ligar um desliga o outro.
+   */
+  readonly persistCell = (request: IGridCellPersistRequest): Observable<unknown> => {
+    const field = request.field;
+    const body = field === 'is_present' ? { present: request.value ? true : null }
+      : field === 'is_absent' ? { present: request.value ? false : null }
+      : { [field]: String(request.value ?? '').trim() || null };
+    return this.http.patch(apiUrl(`attendance-sheets/${this.sheetId()}/subscribers/${request.rowId}`), body).pipe(tap({
+      next: () => { this.changed.emit(); if (field.startsWith('is_')) this.reloadSoon(); },
+      error: (error: unknown) => { this.error.set(apiErrorMessage(error)); this.changes.markForCheck(); },
+    }));
+  };
+
+  /** "Gravar em todos" do cabeçalho com escopo servidor: um PATCH em lote para toda a lista. */
+  async statusChanged(event: IGridStatusChangePayload): Promise<void> {
+    if (event.scope !== 'server') return;
+    const field = event.column.field;
+    const present = field === 'is_present' ? (event.newStatus ? true : null) : (event.newStatus ? false : null);
     const ids = this.rows().map(row => row['apprentice']['id']);
-    await this.write(() => this.api.patch(`attendance-sheets/${this.sheetId()}/subscribers`, { apprentice_ids: ids, present: true }), 'Todos marcados como presentes.');
+    await this.write(() => this.api.patch(`attendance-sheets/${this.sheetId()}/subscribers`, { apprentice_ids: ids, present }),
+      present === null ? 'Marcações limpas.' : present ? 'Presença gravada para todos.' : 'Ausência gravada para todos.');
+  }
+
+  private reloadTimer: ReturnType<typeof setTimeout> | null = null;
+  private reloadSoon(): void {
+    if (this.reloadTimer) clearTimeout(this.reloadTimer);
+    this.reloadTimer = setTimeout(() => void this.load(), 400);
   }
 
   async add(): Promise<void> {
     const ids = [...this.toAdd];
+    if (!ids.length) return;
     await this.write(() => this.api.create(`attendance-sheets/${this.sheetId()}/subscribers`, { apprentice_ids: ids }), 'Aprendiz(es) adicionado(s) à lista.');
     this.toAdd = [];
+    this.adding.set(false);
   }
 
   async remove(row: Row): Promise<void> {
@@ -115,21 +174,45 @@ export class SheetAttendanceComponent implements OnInit {
     await this.write(() => this.api.remove(`attendance-sheets/${this.sheetId()}/subscribers`, row['apprentice']['id']), 'Aprendiz removido da lista.');
   }
 
-  private async write(action: () => Promise<unknown>, message: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
-    try {
-      await action();
-      this.notice.set(message);
-      this.changed.emit();
-      await this.load();
-    } catch (error: unknown) {
-      this.error.set(apiErrorMessage(error));
-    }
-    this.changes.markForCheck();
+  occurrence(): void {
+    this.aside.open(SheetOccurrenceComponent, {
+      inputs: { sheetId: this.sheetId(), people: this.rows().map(row => ({ id: row['apprentice']['id'], text: row['apprentice']['name'] })), selected: [...this.selected()][0] ?? null },
+      outputs: { saved: () => { this.aside.closeByContentId(`sheet-occurrence-${this.sheetId()}`, 'custom'); this.notice.set('Ocorrência registrada.'); void this.load(); } },
+      title: 'Adicionar ocorrência', target: 'custom', size: EAsideCustomSize.w40, id: `sheet-occurrence-${this.sheetId()}`,
+    });
   }
 
-  private async load(): Promise<void> {
+  private exportRows(): { headers: string[]; rows: (string | null)[][] } {
+    const presence = (row: Row) => (row['present'] === true ? 'present' : row['present'] === false ? 'absent' : 'pending');
+    const status = (row: Row) => this.catalogs.find('attendance-presence', presence(row)).text;
+    return {
+      headers: ['Aprendiz', 'CPF', ...(this.onlyWithContract() ? ['Empresa', 'Carga'] : []), 'Presença', 'Situação', 'Justificativa', 'Observação'],
+      rows: this.rows().map(row => [
+        String(row['apprentice']['name']).toUpperCase(), row['apprentice']['cpf'],
+        ...(this.onlyWithContract() ? [row['contract']?.partner ?? 'Aprendiz sem contrato!', row['contract_workload']] : []),
+        status(row), row['reason_absence'], row['justified'], row['note'],
+      ]),
+    };
+  }
+
+  pdf(): void {
+    const { date, name } = this.title();
+    printPdf({ name: 'lista-de-presenca', title: `LISTA DE PRESENÇA - ${this.className()} · ${name} · ${date}`, ...this.exportRows() });
+  }
+
+  excel(): void { downloadXlsx({ name: 'lista-de-presenca', title: 'Lista de presença', ...this.exportRows() }); }
+
+  contract(row: Row): { partner: string; period: string; status: string } | null {
+    const contract = row['contract'];
+    if (!contract) return null;
+    return { partner: contract.partner ?? 'Empresa não informada', period: `${this.date(contract.started_at) || '__/__/____'} até ${this.date(contract.ended_at) || '__/__/____'}`, status: contract.status ? this.catalogs.find('contract-status', contract.status).text : 'Não informado' };
+  }
+
+  interviews(row: Row): string {
+    return ((row['interviews'] as Row[] | undefined) ?? []).map(item => `${item['subject'] ?? 'Entrevista'} · ${item['partner'] ?? ''} · ${this.date(item['attendance_date'], true)}`).join('\n');
+  }
+
+  async load(): Promise<void> {
     this.loading.set(true);
     try {
       this.rows.set(await this.api.get<Row[]>(`attendance-sheets/${this.sheetId()}/subscribers`));
@@ -137,6 +220,23 @@ export class SheetAttendanceComponent implements OnInit {
       this.error.set(apiErrorMessage(error));
     } finally {
       this.loading.set(false);
+      this.changes.markForCheck();
+    }
+  }
+
+  private async write(action: () => Promise<unknown>, message: string): Promise<void> {
+    this.error.set(null);
+    this.notice.set(null);
+    this.busy.set(true);
+    try {
+      await action();
+      this.notice.set(message);
+      this.changed.emit();
+      await this.load();
+    } catch (error: unknown) {
+      this.error.set(apiErrorMessage(error));
+    } finally {
+      this.busy.set(false);
       this.changes.markForCheck();
     }
   }

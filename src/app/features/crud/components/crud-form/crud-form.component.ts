@@ -3,12 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { apiUrl } from '../../../../core/api-url';
-import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
+import { AlguresDatepickerComponent, AlguresTimepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent } from '@algures/components';
 import { SafeHtmlPipe } from '../../../../shared/pipes/safe-html.pipe';
-import { RichTextComponent } from '../../../../shared/components/rich-text/rich-text.component';
 import { apiErrorMessage, fieldErrors } from '../../../../core/api-error';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
+import { StatusCatalogs } from '../../../../shared/services/status-catalogs';
 import { CrudConfig, CrudField, CrudOption, CrudRow, rowId } from '../../crud.models';
 
 /** Uma atividade como a ponte do grid entrega (chaves em camelCase). */
@@ -18,7 +18,7 @@ interface HistoryEntry { id: string | number; author: string; createdAt: string;
 @Component({
   selector: 'app-crud-form',
   standalone: true,
-  imports: [FormsModule, InputComponent, SafeHtmlPipe, SelectBox, ToggleSwitchComponent, AlguresDatepickerComponent, RichTextComponent],
+  imports: [FormsModule, InputComponent, SafeHtmlPipe, SelectBox, ToggleSwitchComponent, AlguresDatepickerComponent, AlguresTimepickerComponent, RichTextComponent],
   template: `
     <form [class]="ui.aside" (ngSubmit)="save()" data-testid="crud-form">
       <div [class]="ui.asideBody">
@@ -40,16 +40,16 @@ interface HistoryEntry { id: string | number; author: string; createdAt: string;
                       <textarea [name]="field.key" [rows]="4" [attr.maxlength]="field.maxlength" [attr.placeholder]="field.placeholder" [ngModel]="values()[field.key]" (ngModelChange)="set(field.key, $event)" [attr.data-testid]="'field-' + field.key"></textarea></label>
                   } @else {
                     <span [class]="caption">{{ field.label }}@if (field.required) { *}</span>
-                    <app-rich-text [label]="field.label" [value]="asText(values()[field.key])" (valueChange)="set(field.key, $event)" [attr.data-testid]="'field-' + field.key" />
+                    <alg-rich-text [label]="field.label" [value]="asText(values()[field.key])" (valueChange)="set(field.key, $event)" [attr.data-testid]="'field-' + field.key" />
                   }
                 }
                 @case ('date') {
-                  <div class="dp-float"><span class="dp-label">{{ field.label }}@if (field.required) { *}</span><alg-datepicker [value]="toDate(values()[field.key])" (valueChange)="set(field.key, fromDate($event))" [clearable]="!field.required" placeholder="dd/mm/aaaa" modal-parent="body" [attr.data-testid]="'field-' + field.key" /></div>
+                  <alg-datepicker input-mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [value]="toDate(values()[field.key])" (valueChange)="set(field.key, fromDate($event))" [clearable]="!field.required" modal-parent="body" [attr.data-testid]="'field-' + field.key" />
                 }
                 @case ('datetime') {
                   <div class="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-2" [attr.data-testid]="'field-' + field.key">
-                    <div class="dp-float min-w-0"><span class="dp-label">{{ field.label }}@if (field.required) { *}</span><alg-datepicker [value]="toDate(values()[field.key])" (valueChange)="setDay(field.key, $event)" [clearable]="!field.required" placeholder="dd/mm/aaaa" modal-parent="body" [attr.data-testid]="'field-' + field.key + '-date'" /></div>
-                    <alg-input mode="floating-label" label="Hora" type="time" [name]="field.key + '-time'" [ngModel]="timeOf(values()[field.key])" (ngModelChange)="setTime(field.key, $event)" [attr.data-testid]="'field-' + field.key + '-time'" />
+                    <div class="min-w-0"><alg-datepicker input-mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [value]="toDate(values()[field.key])" (valueChange)="setDay(field.key, $event)" [clearable]="!field.required" modal-parent="body" [attr.data-testid]="'field-' + field.key + '-date'" /></div>
+                    <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" [name]="field.key + '-time'" [ngModel]="timeOf(values()[field.key])" (ngModelChange)="setTime(field.key, $event)" [attr.data-testid]="'field-' + field.key + '-time'" />
                   </div>
                 }
                 @default {
@@ -106,6 +106,7 @@ export class CrudFormComponent implements OnInit {
   readonly history = signal<HistoryEntry[]>([]);
   private readonly http = inject(HttpClient);
   private readonly api = inject(ApiResource);
+  private readonly catalogs = inject(StatusCatalogs);
   private readonly aside = inject(AsideService);
 
   readonly values = signal<Record<string, unknown>>({});
@@ -314,7 +315,8 @@ export class CrudFormComponent implements OnInit {
 
   private loadChoices(): void {
     for (const field of this.config().fields) {
-      if (field.options) this.choices.update(current => ({ ...current, [field.key]: field.options! }));
+      if (field.catalog) void this.catalogs.load(field.catalog).then(options => this.choices.update(current => ({ ...current, [field.key]: options.map(option => ({ id: option.value, text: option.text, color: option.color ?? undefined })) })));
+      else if (field.options) this.choices.update(current => ({ ...current, [field.key]: field.options! }));
       const source = field.source;
       if (!source) continue;
       if (field.dependsOn) { this.loadDependent(field); continue; }

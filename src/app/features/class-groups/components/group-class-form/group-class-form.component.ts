@@ -32,14 +32,14 @@ interface Option { id: number; name: string }
         </div>
         <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
           <div>
-            <div class="dp-float min-w-0"><span class="dp-label">Data Início *</span><alg-datepicker [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event); clearError('started_at')" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="field-started_at" /></div>
+            <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Início *" [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event); clearError('started_at')" modal-parent="body" data-testid="field-started_at" /></div>
             @if (errors()['started_at']) {<div [class]="ui.fieldError">{{ errors()['started_at'] }}</div>}
           </div>
           <div>
             @if (company || ambiance) {
               <alg-input mode="floating-label" label="Data Término" name="endedLocked" [disabled]="true" placeholder="Sem término" ngModel="" />
             } @else {
-              <div class="dp-float min-w-0"><span class="dp-label">Data Término</span><alg-datepicker [value]="dateOf(endedAt)" (valueChange)="endedAt = dayOf($event)" [clearable]="true" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="field-ended_at" /></div>
+              <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Término" [value]="dateOf(endedAt)" (valueChange)="endedAt = dayOf($event)" [clearable]="true" modal-parent="body" data-testid="field-ended_at" /></div>
             }
             @if (errors()['ended_at']) {<div [class]="ui.fieldError">{{ errors()['ended_at'] }}</div>}
           </div>

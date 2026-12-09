@@ -1,0 +1,44 @@
+<div class="page" data-testid="report-card-page">
+  @if (store.error()) { <div [class]="ui.formError" role="alert">{{ store.error() }}</div> }
+
+  @if (store.card(); as card) {
+    <app-subscriber-hero [card]="card" kind="boletim" [subscribers]="store.subscribers()" [previous]="store.neighbours().previous" [next]="store.neighbours().next" (pick)="choose($event)">
+      <button type="button" [class]="ui.btnOutline" (click)="pdf()" data-testid="card-pdf">Baixar PDF</button>
+      <a [class]="ui.btnPrimary" [routerLink]="['/turmas', card.class.id, 'aprendizes', card.apprentice.id, 'desempenho']" data-testid="card-other">Ver desempenho</a>
+    </app-subscriber-hero>
+
+    <section class="kpis" data-testid="card-kpis">
+      <app-stat-tile icon="chart" label="Média geral" [value]="score(card.general.average)" [hint]="card.classrooms.length + ' atividades socioeducativas'" />
+      <app-stat-tile icon="chart" label="Desempenho" [value]="percent(card.general.performance)" [tone]="tone()" hint="média das atividades" />
+      <app-stat-tile icon="check" tone="g" label="Presença" [value]="percent(card.frequency.average_attended)" [hint]="card.frequency.total_sheets + ' listas de presença'" />
+      <app-stat-tile icon="alert" label="Faltas" [value]="percent(card.frequency.average_absent)" [tone]="card.frequency.average_absent > 25 ? 'r' : 'n'" hint="das listas da turma" />
+      <app-stat-tile icon="clock" tone="n" label="Carga cumprida" [value]="card.frequency.workload_hours + 'h'" [hint]="card.class.course_hours ? 'de ' + card.class.course_hours + 'h do curso' : ''" />
+    </section>
+
+    <div class="toolbar">
+      <h2>Atividades socioeducativas</h2>
+      <alg-pill-select [data]="views" [value]="view()" (valueChange)="view.set($event ?? 'cards')" label="Visualização" data-testid="card-view" />
+    </div>
+
+    @if (view() === 'cards') {
+      <div class="grid" data-testid="view-cards">
+        @for (room of card.classrooms; track room.classroom_id) { <app-subject-card [room]="room" mode="boletim" /> }
+        @empty { <p class="empty">Nenhuma atividade socioeducativa nesta turma.</p> }
+      </div>
+      @if (card.topics.length) {
+        <section class="topics" data-testid="card-topics">
+          <h3>Temas da turma</h3>
+          <div class="chips">
+            @for (topic of card.topics; track topic.lesson_id) {
+              <span [class]="tag(!topic.activated ? 'n' : topic.concluded ? (topic.present ? 'g' : 'r') : 'b')">{{ topic.name }} · {{ !topic.activated ? 'desligado' : topic.concluded ? (topic.present ? 'presente' : 'falta') : 'pendente' }}</span>
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <app-subject-table [rooms]="card.classrooms" data-testid="view-table" />
+    }
+  } @else if (!store.error()) {
+    <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando o boletim…</div>
+  }
+</div>

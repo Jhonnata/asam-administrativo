@@ -68,6 +68,20 @@
  */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Cores dos componentes da biblioteca (`alg-pill-select`, `alg-rich-text`): seguem os tokens, e com eles o tema. */
+:root {
+  --alg-text-color: var(--color-ink);
+  --alg-text-secondary-color: var(--color-ink-2);
+  --alg-muted-color: var(--color-ink-3);
+  --alg-accent-color: var(--color-unip);
+  --alg-danger-color: var(--color-bad);
+  --alg-border-color: var(--color-line);
+  --alg-surface-bg: var(--color-card);
+  --alg-toolbar-bg: var(--color-soft);
+  --alg-pill-track-bg: var(--color-chip);
+  --alg-pill-active-bg: var(--color-card);
+}
+
 html[data-theme=dark] {
   color-scheme: dark;
   --color-unip: #3d8bdf;
@@ -121,7 +135,7 @@ html[data-theme=dark] .ngt-root .ngt-footer-row > .ngt-cell { background: var(--
 html[data-theme=dark] .ngt-modal-footer { background: var(--color-soft) !important; border-color: var(--color-line) !important; }
 
 /* componentes da Algures */
-html[data-theme=dark] :is(alg-input, alg-select-box, alg-toggle-switch, alg-datepicker, .alg-select-box-panel) { color: var(--color-ink) !important; }
+html[data-theme=dark] :is(alg-input, alg-select-box, alg-toggle-switch, alg-datepicker, alg-timepicker, .alg-select-box-panel) { color: var(--color-ink) !important; }
 html[data-theme=dark] :is(.fc-form-control, .fc-form-select, .alg-select-box-trigger, .alg-select-box-search .fc-form-control) {
   background-color: var(--color-card) !important;
   border-color: var(--color-line) !important;
@@ -191,17 +205,11 @@ alg-toggle-switch .form-check-label { font-size: 12px; font-weight: 500; color: 
 .crud-form input[type=color] { width: 56px; height: 40px; padding: 2px; border: 1px solid var(--color-line); border-radius: 7px; background: var(--color-card); }
 .crud-form .alg-select-box-trigger { min-height: 40px; border-color: var(--color-line) !important; border-radius: 7px; font-size: 12px; }
 
-/* Seletor de datas (@algures/components): o Bootstrap não é carregado, então o campo recebe o visual dos inputs do app. */
+/* Seletor de datas (@algures/components): ocupa a largura da coluna, como os outros campos. */
 alg-datepicker, alg-datepicker .alg-datepicker { display: block !important; width: 100% !important; }
-alg-datepicker .form-control {
-  width: 100%; height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--color-line); border-radius: 6px;
-  background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 13px; cursor: pointer; outline: none;
-}
-alg-datepicker .form-control:focus { border-color: var(--color-unip); }
-alg-datepicker .form-control::placeholder { color: var(--color-ink-3); }
 
-/* O calendário do seletor de datas abre por cima do painel lateral (z-index 1041). */
-.cdk-overlay-popover:has(.datepicker-layout) { z-index: 1200 !important; }
+/* Os painéis de data e de hora abrem por cima do painel lateral (z-index 1041). */
+.cdk-overlay-popover:has(.datepicker-layout, .timepicker-layout) { z-index: 1200 !important; }
 
 /* Barras de rolagem finas em todo o app: só aparecem quando o mouse está sobre a área rolável. */
 * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
@@ -212,11 +220,6 @@ alg-datepicker .form-control::placeholder { color: var(--color-ink-3); }
 *:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-ink-3) 45%, transparent); }
 
 
-
-/* datepicker com rótulo flutuante: o rótulo fica sobre o campo, como no alg-input */
-.dp-float { position: relative; }
-.dp-float > .dp-label { position: absolute; z-index: 1; left: 13px; top: 8px; max-width: calc(100% - 50px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink-3); font-size: 10px; line-height: 1; pointer-events: none; }
-.dp-float alg-datepicker .form-control { height: 50px !important; min-height: 50px !important; padding: 20px 12px 4px !important; border-radius: 7px !important; }
 
 /* Filtros nas barras das tabelas, ao lado das abas (Ativos/Inativos…): mesma altura das abas (40px) e texto menor. */
 alg-select-box.select-compact .fc-form-floating > .fc-form-select { height: 40px !important; min-height: 40px !important; padding: 16px 30px 4px 10px !important; font-size: 12.5px !important; line-height: 18px !important; }
@@ -231,3 +234,6 @@ alg-select-box.select-compact .fc-form-floating > .fc-form-label { height: 40px 
 .alg-custom-aside__entry { min-height: 100%; display: flex; flex-direction: column; }
 .alg-custom-aside__entry > * { flex: 1 0 auto; display: flex; flex-direction: column; }
 .alg-custom-aside__entry > * > form, .alg-custom-aside__entry > * > div { flex: 1 0 auto; }
+
+/* @algures/grid-table 0.0.5: o "soft" usa padding vertical que corta células de duas linhas; corrigido na biblioteca (a publicar). */
+.ngt-root[data-ngt-appearance="soft"] .ngt-data-cell { padding-top: 0 !important; padding-bottom: 0 !important; }

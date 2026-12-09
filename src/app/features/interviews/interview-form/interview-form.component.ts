@@ -1,16 +1,15 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
+import { AlguresDatepickerComponent, AlguresTimepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent, PillSelectComponent } from '@algures/components';
 import { apiErrorMessage, fieldErrors } from '../../../core/api-error';
 import { AutocompleteComponent, AutocompleteOption } from '../../../shared/components/autocomplete/autocomplete.component';
 import { MessageCardComponent } from '../../../shared/components/message-card/message-card.component';
-import { RichTextComponent } from '../../../shared/components/rich-text/rich-text.component';
 import { ui } from '../../../shared/ui/tw';
 import { InterviewHistoryComponent } from '../interview-history/interview-history.component';
 import { InterviewTagsComponent } from '../interview-tags/interview-tags.component';
 import { INTERVIEW_RETURNS, INTERVIEW_TYPES } from '../models/interview.constants';
 import { ymd } from '../models/interview.dates';
-import { Interview, InterviewForm, InterviewPayload, InterviewReturn, ProcessSchedule } from '../models/interview.models';
+import { Interview, InterviewForm, InterviewPayload, ProcessSchedule } from '../models/interview.models';
 import { InterviewService } from '../services/interview.service';
 
 const NEW_INTERVIEW: InterviewForm = {
@@ -31,8 +30,8 @@ const toFormDate = (value: string | null | undefined): string => (value ?? '').r
   selector: 'app-interview-form',
   standalone: true,
   imports: [
-    FormsModule, InputComponent, SelectBox, ToggleSwitchComponent, AlguresDatepickerComponent,
-    AutocompleteComponent, MessageCardComponent, RichTextComponent, InterviewHistoryComponent, InterviewTagsComponent,
+    FormsModule, InputComponent, SelectBox, ToggleSwitchComponent, AlguresDatepickerComponent, AlguresTimepickerComponent,
+    AutocompleteComponent, MessageCardComponent, RichTextComponent, PillSelectComponent, InterviewHistoryComponent, InterviewTagsComponent,
   ],
   templateUrl: './interview-form.component.html',
   styleUrl: './interview-form.component.css',
@@ -46,6 +45,7 @@ export class InterviewFormComponent implements OnInit {
   readonly ui = ui;
   readonly types = INTERVIEW_TYPES;
   readonly returns = INTERVIEW_RETURNS;
+  readonly attendance = [{ id: true, text: 'Sim' }, { id: false, text: 'Não' }];
 
   readonly form = signal<InterviewForm>(NEW_INTERVIEW);
   readonly record = signal<Interview | null>(null);
@@ -121,11 +121,6 @@ export class InterviewFormComponent implements OnInit {
 
   set<K extends keyof InterviewForm>(key: K, value: InterviewForm[K]): void {
     this.form.update(form => ({ ...form, [key]: value }));
-  }
-
-  /** Clicar no retorno já marcado desmarca. */
-  toggleReturn(value: InterviewReturn): void {
-    this.set('info_status', this.form().info_status === value ? null : value);
   }
 
   get day(): Date | null {

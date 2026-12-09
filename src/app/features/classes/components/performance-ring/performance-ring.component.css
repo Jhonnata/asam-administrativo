@@ -1,0 +1,4 @@
+:host { display: inline-block; line-height: 0; }
+.track { fill: none; stroke: var(--color-chip); stroke-width: 9; }
+.arc { fill: none; stroke-width: 9; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .6s ease; }
+.value { fill: var(--color-ink); font-size: 24px; font-weight: 500; }

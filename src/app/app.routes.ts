@@ -11,6 +11,7 @@ const lookup = (path: string, resource: string, singular: string, plural: string
 import { AdminLayoutComponent } from './shared/layouts/admin/components/admin-layout/admin-layout.component';
 import { CRUD_ROUTES } from './features/crud/crud.routes';
 import { INTERVIEW_ROUTES } from './features/interviews/interviews.routes';
+import { CLASS_ROUTES } from './features/classes/classes.routes';
 import { PageData } from './shared/layouts/admin/layout.types';
 
 export const routes: Routes = [
@@ -85,6 +86,7 @@ export const routes: Routes = [
       { path: 'turmas/todas', redirectTo: 'turmas', pathMatch: 'full' },
       // Antes do detalhe 'processos-seletivos/:id', que também casaria com 'processos-seletivos/agenda'.
       ...INTERVIEW_ROUTES,
+      ...CLASS_ROUTES,
       ...CRUD_ROUTES,
       lookup('departamentos', 'departments', 'departamento', 'Departamentos', 'Departamentos dos funcionários'),
       lookup('profissoes', 'designations', 'profissão', 'Profissões', 'Profissões (cargos) dos funcionários'),
@@ -94,16 +96,6 @@ export const routes: Routes = [
         path: 'processos-seletivos',
         data: { title: 'Processos de triagem', subtitle: 'Processos disponíveis para acompanhamento' } satisfies PageData,
         loadComponent: () => import('./features/selection/pages/selection-processes-page/selection-processes-page.component').then(m => m.SelectionProcessesPageComponent),
-      },
-      {
-        path: 'turmas',
-        data: { title: 'Turmas', subtitle: 'Iniciação, Formação Continuada, Aprendizagem Profissional e aprendizes próximos de evoluir' } satisfies PageData,
-        loadComponent: () => import('./features/classes/pages/classes-page/classes-page.component').then(m => m.ClassesPageComponent),
-      },
-      {
-        path: 'minhas-turmas',
-        data: { title: 'Minhas turmas', subtitle: 'Turmas do instrutor por modalidade' } satisfies PageData,
-        loadComponent: () => import('./features/classes/pages/teacher-classes-page/teacher-classes-page.component').then(m => m.TeacherClassesPageComponent),
       },
       {
         path: 'aprendizes',

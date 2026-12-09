@@ -1,0 +1,18 @@
+<form class="form" (ngSubmit)="save()" data-testid="sheet-occurrence-form">
+  <div [class]="ui.asideBody">
+    <alg-select-box mode="floating-label" label="Selecionar Aprendiz *" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="people()" field-value="id" field-text="text"
+                    name="apprentice" [(ngModel)]="apprentice" data-testid="sheet-occurrence-apprentice" />
+    <alg-select-box mode="floating-label" label="Pendências *" placeholder="Selecione ou digite abaixo" dropdown-parent="body" [multiple]="true" [filter]="true" [data]="options()" field-value="id" field-text="text"
+                    name="pendencies" [(ngModel)]="pendencies" data-testid="sheet-occurrence-pendencies" />
+    <div class="draft">
+      <input class="field" placeholder="Nova pendência" name="draft" [(ngModel)]="draft" (keydown.enter)="addPendency($event)" aria-label="Nova pendência" data-testid="sheet-occurrence-draft" />
+      <button type="button" [class]="ui.btnOutline" (click)="addPendency()">Incluir</button>
+    </div>
+    <label class="note">
+      <span>Observações</span>
+      <textarea rows="6" name="note" [(ngModel)]="note" placeholder="Informe uma breve descrição." data-testid="sheet-occurrence-note"></textarea>
+    </label>
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+  </div>
+  <div [class]="ui.asideFooter"><button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="sheet-occurrence-save">{{ saving() ? 'Salvando…' : 'Continuar' }}</button></div>
+</form>

@@ -1,16 +1,6 @@
 import { CrudColumn, CrudConfig, CrudField, CrudOption } from './crud.models';
 import { previewCertificate } from '../courses/certificate-preview';
 
-/** Situação das turmas e grupos de turmas. */
-export const CLASS_STATUS_TONES: NonNullable<CrudColumn['map']> = {
-  opened: { label: 'Aberta', tone: 'b' },
-  waiting: { label: 'Aguardando', tone: 'a' },
-  inProgress: { label: 'Em andamento', tone: 'g' },
-  finished: { label: 'Finalizada', tone: 'n' },
-};
-
-export const CLASS_STATUS_OPTIONS: CrudOption[] = Object.entries(CLASS_STATUS_TONES).map(([id, { label }]) => ({ id, text: label }));
-
 export const UF_OPTIONS: CrudOption[] = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'].map(uf => ({ id: uf, text: uf }));
 
 /**
@@ -118,11 +108,11 @@ export const CLASS_GROUPS: CrudConfig = {
     { key: 'name', label: 'Grupo', sort: 'name', minWidth: 260, inline: true },
     { key: 'identifier', label: 'Identificador', width: '170px', sort: 'identifier' },
     { key: 'course_name', label: 'Curso', minWidth: 220 },
-    { key: 'status', label: 'Situação', kind: 'tone', map: CLASS_STATUS_TONES, width: '140px', align: 'center' },
+    { key: 'status', label: 'Situação', catalog: 'class-status', width: '140px', align: 'center' },
     created,
   ],
   fields: [name('Nome', 100)],
-  filters: [{ param: 'status', label: 'Situação', options: CLASS_STATUS_OPTIONS }],
+  filters: [{ param: 'status', label: 'Situação', catalog: 'class-status' }],
   rowActions: [
     { label: 'Ver Turmas', icon: 'book', size: 'w60', title: row => `Grupo: ${row['name']} - Lista de Turmas`,
       component: () => import('../class-groups/components/class-group-classes/class-group-classes.component').then(m => m.ClassGroupClassesComponent) },

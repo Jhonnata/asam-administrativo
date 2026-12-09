@@ -11,7 +11,7 @@ import {
 } from './evaluations.configs';
 import { SELECTION_PROCESS_DETAIL, SELECTION_PROCESSES, SELECTION_REGIONS } from './selection.configs';
 import { FORMS, OCCURRENCES, WORKFLOWS } from './documents.configs';
-import { ABSENCES, CLASS_DETAIL } from './classes.configs';
+import { ABSENCES } from './classes.configs';
 import { REPORTS } from './reports.configs';
 import { SITE_FAQS, SITE_MENU, SITE_NEWS, SITE_PAGES, SITE_PARTNERS, SITE_SLIDERS, SITE_TESTIMONIALS } from './site.configs';
 import { CrudConfig, DetailConfig } from './crud.models';
@@ -77,7 +77,6 @@ export const CRUD_ROUTES: Route[] = [
   crudRoute('processos-seletivos/lista', SELECTION_PROCESSES, 'Todos os processos seletivos'),
   crudRoute('processos-seletivos/localizacoes', SELECTION_REGIONS, 'Bairros e faixas de CEP aceitos nas inscrições'),
   detailRoute('processos-seletivos/:id', SELECTION_PROCESS_DETAIL, 'Processo seletivo'),
-  detailRoute('turmas/:id', CLASS_DETAIL, 'Turma'),
   crudRoute('faltas', ABSENCES, 'Faltas dos aprendizes em todas as turmas'),
   crudRoute('fluxos-de-trabalho', WORKFLOWS, 'Fluxos que acompanham e evoluem os aprendizes das turmas'),
   crudRoute('ocorrencias', OCCURRENCES, 'Ocorrências registradas sobre os aprendizes'),

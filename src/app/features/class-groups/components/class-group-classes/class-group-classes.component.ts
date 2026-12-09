@@ -1,5 +1,4 @@
 import { Component, computed, input, output } from '@angular/core';
-import { CLASS_STATUS_TONES } from '../../../crud/crud.configs';
 import { CrudConfig, CrudRow } from '../../../crud/crud.models';
 import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
 
@@ -16,7 +15,7 @@ export function groupClassesConfig(groupId: number): CrudConfig {
       { key: 'course_name', label: 'Curso', minWidth: 220 },
       { key: 'started_at', label: 'Início', width: '130px', sort: 'started_at', inline: 'date' },
       { key: 'ended_at', label: 'Término', width: '130px', inline: 'date' },
-      { key: 'status', label: 'Status', kind: 'tone', map: CLASS_STATUS_TONES, width: '120px', align: 'center' },
+      { key: 'status', label: 'Status', catalog: 'class-status', width: '120px', align: 'center' },
     ],
     fields: [
       { key: 'started_at', label: 'Início', type: 'date', required: true },

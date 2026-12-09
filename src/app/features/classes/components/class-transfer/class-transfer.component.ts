@@ -6,6 +6,7 @@ import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { CrudOption } from '../../../crud/crud.models';
 import { classOptionText } from '../class-clone/class-clone.component';
+import { PublicId } from '../../../../core/public-id';
 
 type Row = Record<string, any>;
 
@@ -46,7 +47,7 @@ const STATUS: CrudOption[] = [{ id: 'inProgress', text: 'Em Andamento' }, { id: 
 export class ClassTransferComponent implements OnInit {
   readonly ui = ui;
   readonly status = STATUS;
-  readonly classId = input.required<number>();
+  readonly classId = input.required<PublicId>();
   readonly changed = output<void>();
   readonly aside = inject(AsideService);
   private readonly api = inject(ApiResource);

@@ -1,0 +1,43 @@
+<header class="hero" data-testid="card-hero">
+  <div class="top">
+    <a class="back" [routerLink]="['/turmas', card().class.id]" data-testid="card-back">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      Turma {{ card().class.name }}
+    </a>
+    @if (subscribers().length > 1) {
+      <div class="switcher" data-testid="card-switcher">
+        <button type="button" class="step" [disabled]="!previous()" (click)="previous() && pick.emit(previous()!.id)" [attr.title]="previous()?.name ?? ''" aria-label="Aprendiz anterior" data-testid="card-previous">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+        <alg-select-box class="select" mode="floating-label" label="Aprendiz da turma" name="subscriber" [data]="options()" field-value="id" field-text="text" [filter]="true"
+                        dropdown-parent="body" [ngModel]="card().apprentice.id" (ngModelChange)="$event && $event !== card().apprentice.id && pick.emit($event)" data-testid="card-subscriber" />
+        <button type="button" class="step" [disabled]="!next()" (click)="next() && pick.emit(next()!.id)" [attr.title]="next()?.name ?? ''" aria-label="Próximo aprendiz" data-testid="card-next">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="main">
+    @if (card().apprentice.photo_url) {
+      <img class="avatar" [src]="card().apprentice.photo_url" alt="" />
+    } @else {
+      <div class="avatar initials" aria-hidden="true">{{ initials(card().apprentice.name) }}</div>
+    }
+    <div class="who">
+      <div class="eyebrow">{{ title() }}</div>
+      <h1 data-testid="card-name">{{ card().apprentice.name }}</h1>
+      <p class="line">
+        @if (card().apprentice.ra) { <span>RA {{ card().apprentice.ra }}</span> }
+        <span>{{ card().class.course_name ?? 'Curso' }}@if (card().class.course_hours) { · {{ card().class.course_hours }}h }</span>
+        <span>{{ date(card().class.started_at) }} a {{ date(card().class.ended_at) }}</span>
+      </p>
+      <div class="chips">
+        @if (enrollment(); as status) { <span [class]="tag(status.tone)" data-testid="card-status">{{ status.label }}</span> }
+        @if (card().enrollment.issued_certificate) { <span [class]="tag('g')">Certificado emitido {{ date(card().enrollment.issued_certificate_at) }}</span> }
+        @if (card().class.day_of_week) { <span [class]="tag('n')">{{ card().class.day_of_week }}</span> }
+      </div>
+    </div>
+    <div class="actions"><ng-content /></div>
+  </div>
+</header>

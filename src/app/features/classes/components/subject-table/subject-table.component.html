@@ -1,0 +1,43 @@
+<section class="block" data-testid="table-summary">
+  <h3>Atividades socioeducativas</h3>
+  <div class="wrap"><table>
+    <thead><tr><th>Atividade</th><th class="c">Média</th><th class="c">Desempenho</th><th class="c">Conceito</th><th class="c">Presença</th><th class="c">Faltas</th><th class="c">Situação</th></tr></thead>
+    <tbody>
+      @for (room of rooms(); track room.classroom_id) {
+        <tr>
+          <td>{{ room.subject_name }}</td><td class="c strong">{{ score(room.average) }}</td><td class="c">{{ percent(room.performance) }}</td>
+          <td class="c" [title]="room.concept?.name ?? ''">{{ room.concept?.abbreviation ?? '—' }}</td><td class="c">{{ percent(room.average_attended) }}</td>
+          <td class="c">{{ percent(room.average_absent) }}</td>
+          <td class="c">@if (situation(room).tone !== 'n') { <span [class]="tag(situation(room).tone)">{{ situation(room).label }}</span> } @else { — }</td>
+        </tr>
+      } @empty { <tr><td colspan="7" class="empty">Nenhuma atividade socioeducativa.</td></tr> }
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" data-testid="table-exams">
+  <h3>Avaliações</h3>
+  <div class="wrap"><table>
+    <thead><tr><th class="n">#</th><th>Atividade</th><th>Avaliação</th><th class="c">Nota</th></tr></thead>
+    <tbody>
+      @for (item of exams(); track $index) {
+        <tr><td class="n">{{ $index + 1 }}</td><td>{{ item.subject }}</td><td>{{ item.exam.name ?? 'Avaliação' }}</td><td class="c strong">{{ examScore(item.exam) }}</td></tr>
+      } @empty { <tr><td colspan="4" class="empty">Nenhuma avaliação.</td></tr> }
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" data-testid="table-sheets">
+  <h3>Encontros</h3>
+  <div class="wrap"><table>
+    <thead><tr><th class="n">#</th><th>Atividade</th><th>Encontro</th><th>Data</th><th class="c">Presença</th></tr></thead>
+    <tbody>
+      @for (item of sheets(); track item.sheet.id) {
+        <tr>
+          <td class="n">{{ $index + 1 }}</td><td>{{ item.subject }}</td><td>{{ item.sheet.name ?? 'Encontro' }}</td><td>{{ date(item.sheet.date) }}</td>
+          <td class="c"><span [class]="tag(sheetTone(item.sheet.status))" [title]="item.sheet.justified ?? ''">{{ sheetLabel(item.sheet.status) }}</span></td>
+        </tr>
+      } @empty { <tr><td colspan="5" class="empty">Nenhum encontro.</td></tr> }
+    </tbody>
+  </table></div>
+</section>

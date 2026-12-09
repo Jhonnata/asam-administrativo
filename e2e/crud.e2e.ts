@@ -736,7 +736,10 @@ test.describe('cadastros genéricos', () => {
     await expect(page.getByTestId('overview-card-subscribers')).toContainText('3');
     await expect(page.getByTestId('overview-card-sheets')).toContainText('7');
     await expect(page.getByText('DAVI FALTOSO')).toBeVisible();
-    await expect(page.getByText('555.666.777-88 · Presença 50.00% · Faltas 10.00% · Não ocorrido 40.00%')).toBeVisible();
+    await expect(page.getByText('555.666.777-88')).toBeVisible();
+    // % dos temas é um selo no nome (abre os temas); sem colunas de horário/carga
+    await expect(page.getByTestId('subscriber-lessons-5')).toHaveText('50.0%');
+    await expect(page.getByRole('columnheader', { name: 'Horário' })).toHaveCount(0);
     await expect(page.getByText('Turma Manhã 2026, Turma Tarde 2025')).toBeVisible();
     await expect(page.getByText('EMPRESA PARCEIRA')).toBeVisible();
     await expect(page.getByTestId('new')).toHaveText(/Matricular Aprendiz/);
@@ -746,27 +749,40 @@ test.describe('cadastros genéricos', () => {
     await expect(page.getByTestId('carometro-card')).toContainText(/davi faltoso/i);
   });
 
-  test('turma: temas do aprendiz e boletim no painel lateral', async ({ page, api }) => {
+  test('turma: temas do aprendiz e boletim na página do aprendiz', async ({ page, api }) => {
     await page.goto('/turmas/1');
     await page.getByRole('button', { name: 'Temas' }).first().click();
     await page.getByTestId('lesson-1').uncheck();
     await expect.poll(() => api.last('PUT', 'classes/1/subscribers/5/lessons/1')?.body).toEqual({ activated: false });
     await page.getByRole('dialog').getByText('Voltar', { exact: true }).click();
     await page.getByRole('button', { name: 'Boletim' }).first().click();
-    await expect(page.getByTestId('subscriber-report-card')).toContainText('Comunicação');
-    await expect(page.getByTestId('subscriber-report-card')).toContainText('75.00%');
+    await expect(page).toHaveURL(/\/turmas\/1\/aprendizes\/5\/boletim$/);
+    await expect(page.getByTestId('report-card-page')).toContainText('Comunicação');
+    await expect(page.getByTestId('card-kpis')).toContainText('75,00%');
   });
 
   test('turma: listas de presença filtram de hoje em diante e marcam presença', async ({ page, api }) => {
     await page.goto('/turmas/1');
     await page.getByTestId('tab-sheets').click();
     await expect.poll(() => params(api.last('GET', 'attendance-sheets'))['from']).toBeTruthy();
-    await page.getByTestId('sheets-all').check();
+    await page.getByTestId('sheets-all').click();
+    await expect(page.getByTestId('sheets-all')).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => params(api.last('GET', 'attendance-sheets'))['from']).toBeUndefined();
     await expect(page.getByText('02/03/2026')).toBeVisible();
-    await page.getByRole('button', { name: 'Presença', exact: true }).first().click();
-    await page.getByTestId('present-5').click();
+    await page.getByRole('button', { name: 'Ver Lista', exact: true }).first().click();
+    // Presente / Ausente são interruptores do grid-table; o cabeçalho traz o "gravar em todos" nativo
+    const davi = page.locator('.ngt-data-row', { has: page.getByTestId('sheet-row-5') });
+    await davi.locator('.cdk-column-is_present [role=switch]').click();
     await expect.poll(() => api.last('PATCH', 'attendance-sheets/1/subscribers/5')?.body).toEqual({ present: true });
+    // Compareceu sem seleção avisa; com seleção confirma no modal e grava em lote
+    await page.getByTestId('sheet-all-present').click();
+    await expect(page.getByTestId('sheet-error')).toContainText('selecionar ao menos um aprendiz');
+    await page.getByTestId('sheet-select-all').check();
+    await page.getByTestId('sheet-all-present').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Continuar' }).click();
+    await expect.poll(() => api.last('PATCH', 'attendance-sheets/1/subscribers')?.body).toMatchObject({ present: true });
+    for (const id of ['sheet-pdf', 'sheet-excel', 'sheet-occurrence']) await expect(page.getByTestId(id)).toBeVisible();
+    await expect(page.getByTestId('sheet-grid').getByRole('button', { name: /atualização em massa/i }).first()).toBeVisible();
   });
 
   test('turma: interesses aplica o teste à turma e mostra o resultado', async ({ page, api }) => {

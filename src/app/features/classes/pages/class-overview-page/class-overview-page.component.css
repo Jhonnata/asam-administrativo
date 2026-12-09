@@ -1,0 +1,7 @@
+:host { display: block; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; min-height: 32px; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--color-ink-2); text-decoration: none; }
+.back:hover { color: var(--color-unip); }
+.back svg { width: 16px; height: 16px; }
+.tabs { padding: 16px 16px 0; }
+.body { padding: 4px; }

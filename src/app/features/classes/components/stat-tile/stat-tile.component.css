@@ -1,0 +1,14 @@
+:host { display: block; min-width: 0; padding: 12px 14px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-card); }
+.row { display: flex; align-items: center; gap: 12px; }
+.icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--color-unip-light); color: var(--color-unip); }
+.text { min-width: 0; flex: 1; }
+.label { font-size: 12px; font-weight: 600; color: var(--color-ink); }
+.hint { margin-top: 1px; font-size: 11px; color: var(--color-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.value { flex: none; font-size: 22px; font-weight: 600; line-height: 1; letter-spacing: -.01em; color: var(--color-ink); }
+:host([data-tone='g']) .icon { background: var(--color-teal-pale); color: var(--color-teal); }
+:host([data-tone='g']) .value { color: var(--color-teal); }
+:host([data-tone='a']) .icon { background: var(--color-warn-bg); color: var(--color-warn); }
+:host([data-tone='a']) .value { color: var(--color-warn); }
+:host([data-tone='r']) .icon { background: var(--color-bad-bg); color: var(--color-bad); }
+:host([data-tone='r']) .value { color: var(--color-bad); }
+:host([data-tone='n']) .icon { background: var(--color-chip); color: var(--color-ink-2); }

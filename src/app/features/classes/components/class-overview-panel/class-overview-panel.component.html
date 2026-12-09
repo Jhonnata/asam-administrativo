@@ -1,0 +1,48 @@
+@if (notice()) {<div [class]="ui.notice" role="status" data-testid="overview-notice">{{ notice() }}</div>}
+@if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
+
+<section class="overview" data-testid="class-overview">
+  <header class="hero">
+    <div class="titles">
+      <div class="eyebrow">Turma</div>
+      <h2 data-testid="detail-title">Turma: {{ record()['name'] }}@if (record()['day_of_week']) { ({{ record()['day_of_week'] }})}</h2>
+      <div class="meta">
+        <app-status-badge catalog="class-status" [value]="record()['status']" data-testid="overview-status" />
+        <span class="course">Curso: {{ record()['course_name'] ?? '—' }}</span>
+      </div>
+    </div>
+    <div class="period" aria-label="Disponibilidade da turma">
+      <div class="period-head">
+        <span class="eyebrow">Disponibilidade</span>
+        <span class="dates"><strong>{{ date(record()['started_at']) }}</strong> à <strong>{{ record()['ended_at'] ? date(record()['ended_at']) : '-' }}</strong></span>
+      </div>
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100">
+        <div class="fill" [style.width.%]="percent()"></div>
+      </div>
+      <span class="percent" data-testid="overview-percent">{{ percent().toFixed(2) }}% do período</span>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <app-stat-tile icon="people" label="Matriculados" [value]="totals()?.subscribers?.total ?? '…'" data-testid="overview-card-subscribers">
+      <div class="legend">
+        <span><i class="dot female"></i>Mulher <strong>{{ totals()?.subscribers?.female ?? 0 }}</strong></span>
+        <span><i class="dot male"></i>Homem <strong>{{ totals()?.subscribers?.male ?? 0 }}</strong></span>
+        <span><i class="dot others"></i>LGBTQIA+ <strong>{{ totals()?.subscribers?.others ?? 0 }}</strong></span>
+      </div>
+    </app-stat-tile>
+    <app-stat-tile icon="list" tone="g" label="Listas de Presença" [hint]="'A partir de hoje: ' + (totals()?.upcoming_attendance_sheets ?? 0)" [value]="totals()?.attendance_sheets ?? '…'" data-testid="overview-card-sheets" />
+    <app-stat-tile icon="check" tone="a" label="Avaliações" hint="Testes e listas avulsas" [value]="totals()?.exams ?? '…'" data-testid="overview-card-exams" />
+    <button type="button" class="rooms-tile" (click)="rooms()" title="Ver as atividades e os educadores" data-testid="overview-classrooms">
+      <app-stat-tile icon="book" tone="n" label="Atividades socioeducativas" hint="Ver educadores" [value]="classrooms().length" />
+    </button>
+  </div>
+
+  <nav class="actions" aria-label="Ações da turma">
+    <button type="button" [class]="action" (click)="occurrences()" data-testid="overview-occurrences"><i class="pli-notepad-2" aria-hidden="true"></i>Ocorrências</button>
+    <button type="button" [class]="action" (click)="absences()" data-testid="overview-absences"><i class="pli-calendar-4" aria-hidden="true"></i>Faltas</button>
+    @if (canUpdate()) {<button type="button" [class]="action" (click)="transfer()" data-testid="overview-transfer"><i class="pli-left-right" aria-hidden="true"></i>Transferir Aprendiz(es)</button>}
+    <button type="button" [class]="action" [disabled]="running() === 'resumes'" (click)="resumes()" data-testid="overview-resumes"><i class="pli-file-zip" aria-hidden="true"></i>{{ running() === 'resumes' ? 'Gerando…' : 'Currículos em ZIP' }}</button>
+    @if (canPersonality()) {<button type="button" [class]="action" (click)="personality()" data-testid="overview-personality"><i class="pli-heart-2" aria-hidden="true"></i>Testes de Personalidade</button>}
+  </nav>
+</section>

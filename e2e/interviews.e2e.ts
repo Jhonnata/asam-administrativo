@@ -297,8 +297,10 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
     const form = page.getByTestId('interview-form');
     await expect(form.getByTestId('section-send_email')).toContainText('Ações automáticas');
     await expect(form.getByTestId('field-note')).toHaveCount(0);
-    await form.getByText('Participou', { exact: true }).click();
+    await form.getByTestId('field-attended').getByRole('button', { name: 'Sim' }).click();
     await expect(form.getByTestId('field-note')).toBeVisible();
+    await form.getByTestId('field-attended').getByRole('button', { name: 'Não' }).click();
+    await expect(form.getByTestId('field-note')).toHaveCount(0);
   });
 
   test('o retorno marcado por engano pode ser limpo', async ({ page, api }) => {
@@ -306,9 +308,9 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
     await page.getByTestId('iv-1').click();
     const form = page.getByTestId('interview-form');
     await form.getByTestId('segment-RP').click();
-    await form.getByTestId('clear-info_status').click();
+    await form.getByTestId('pill-clear').click();
     await expect(form.getByTestId('segment-RP')).toHaveAttribute('aria-pressed', 'false');
-    await expect(form.getByTestId('clear-info_status')).toHaveCount(0);
+    await expect(form.getByTestId('pill-clear')).toHaveCount(0);
     await form.getByTestId('save').click();
     await expect.poll(() => api.last('PATCH', 'interviews/1')?.body).toMatchObject({ info_status: null });
   });
@@ -333,7 +335,7 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
     await expect(form.getByTestId('field-description')).toBeVisible();
   });
 
-  test('o link do editor é pedido num modal próprio, sem prompt do navegador', async ({ page, api }) => {
+  test('o link é pedido dentro do editor, sem prompt do navegador', async ({ page, api }) => {
     api.resources['interviews'][0]['description'] = '<p>Veja o endereço.</p>';
     const natives: string[] = [];
     page.on('dialog', dialog => { natives.push(dialog.type()); void dialog.dismiss(); });
@@ -344,8 +346,8 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
     await area.click();
     await page.keyboard.press('Control+A');
     await page.getByTestId('field-description').getByRole('button', { name: 'Link' }).click();
-    await page.getByTestId('confirm-input').locator('input').fill('https://exemplo.test');
-    await page.getByTestId('confirm-accept').click();
+    await page.getByTestId('rich-text-link').getByRole('textbox').fill('https://exemplo.test');
+    await page.getByTestId('rich-text-link-insert').click();
     await expect(area.locator('a[href="https://exemplo.test"]')).toHaveCount(1);
     expect(natives).toEqual([]);
   });

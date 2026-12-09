@@ -1,8 +1,7 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AsideService, InputComponent } from '@algures/components';
+import { AsideService, InputComponent, RichTextComponent } from '@algures/components';
 import { apiErrorMessage } from '../../../../core/api-error';
-import { RichTextComponent } from '../../../../shared/components/rich-text/rich-text.component';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { CrudRow } from '../../../crud/crud.models';
@@ -26,7 +25,7 @@ const blank = (): DraftClassification => ({ name: '', abbreviation: '', performa
         @if (error()) {<div [class]="ui.formError" role="alert" data-testid="new-subject-error">{{ error() }}</div>}
         <alg-input mode="floating-label" label="Nome *" name="name" maxlength="100" placeholder="Informe o nome da Atividade Socioeducativa" [(ngModel)]="name" data-testid="new-subject-name" />
         <span class="-mb-2 block text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3">Descrição *</span>
-        <app-rich-text label="Descrição" [value]="description" (valueChange)="description = $event" data-testid="new-subject-description" />
+        <alg-rich-text label="Descrição" [value]="description" (valueChange)="description = $event" data-testid="new-subject-description" />
         <div class="flex items-center justify-between">
           <h3 class="m-0 text-[12.5px] font-bold">Classificações</h3>
           <button type="button" [class]="ui.btnOutline + ' min-h-8 px-3 text-[11px]'" (click)="add()" data-testid="new-subject-add-classification">Adicionar classificação</button>

@@ -25,7 +25,7 @@ import { tag, ui } from '../../../../shared/ui/tw';
           #coursesGrid
           data-demo="pricing"
           theme="brand"
-          header-style="board"
+          header-style="default"
           [row-accent]="true"
           density="compact"
           comments-append-to="body"

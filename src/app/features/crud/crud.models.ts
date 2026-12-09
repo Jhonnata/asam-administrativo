@@ -34,6 +34,8 @@ export interface CrudField {
   span?: 1 | 2;
   /** Opções fixas (select). */
   options?: CrudOption[];
+  /** Opções lidas de um catálogo de status da API (`grid/catalogs/{chave}`). */
+  catalog?: string;
   /** Opções vindas da API (`GET {resource}?all=1`). */
   source?: { resource: string; value?: string; text?: string; params?: Record<string, QueryValue>; textOf?: (row: Record<string, any>) => string };
   /** Lista que depende de outro campo: `source.resource` usa `:chave` (ex.: `states/:address_state/cities`) e recarrega quando ele muda. */
@@ -61,7 +63,25 @@ export interface CrudField {
   write?: (value: unknown) => unknown;
 }
 
-export type CrudColumnKind = 'text' | 'html' | 'markdown' | 'image' | 'date' | 'datetime' | 'bool' | 'tone' | 'number' | 'money' | 'link' | 'list';
+export type CrudColumnKind = 'text' | 'html' | 'markdown' | 'image' | 'date' | 'datetime' | 'bool' | 'tone' | 'number' | 'money' | 'link' | 'list' | 'catalog';
+
+/** Selo pequeno ao lado do valor da célula (ex.: % dos temas e carga do contrato ao lado do nome do aprendiz). */
+export interface CrudBadge {
+  text: string;
+  /** Cor: b (marca), g, r, a, n. */
+  tone: string;
+  title?: string;
+  /** Clicar no selo (ex.: abrir os temas ou editar a carga). */
+  run?: () => void;
+  testid?: string;
+}
+
+/** Pedaço da barra fina sob o valor (ex.: presença, faltas e encontros por vir). */
+export interface CrudBarPart {
+  value: number;
+  tone: 'b' | 'g' | 'r' | 'a' | 'n';
+  label: string;
+}
 
 export interface CrudColumn {
   key: string;
@@ -81,6 +101,12 @@ export interface CrudColumn {
   detail?: (row: CrudRow) => string;
   /** Foto pequena à esquerda do valor (ex.: o aprendiz); sem foto aparece a imagem padrão. */
   avatar?: (row: CrudRow) => string | null | undefined;
+  /** Status lidos do catálogo da API (`grid/catalogs/{chave}`): o selo colorido e, se `inline: 'status'`, as opções do editor. */
+  catalog?: string;
+  /** Selos ao lado do valor, na própria célula (em vez de colunas a mais). */
+  badges?: (row: CrudRow) => CrudBadge[];
+  /** Barra fina em partes sob o valor, com as porcentagens no título. */
+  bar?: (row: CrudRow) => CrudBarPart[];
   /** Opções da edição `select`. */
   options?: CrudOption[];
   align?: 'left' | 'center' | 'right';
@@ -118,6 +144,8 @@ export interface CrudFilter {
   param: string;
   label: string;
   options?: CrudOption[];
+  /** Opções lidas de um catálogo de status da API (`grid/catalogs/{chave}`). */
+  catalog?: string;
   source?: CrudField['source'];
 }
 
@@ -144,6 +172,8 @@ export interface CrudConfig {
   idKey?: string;
   /** Só leitura: sem novo, editar ou excluir. */
   readOnly?: boolean;
+  /** Visual da grade: `soft` = painel arredondado, cabeçalho claro em caixa alta e só divisórias horizontais. */
+  appearance?: 'soft';
   /** Sem botão Novo (o cadastro nasce em outra tela). */
   noCreate?: boolean;
   /** Texto do botão de criar e do título do formulário (padrão: "Novo/Nova {singular}"). */

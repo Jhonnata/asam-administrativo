@@ -1,8 +1,7 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
+import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent } from '@algures/components';
 import { apiErrorMessage, fieldErrors } from '../../../../core/api-error';
-import { RichTextComponent } from '../../../../shared/components/rich-text/rich-text.component';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { tag, ui } from '../../../../shared/ui/tw';
 import { CrudConfig, CrudRow } from '../../../crud/crud.models';
@@ -78,7 +77,7 @@ const plain = (html: string | null | undefined): string => (html ?? '').replace(
               </div>
               <div>
                 <span [class]="caption">Descrição *</span>
-                <app-rich-text label="Descrição" [value]="v().description" (valueChange)="set('description', $event)" data-testid="field-description" />
+                <alg-rich-text label="Descrição" [value]="v().description" (valueChange)="set('description', $event)" data-testid="field-description" />
                 @if (err('description')) {<div [class]="ui.fieldError">{{ err('description') }}</div>}
               </div>
             </div>
@@ -88,9 +87,9 @@ const plain = (html: string | null | undefined): string => (html ?? '').replace(
               <section>
                 <div [class]="caption">Período de inscrição</div>
                 <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
-                  <div><div class="dp-float"><span class="dp-label">Início *</span><alg-datepicker [value]="toDate(v().started_at)" (valueChange)="set('started_at', fromDate($event))" [clearable]="false" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="field-started_at" /></div>
+                  <div><alg-datepicker input-mode="floating-label" label="Início *" [value]="toDate(v().started_at)" (valueChange)="set('started_at', fromDate($event))" [clearable]="false" modal-parent="body" data-testid="field-started_at" />
                     @if (err('started_at')) {<div [class]="ui.fieldError">{{ err('started_at') }}</div>}</div>
-                  <div><div class="dp-float"><span class="dp-label">Término *</span><alg-datepicker [value]="toDate(v().ended_at)" (valueChange)="set('ended_at', fromDate($event))" [clearable]="false" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="field-ended_at" /></div>
+                  <div><alg-datepicker input-mode="floating-label" label="Término *" [value]="toDate(v().ended_at)" (valueChange)="set('ended_at', fromDate($event))" [clearable]="false" modal-parent="body" data-testid="field-ended_at" />
                     @if (err('ended_at')) {<div [class]="ui.fieldError">{{ err('ended_at') }}</div>}</div>
                 </div>
               </section>
@@ -231,11 +230,11 @@ const plain = (html: string | null | undefined): string => (html ?? '').replace(
           @case ('texts') {
             <div class="grid gap-3.5">
               <div class="rounded-md border border-teal/30 bg-teal-pale px-3.5 py-2.5 text-[12px] text-teal"><strong>Atenção!</strong> O texto de inscrição é mostrado em tela e enviado por e-mail (o mesmo do cadastro) quando o candidato faz a inscrição.</div>
-              <div><span [class]="caption">Texto da inscrição</span><app-rich-text label="Texto da inscrição" [value]="v().signup_text" (valueChange)="set('signup_text', $event)" data-testid="field-signup_text" /></div>
+              <div><span [class]="caption">Texto da inscrição</span><alg-rich-text label="Texto da inscrição" [value]="v().signup_text" (valueChange)="set('signup_text', $event)" data-testid="field-signup_text" /></div>
               <div class="rounded-md border border-teal/30 bg-teal-pale px-3.5 py-2.5 text-[12px] text-teal"><strong>Atenção!</strong> O texto de <strong>aprovação</strong> aparece apenas no e-mail que o candidato recebe quando participa de todas as etapas e é aprovado.</div>
-              <div><span [class]="caption">Texto de aprovação · masculino</span><app-rich-text label="Texto de aprovação masculino" [value]="v().approval_text_male" (valueChange)="set('approval_text_male', $event)" data-testid="field-approval_text_male" /></div>
-              <div><span [class]="caption">Texto de aprovação · feminino</span><app-rich-text label="Texto de aprovação feminino" [value]="v().approval_text_female" (valueChange)="set('approval_text_female', $event)" data-testid="field-approval_text_female" /></div>
-              <div><span [class]="caption">Texto de aprovação · LGBTQIA+</span><app-rich-text label="Texto de aprovação LGBTQIA+" [value]="v().approval_text_lgbt" (valueChange)="set('approval_text_lgbt', $event)" data-testid="field-approval_text_lgbt" /></div>
+              <div><span [class]="caption">Texto de aprovação · masculino</span><alg-rich-text label="Texto de aprovação masculino" [value]="v().approval_text_male" (valueChange)="set('approval_text_male', $event)" data-testid="field-approval_text_male" /></div>
+              <div><span [class]="caption">Texto de aprovação · feminino</span><alg-rich-text label="Texto de aprovação feminino" [value]="v().approval_text_female" (valueChange)="set('approval_text_female', $event)" data-testid="field-approval_text_female" /></div>
+              <div><span [class]="caption">Texto de aprovação · LGBTQIA+</span><alg-rich-text label="Texto de aprovação LGBTQIA+" [value]="v().approval_text_lgbt" (valueChange)="set('approval_text_lgbt', $event)" data-testid="field-approval_text_lgbt" /></div>
             </div>
           }
         }

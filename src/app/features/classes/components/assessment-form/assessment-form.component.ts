@@ -5,6 +5,7 @@ import { apiErrorMessage } from '../../../../core/api-error';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { CrudOption } from '../../../crud/crud.models';
+import { PublicId } from '../../../../core/public-id';
 
 type Row = Record<string, any>;
 const FIELD = 'h-9 w-full rounded-md border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-unip';
@@ -55,7 +56,7 @@ export class AssessmentFormComponent implements OnInit {
   readonly ui = ui;
   readonly field = FIELD;
   readonly kind = input.required<'knowledge' | 'exam'>();
-  readonly classId = input.required<number>();
+  readonly classId = input.required<PublicId>();
   readonly changed = output<void>();
   readonly aside = inject(AsideService);
   private readonly api = inject(ApiResource);

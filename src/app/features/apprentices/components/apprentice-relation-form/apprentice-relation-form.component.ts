@@ -5,6 +5,7 @@ import { InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/compo
 import { apiErrorMessage } from '../../../../core/api-error';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
+import { PublicId } from '../../../../core/public-id';
 
 export type RelationKind = 'contracts' | 'schools' | 'contacts' | 'activities' | 'occurrences';
 type Row = Record<string, unknown>;
@@ -156,7 +157,7 @@ export class ApprenticeRelationFormComponent implements OnInit {
     } catch { this.sheets.set([]); }
   }
 
-  async classChanged(classId: number | null): Promise<void> {
+  async classChanged(classId: PublicId | null): Promise<void> {
     this.v['class_id'] = classId;
     this.v['classroom_id'] = null;
     this.classrooms.set([]);

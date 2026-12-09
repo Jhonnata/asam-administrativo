@@ -1,0 +1,102 @@
+<div [class]="ui.asideBody" data-testid="sheet-attendance">
+  <header class="head">
+    <div>
+      <div class="eyebrow">Lista de Presença</div>
+      <h3>{{ title().date }}@if (title().name) { <span class="sep">|</span> {{ title().name }}}</h3>
+    </div>
+    <div class="counts" aria-label="Resumo da lista">
+      <span [class]="tag('n')">Total de Jovens: {{ totals().all }}</span>
+      <span [class]="tag('g')">Presentes: {{ totals().present }}</span>
+      <span [class]="tag('r')">Ausentes: {{ totals().absent }}</span>
+    </div>
+  </header>
+
+  @if (notice()) {<div [class]="ui.notice + ' !mb-0'" role="status">{{ notice() }}</div>}
+  @if (error()) {<div [class]="ui.formError" role="alert" data-testid="sheet-error">{{ error() }}</div>}
+
+  <div class="toolbar">
+    <div class="tools">
+      @if (canWrite()) {
+        <label class="pick-all"><input type="checkbox" class="pick" [checked]="allSelected()" (change)="toggleAll()" data-testid="sheet-select-all" /> Todos</label>
+        <button type="button" [class]="ui.btnPrimary" [disabled]="busy()" (click)="attended()" data-testid="sheet-all-present">Compareceu</button>
+        <button type="button" [class]="ui.btnOutline" (click)="adding.set(!adding())" [attr.aria-expanded]="adding()" data-testid="sheet-add-open">Adicionar Aprendiz(es) à Lista</button>
+      }
+      <button type="button" [class]="ui.btnOutline" [disabled]="!rows().length" (click)="pdf()" data-testid="sheet-pdf">PDF</button>
+      <button type="button" [class]="ui.btnOutline" [disabled]="!rows().length" (click)="excel()" data-testid="sheet-excel">Excel</button>
+      @if (canWrite()) {<button type="button" [class]="ui.btnOutline" [disabled]="!rows().length" (click)="occurrence()" data-testid="sheet-occurrence">Add Ocorrência</button>}
+    </div>
+    <div class="tools">
+      <button type="button" [class]="ui.btnIcon" title="Recarregar" aria-label="Recarregar" (click)="load()" data-testid="sheet-reload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" /></svg>
+      </button>
+    </div>
+  </div>
+
+  @if (adding()) {
+    <div class="add" data-testid="sheet-add-panel">
+      <alg-select-box class="flex-1" mode="floating-label" label="Aprendizes da turma fora desta lista" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true"
+                      [data]="missing()" field-value="id" field-text="text" name="add" [(ngModel)]="toAdd" data-testid="sheet-add-select" />
+      <button type="button" [class]="ui.btnPrimary" [disabled]="!toAdd.length || busy()" (click)="add()" data-testid="sheet-add">Adicionar</button>
+    </div>
+  }
+
+  <grid-table table-key="admin-class-sheet-attendance" appearance="soft" [data]="gridRows()" [columns]="columns()" primary-key="id"
+              [persist-cell]="persistCell" (statusChanged)="statusChanged($event)" [show-search]="true" [show-reload]="false"
+              [per-page]="10" [show-per-page]="true" [per-page-options]="[5, 10, 20, 50]" [emit-row-clicked]="false"
+              [no-data-text]="loading() ? 'Carregando…' : 'Nenhum aprendiz nesta lista.'" data-testid="sheet-grid">
+    <nifty-grid-column column="select">
+      <ng-template let-row><input type="checkbox" class="pick" [checked]="selected().has(row.id)" (click)="$event.stopPropagation()" (change)="toggle(row.id)" [attr.aria-label]="'Selecionar ' + row.name" /></ng-template>
+    </nifty-grid-column>
+
+    <nifty-grid-column column="apprentice">
+      <ng-template let-row>
+        <div class="person" [class.four]="fourHours(row.contract_workload)" [attr.data-testid]="'sheet-row-' + row.id">
+          <img [src]="row.apprentice.photo_url || 'assets/apprentice/picture-upload.png'" alt="" loading="lazy" />
+          <div class="who">
+            <div class="name-line">
+              <strong>{{ row.name }}</strong>
+              @if (!row.apprentice.activated) {<span [class]="tag('r')">Desligado</span>}
+              @if (ambiance()) {<span [class]="tag('b')" title="Horário">{{ row.class_time || 'sem horário' }}</span>}
+              @if (onlyWithContract()) {<span [class]="tag(fourHours(row.contract_workload) ? 'a' : 'b')" title="Carga do contrato">{{ row.contract_workload || 'sem carga' }}</span>}
+              @if (row.occurrences?.length) {
+                <button type="button" [class]="tag('a') + ' cursor-pointer border-0'" (click)="$event.stopPropagation(); opened.set(opened() === row.id ? null : row.id)" [attr.aria-expanded]="opened() === row.id" [attr.data-testid]="'sheet-occurrences-' + row.id">Ocorrências ({{ row.occurrences.length }})</button>
+              }
+              @if (row.interviews?.length) {<span [class]="tag('b')" [title]="interviews(row)" [attr.data-testid]="'sheet-interviews-' + row.id">Entrevista{{ row.interviews.length > 1 ? 's' : '' }} ({{ row.interviews.length }})</span>}
+            </div>
+            <span class="small">{{ row.apprentice.cpf ?? '___.___.___-__' }} · {{ row.apprentice.email ?? '@____' }}</span>
+            @if (opened() === row.id) {
+              <ul class="occurrences">
+                @for (item of row.occurrences; track item.id) {
+                  <li><strong>{{ item.pendencies.join(', ') }}</strong>@if (item.note) { <span> — {{ item.note }}</span>}<small>{{ date(item.created_at, true) }}</small></li>
+                }
+              </ul>
+            }
+          </div>
+          @if (canWrite()) {
+            <button type="button" class="remove" title="Remover da lista" [attr.aria-label]="'Remover ' + row.name + ' da lista'" (click)="$event.stopPropagation(); remove(row)" [attr.data-testid]="'sheet-remove-' + row.id">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg>
+            </button>
+          }
+        </div>
+      </ng-template>
+    </nifty-grid-column>
+
+    @if (onlyWithContract()) {
+      <nifty-grid-column column="company">
+        <ng-template let-row>
+          <div class="company">
+            @if (contract(row); as info) {
+              <strong>{{ info.partner }}</strong>
+              <span>Período: {{ info.period }}</span>
+              <span>Status: {{ info.status }}</span>
+            } @else {
+              <strong>Aprendiz sem contrato!</strong>
+              <span class="warn">Vincule a turma no contrato para exibir Período e Status.</span>
+            }
+          </div>
+        </ng-template>
+      </nifty-grid-column>
+    }
+  </grid-table>
+</div>
+<div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Voltar</button></div>

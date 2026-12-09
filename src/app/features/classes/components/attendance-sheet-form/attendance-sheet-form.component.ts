@@ -5,6 +5,7 @@ import { apiErrorMessage } from '../../../../core/api-error';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { CrudOption } from '../../../crud/crud.models';
+import { PublicId } from '../../../../core/public-id';
 
 type Row = Record<string, any>;
 
@@ -58,7 +59,7 @@ type Row = Record<string, any>;
 })
 export class AttendanceSheetFormComponent implements OnInit {
   readonly ui = ui;
-  readonly classId = input.required<number>();
+  readonly classId = input.required<PublicId>();
   /** Lista em edição (como vem de `attendance-sheets`). */
   readonly record = input<Row | null>(null);
   readonly changed = output<void>();

@@ -1,0 +1,26 @@
+:host { display: block; }
+.overview { display: grid; gap: 12px; margin-bottom: 14px; min-width: 0; }
+.eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-3); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); align-items: center; gap: 24px; padding: 16px 20px; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-card); }
+h2 { margin: 2px 0 0; font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--color-ink); overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
+.course { font-size: 12px; color: var(--color-ink-2); }
+.period-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+.dates { font-size: 12.5px; color: var(--color-ink-2); }
+.dates strong { color: var(--color-ink); font-weight: 600; }
+.progress { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--color-chip); }
+.fill { height: 100%; border-radius: 999px; background: var(--color-unip); transition: width .6s ease; }
+.percent { display: block; margin-top: 4px; font-size: 11px; color: var(--color-ink-3); text-align: right; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 8px 0 0 48px; font-size: 11px; color: var(--color-ink-3); }
+.legend strong { color: var(--color-ink); font-weight: 600; }
+.dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; }
+.dot.female { background: var(--color-unip); }
+.dot.male { background: var(--color-teal); }
+.dot.others { background: var(--color-ink-3); }
+.rooms-tile { display: block; padding: 0; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; border-radius: 12px; }
+.rooms-tile:hover app-stat-tile { border-color: var(--color-unip); }
+.rooms-tile:focus-visible { outline: 2px solid var(--color-unip); outline-offset: 2px; }
+.rooms-tile app-stat-tile { height: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 12px; } }

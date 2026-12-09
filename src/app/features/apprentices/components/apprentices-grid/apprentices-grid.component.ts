@@ -15,6 +15,7 @@ import { camelKeys } from '../../../../core/case';
 import { ApprenticeRow, contractInfo, formatCpf, initials } from '../../models/apprentice.models';
 import { printApprenticeRecord } from '../../models/apprentice-record';
 import { ApprenticeClassesAsideComponent } from '../apprentice-classes-aside/apprentice-classes-aside.component';
+import { PublicId } from '../../../../core/public-id';
 
 @Component({
   selector: 'app-apprentices-grid',
@@ -29,7 +30,7 @@ export class ApprenticesGridComponent {
   readonly search = input('');
   readonly status = input('');
   readonly registration = input('');
-  readonly classId = input<number | null>(null);
+  readonly classId = input<PublicId | null>(null);
   readonly ui = ui;
   readonly tag = tag;
   readonly comments = gridComments('admin-apprentices');

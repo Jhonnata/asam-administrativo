@@ -44,6 +44,14 @@ export const ALL_PERMISSIONS: PermissionMap = {
 };
 
 /** Menu como a API devolve (tabela nav já filtrada pelas permissões). */
+/** Os catálogos de status da API (`grid/catalogs/{chave}`), como a migration os grava. */
+const STATUS_CATALOGS: Record<string, [string, string, string][]> = {
+  'class-status': [['opened', 'Aberto', '#3d6fa8'], ['inProgress', 'Em Andamento', '#d97706'], ['finished', 'Finalizado', '#059669'], ['waiting', 'Aguardando', '#94a3b8']],
+  'class-subscriber-status': [['inProgress', 'Em Andamento', '#3d6fa8'], ['concluded', 'Concluído', '#059669'], ['incomplete', 'Incompleto', '#dc2626']],
+  'contract-status': [['EA', 'Em Andamento', '#3d6fa8'], ['A', 'Aguardando', '#00897b'], ['E', 'Efetivação', '#059669'], ['TC', 'Término de Contrato', '#94a3b8']],
+  'attendance-presence': [['present', 'Presente', '#059669'], ['absent', 'Ausente', '#dc2626'], ['pending', 'Sem registro', '#94a3b8']],
+};
+
 export function navigationFor(permissions: PermissionMap): Json[] {
   const link = (id: number, title: string, routerLink: string, module: string, icon = 'pli-gear') =>
     permissions[module] ? [{ id, title, icon, link: routerLink, module, actions: permissions[module], items: [] }] : [];
@@ -253,6 +261,7 @@ export class MockApi {
   /** Resposta forçada para um "MÉTODO caminho" (ex.: erro de validação). */
   overrides = new Map<string, { status: number; body: unknown }>();
   private nextId = 100;
+  private performanceDescription: string | null = null;
 
   async install(page: Page): Promise<void> {
     await page.route(`${API}**`, route => this.handle(route));
@@ -303,6 +312,10 @@ export class MockApi {
       const table = path.slice('me/grid-preferences/'.length);
       if (method === 'PATCH') this.gridPreferences[table] = body;
       return [200, { data: this.gridPreferences[table] ?? null }];
+    }
+    if (path.startsWith('grid/catalogs/') && method === 'GET') {
+      const catalog = STATUS_CATALOGS[segments[2]];
+      return catalog ? [200, { data: { id: segments[2], name: segments[2], status: catalog.map(([value, text, color]) => ({ guid: `${segments[2]}-${value.toLowerCase()}`, text, value, class: color })) } }] : [404, { message: 'Catálogo não encontrado.' }];
     }
     if (path.startsWith('grid/')) {
       const kind = segments[1] === 'comments' ? 'comment' : 'activity';
@@ -455,11 +468,38 @@ export class MockApi {
     }
     if (method === 'PUT' && /^classes\/1\/subscribers\/\d+\/lessons\/\d+$/.test(path)) return [204, null];
     if (method === 'GET' && path === 'attendance-sheets/1/subscribers') {
-      return [200, { data: [{ apprentice: { id: 5, name: 'DAVI FALTOSO', cpf: '555.666.777-88', email: null, ra: 'RA5', activated: true, photo_url: null }, present: null, justified: null, contract: null, occurrences: [] }] }];
+      return [200, { data: [{ apprentice: { id: 5, name: 'DAVI FALTOSO', cpf: '555.666.777-88', email: null, ra: 'RA5', activated: true, photo_url: null }, present: null, justified: null, contract: null, occurrences: [], interviews: [], class_time: null, contract_workload: null, note: null, reason_absence: null }] }];
     }
     if (method === 'PATCH' && /^attendance-sheets\/1\/subscribers(\/\d+)?$/.test(path)) return [204, null];
-    if (method === 'GET' && path === 'classes/1/subscribers/5/report-card') {
-      return [200, { data: { frequency: { total_sheets: 10, average_attended: 50, average_absent: 10, workload_hours: 8 }, classrooms: [{ classroom_id: 9, subject_name: 'Comunicação', average: 7.5, performance: 75, concept: { name: 'Bom', abbreviation: 'B' }, average_attended: 50, average_absent: 10, exams: [] }], topics: [] } }];
+    // Boletim e desempenho do aprendiz na turma (`performance` traz mais dados do aprendiz).
+    const cardPath = /^classes\/1\/subscribers\/(\d+)\/(report-card|performance)$/.exec(path);
+    if (method === 'GET' && cardPath) {
+      const id = Number(cardPath[1]);
+      const row = (this.subs['classes/1/subscribers'] as any[]).find(item => item.apprentice.id === id);
+      if (!row) return [404, { message: 'Aprendiz não encontrado.' }];
+      const full = cardPath[2] === 'performance';
+      const card: Record<string, unknown> = {
+        apprentice: full
+          ? { id, name: row.apprentice.name, ra: row.apprentice.ra, cpf: row.apprentice.cpf, email: row.apprentice.email, cell_phone: '(11) 98888-7777', photo_url: null, address: 'Rua das Flores', address_number: '10', address_city: 'SAO PAULO', interest_area: ['ADMINISTRATIVO', 'TECNOLOGIA'], study_area: ['GESTAO'] }
+          : { id, name: row.apprentice.name, ra: row.apprentice.ra },
+        class: { id: 1, name: 'Turma Manhã 2026', course_name: 'Aprendizagem Profissional', course_hours: 400, started_at: '2026-03-02', ended_at: '2026-12-18', day_of_week: 'Segunda' },
+        enrollment: { status: 'inProgress', concluded: false, concluded_at: null, contract_workload: '6H', issued_certificate: false, issued_certificate_at: null },
+        frequency: { total_sheets: 10, marked: 6, attended: 5, average_marked: 60, average_attended: 50, average_absent: 10, workload_hours: 8 },
+        general: { average: 7.5, performance: 75 },
+        classrooms: [
+          { classroom_id: 9, subject_name: 'Comunicação', approved: null, note: null, average: 7.5, performance: 75, concept: { name: 'Bom', abbreviation: 'B', description: 'Demonstra bom domínio da comunicação.' }, average_marked: 60, average_attended: 50, average_absent: 10,
+            exams: [{ name: 'Prova de comunicação', type: 'knowledge', score: 8, finished_at: '2026-04-10 10:00:00', performed_at: '2026-04-10' }, { name: 'Redação', type: 'exam', score: 7, finished_at: null, performed_at: '2026-05-10' }],
+            sheets: [{ id: 1, name: 'Apresentação pessoal', date: '2026-03-02', status: 'present', justified: null }, { id: 2, name: 'Currículo', date: '2026-03-09', status: 'absent', justified: 'Atestado' }, { id: 3, name: 'Entrevista', date: '2099-03-16', status: 'pending', justified: null }] },
+          { classroom_id: 10, subject_name: 'Informática', approved: true, note: null, average: 4, performance: 40, concept: { name: 'Insuficiente', abbreviation: 'I', description: 'Precisa reforçar os conteúdos.' }, average_marked: 100, average_attended: 100, average_absent: 0, exams: [], sheets: [] },
+        ],
+        topics: [{ lesson_id: 1, name: 'Comunicação não violenta', activated: true, present: true, concluded: true }],
+      };
+      if (full) Object.assign(card, { education_name: 'Ensino médio completo', performance_description: this.performanceDescription, certificate_template_id: null });
+      return [200, { data: card }];
+    }
+    if (method === 'PATCH' && /^classes\/1\/subscribers\/\d+$/.test(path)) {
+      this.performanceDescription = (body as Record<string, any>)["performance_description"] ?? null;
+      return [204, null];
     }
     if (method === 'GET' && path === 'classes/1/personality-attempts') return [200, { data: [{ test_id: 1, test_name: 'DISC 2026', type: 'DISC', applied_date: '2026-03-02', applied_at: '2026-03-02 09:00:00', apprentices: 3, completed: 1, attempt_ids: [1] }], meta: { total: 1 } }];
     if (method === 'GET' && path === 'classes/1/personality-attempts/apprentices') return [200, { data: [{ id: 1, uuid: 'att-1', status: 'completed', test: { id: 1, name: 'DISC 2026', type: 'DISC' }, apprentice: { id: 5, name: 'DAVI FALTOSO', email: 'davi@example.test' } }], meta: { total: 1 } }];

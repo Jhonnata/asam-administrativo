@@ -1,0 +1,58 @@
+<article class="card" [attr.data-testid]="'subject-' + room().classroom_id">
+  <header class="head">
+    <app-performance-ring [value]="room().performance" [size]="mode() === 'desempenho' ? 84 : 64" />
+    <div class="title">
+      <h3>{{ room().subject_name }}</h3>
+      <div class="chips">
+        @if (room().concept) { <span [class]="tag('b')" [title]="room().concept!.name">{{ room().concept!.abbreviation ?? room().concept!.name }}</span> }
+        @if (situation().tone !== 'n') { <span [class]="tag(situation().tone)">{{ situation().label }}</span> }
+      </div>
+    </div>
+    <dl class="numbers">
+      <div><dt>Média</dt><dd>{{ score(room().average) }}</dd></div>
+      <div><dt>Presença</dt><dd>{{ percent(room().average_attended) }}</dd></div>
+      <div><dt>Faltas</dt><dd>{{ percent(room().average_absent) }}</dd></div>
+    </dl>
+  </header>
+
+  @if (mode() === 'desempenho') {
+    <div class="concept">
+      @if (room().concept; as concept) {
+        <strong>{{ concept.name }}</strong>
+        <p>{{ concept.description || 'Sem descrição para esta faixa de desempenho.' }}</p>
+      } @else {
+        <p>Sem conceito definido para esta atividade.</p>
+      }
+    </div>
+  } @else {
+    <div class="detail">
+      <alg-pill-select [data]="sections()" [value]="section()" (valueChange)="section.set($event)" allow-clear clear-label="Recolher" label="Detalhes" />
+      @if (section() === 'exams') {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="num">#</th><th>Avaliação</th><th class="end">Nota</th></tr></thead>
+            <tbody>
+              @for (exam of room().exams; track $index) {
+                <tr><td class="num">{{ $index + 1 }}</td><td>{{ exam.name ?? 'Avaliação' }}</td><td class="end strong">{{ examScore(exam) }}</td></tr>
+              } @empty { <tr><td colspan="3" class="empty">Nenhuma avaliação.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      } @else if (section() === 'sheets') {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="num">#</th><th>Encontro</th><th>Data</th><th class="end">Presença</th></tr></thead>
+            <tbody>
+              @for (sheet of room().sheets; track sheet.id) {
+                <tr>
+                  <td class="num">{{ $index + 1 }}</td><td>{{ sheet.name ?? 'Encontro' }}</td><td>{{ date(sheet.date) }}</td>
+                  <td class="end"><span [class]="tag(sheetTone(sheet.status))" [title]="sheet.justified ?? ''">{{ sheetLabel(sheet.status) }}</span></td>
+                </tr>
+              } @empty { <tr><td colspan="4" class="empty">Nenhum encontro.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</article>

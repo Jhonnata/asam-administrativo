@@ -49,8 +49,8 @@ const LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 
               <alg-select-box mode="floating-label" label="Dias da Semana" placeholder="Selecione" dropdown-parent="body" [multiple]="true" [data]="weekdays" field-value="id" field-text="text" name="days" [(ngModel)]="days" data-testid="field-days_of_week" />
             }
             <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
-              <div class="dp-float min-w-0"><span class="dp-label">Data Início</span><alg-datepicker [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event)" [clearable]="true" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="field-started_at" /></div>
-              <div class="dp-float min-w-0"><span class="dp-label">Data Término</span><alg-datepicker [value]="dateOf(endedAt)" (valueChange)="setEnd(dayOf($event))" [clearable]="true" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="field-ended_at" /></div>
+              <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Início" [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event)" [clearable]="true" modal-parent="body" data-testid="field-started_at" /></div>
+              <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Término" [value]="dateOf(endedAt)" (valueChange)="setEnd(dayOf($event))" [clearable]="true" modal-parent="body" data-testid="field-ended_at" /></div>
             </div>
             @if (endedAt) {
               <div>

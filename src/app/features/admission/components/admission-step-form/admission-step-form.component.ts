@@ -1,8 +1,7 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AsideService, InputComponent } from '@algures/components';
+import { AsideService, InputComponent, RichTextComponent } from '@algures/components';
 import { apiErrorMessage, fieldErrors } from '../../../../core/api-error';
-import { RichTextComponent } from '../../../../shared/components/rich-text/rich-text.component';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { CrudRow } from '../../../crud/crud.models';
@@ -35,7 +34,7 @@ export interface AdmissionStep { step_id: number; order: number | null; name: st
         </div>
         <div>
           <span class="mb-1 block text-[11px] font-semibold uppercase tracking-[.04em] text-ink-3">Descrição da etapa</span>
-          <app-rich-text label="Descrição da etapa" placeholder="Essa descrição aparecerá no e-mail recebido." [value]="description" (valueChange)="description = $event" data-testid="step-description" />
+          <alg-rich-text label="Descrição da etapa" placeholder="Essa descrição aparecerá no e-mail recebido." [value]="description" (valueChange)="description = $event" data-testid="step-description" />
         </div>
       </div>
       <div [class]="ui.asideFooter">

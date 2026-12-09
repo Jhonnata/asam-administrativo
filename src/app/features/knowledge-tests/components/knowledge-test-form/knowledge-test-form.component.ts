@@ -1,8 +1,7 @@
 import { ChangeDetectorRef, Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
+import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent } from '@algures/components';
 import { apiErrorMessage, fieldErrors } from '../../../../core/api-error';
-import { RichTextComponent } from '../../../../shared/components/rich-text/rich-text.component';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
 import { CrudConfig, CrudOption, CrudRow } from '../../../crud/crud.models';
@@ -68,7 +67,7 @@ export async function knowledgeQuestionOptions(api: ApiResource): Promise<CrudOp
           </div>
           <div class="grid gap-1">
             <span class="text-[12px] font-semibold text-ink-2">Descrição *</span>
-            <app-rich-text label="Descrição" placeholder="Descrição do teste" [value]="description" (valueChange)="description = $event; clear('description')" data-testid="field-description" />
+            <alg-rich-text label="Descrição" placeholder="Descrição do teste" [value]="description" (valueChange)="description = $event; clear('description')" data-testid="field-description" />
             @if (errors()['description']) {<div [class]="ui.fieldError">{{ errors()['description'] }}</div>}
           </div>
           @if (!record()) {

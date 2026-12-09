@@ -7,6 +7,7 @@ import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { tag, ui } from '../../../../shared/ui/tw';
 import { AuthStore } from '../../../auth/states/auth.store';
 import { CrudOption, CrudRow } from '../../../crud/crud.models';
+import { PublicId } from '../../../../core/public-id';
 
 type Row = Record<string, any>;
 type Mode = { kind: 'subject' } | { kind: 'room'; room: Row } | { kind: 'lessons'; room: Row } | { kind: 'knowledge'; room: Row } | { kind: 'application'; application: Row };
@@ -195,7 +196,7 @@ export class ClassStructureComponent implements OnInit {
   testIds: number[] = [];
   applicationLesson: number | null = null;
 
-  private get id(): number { return Number(this.row()['id']); }
+  private get id(): PublicId { return String(this.row()['id']); }
 
   ngOnInit(): void { void this.load(); }
 

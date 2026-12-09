@@ -34,10 +34,10 @@ const INPUT = 'h-9 w-full rounded-md border border-line bg-surface px-3 text-[13
           @for (widget of widgets(); track $index) {
             @switch (widget.type) {
               @case ('datepicker-range') {
-                <div class="dp-float"><span class="dp-label">{{ label(widget) }} — de</span><alg-datepicker [value]="day(values()[widget.field1!])" (valueChange)="set(widget.field1!, stamp($event))" [clearable]="true" placeholder="dd/mm/aaaa" modal-parent="body" /></div>
-                <div class="dp-float"><span class="dp-label">{{ label(widget) }} — até</span><alg-datepicker [value]="day(values()[widget.field2!])" (valueChange)="set(widget.field2!, stamp($event))" [clearable]="true" placeholder="dd/mm/aaaa" modal-parent="body" /></div>
+                <alg-datepicker input-mode="floating-label" [label]="label(widget) + ' — de'" [value]="day(values()[widget.field1!])" (valueChange)="set(widget.field1!, stamp($event))" [clearable]="true" modal-parent="body" />
+                <alg-datepicker input-mode="floating-label" [label]="label(widget) + ' — até'" [value]="day(values()[widget.field2!])" (valueChange)="set(widget.field2!, stamp($event))" [clearable]="true" modal-parent="body" />
               }
-              @case ('datepicker') {<div class="dp-float"><span class="dp-label">{{ label(widget) }}</span><alg-datepicker [value]="day(values()[widget.field!])" (valueChange)="set(widget.field!, stamp($event))" [clearable]="true" placeholder="dd/mm/aaaa" modal-parent="body" /></div>}
+              @case ('datepicker') {<alg-datepicker input-mode="floating-label" [label]="label(widget)" [value]="day(values()[widget.field!])" (valueChange)="set(widget.field!, stamp($event))" [clearable]="true" modal-parent="body" />}
               @case ('switchery') {<label class="flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" [ngModel]="!!values()[widget.field!]" (ngModelChange)="set(widget.field!, $event ? '1' : '')" /> {{ label(widget) }}</label>}
               @case ('select2') {
                 @if (widget.data?.length) {<alg-select-box mode="floating-label" [label]="label(widget)" [data]="widget.data!" field-value="id" field-text="text" dropdown-parent="body" [ngModel]="values()[widget.field!] ?? null" (ngModelChange)="set(widget.field!, $event)" />}

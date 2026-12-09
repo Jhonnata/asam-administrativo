@@ -16,6 +16,7 @@ import { CrudOption } from '../../../crud/crud.models';
 import { CLASSES_LIST } from '../../../crud/classes.configs';
 import { ClassCloneComponent, classOptionText } from '../../components/class-clone/class-clone.component';
 import { downloadPersonalityZip } from '../../class-exports';
+import { PublicId } from '../../../../core/public-id';
 
 type Row = Record<string, any>;
 type Tab = 'initiation' | 'formation' | 'fixed' | 'apprentices';
@@ -44,7 +45,7 @@ export const CLASS_TABS: TabInfo[] = [
   template: `
     <div class="grid gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="inline-flex flex-wrap rounded-[8px] border border-line bg-soft p-0.5" role="tablist" aria-label="Turmas">
+        <div class="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-chip p-1" role="tablist" aria-label="Turmas">
           @for (item of tabs; track item.id) {
             <button type="button" role="tab" [attr.aria-selected]="tab() === item.id" [class]="tabClass(item.id)" [title]="item.label" (click)="select(item.id)" [attr.data-testid]="'classes-tab-' + item.id">
               <i [class]="item.icon" aria-hidden="true"></i> {{ item.label }}
@@ -96,7 +97,7 @@ export const CLASS_TABS: TabInfo[] = [
         </section>
       }
 
-      <section [class]="ui.card">
+      <section [class]="ui.panel">
         <div [class]="ui.cardHead"><div><div [class]="ui.cardTitle">{{ current().title }}</div><div [class]="ui.cardSub">{{ current().text }}</div></div></div>
         <div [class]="ui.cardBody + ' grid gap-3'">
           @if (tab() === 'apprentices') {
@@ -188,7 +189,7 @@ export class ClassesPageComponent implements OnInit {
 
   readonly allClasses = signal<CrudOption[]>([]);
   readonly personalityOpen = signal(false);
-  personalityClass: number | null = null;
+  personalityClass: PublicId | null = null;
 
   readonly average = signal<string | number | null>(null);
   readonly days = signal<string | number | null>(null);
@@ -209,7 +210,7 @@ export class ClassesPageComponent implements OnInit {
   }
 
   tabClass(tab: Tab): string {
-    return `inline-flex items-center gap-1.5 rounded-[6px] border-0 px-3 py-1 text-[11.5px] font-semibold cursor-pointer ${this.tab() === tab ? 'bg-card text-unip shadow-sm' : 'bg-transparent text-ink-3'}`;
+    return `inline-flex items-center gap-1.5 rounded-full border-0 px-4 py-1.5 text-[12px] font-semibold cursor-pointer transition-colors ${this.tab() === tab ? 'bg-card text-unip shadow-sm' : 'bg-transparent text-ink-2 hover:text-ink'}`;
   }
 
   select(tab: Tab): void {
@@ -292,7 +293,7 @@ export class ClassesPageComponent implements OnInit {
   }
 
   async personalityZip(): Promise<void> {
-    const classId = Number(this.personalityClass);
+    const classId = String(this.personalityClass);
     await this.run('personality', () => downloadPersonalityZip(async () => {
       const response = await firstValueFrom(this.http.get<{ data: Row[]; meta?: { active_apprentices?: number } }>(apiUrl(`classes/${classId}/personality-attempts/export`)));
       return { items: response.data ?? [], active: Number(response.meta?.active_apprentices ?? 0) };

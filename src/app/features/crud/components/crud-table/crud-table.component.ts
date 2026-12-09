@@ -17,6 +17,8 @@ import { ROW_ICONS } from '../../../../shared/components/row-icons';
 import { MarkdownViewerComponent } from '../../../../shared/components/markdown/markdown-viewer.component';
 import { StatusFilter, StatusFilterComponent, statusParams } from '../../../../shared/components/status-filter/status-filter.component';
 import { ApiResource, Params } from '../../../../shared/services/api-resource';
+import { StatusCatalogs } from '../../../../shared/services/status-catalogs';
+import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
 import { tag, ui } from '../../../../shared/ui/tw';
 import { CrudFormComponent } from '../crud-form/crud-form.component';
 import { CrudImportComponent } from '../crud-import/crud-import.component';
@@ -34,7 +36,7 @@ const CANCELLED = Symbol('cancelled');
   selector: 'app-crud-table',
   standalone: true,
   host: { class: 'block', '[class]': 'ui.gridMedia' },
-  imports: [GridTableComponent, NGridColumn, StatusFilterComponent, SafeHtmlPipe, SelectBox, FormsModule, MarkdownViewerComponent],
+  imports: [GridTableComponent, NGridColumn, StatusFilterComponent, SafeHtmlPipe, SelectBox, FormsModule, MarkdownViewerComponent, StatusBadgeComponent],
   template: `
     @if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
     @if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
@@ -68,7 +70,7 @@ const CANCELLED = Symbol('cancelled');
         </div>
       </div>
       <div [class]="ui.cardBodyGrid">
-        <grid-table [table-key]="config().tableKey" [preferences-endpoint]="gridPreferencesUrl(config().tableKey)" [theme]="'default'" [header-style]="'board'" [density]="'compact'" [row-accent]="true"
+        <grid-table [table-key]="config().tableKey" [preferences-endpoint]="gridPreferencesUrl(config().tableKey)" [theme]="'default'" [appearance]="config().appearance ?? 'grid'" [header-style]="config().appearance ? 'default' : 'board'" [density]="config().appearance ? 'default' : 'compact'" [row-accent]="!config().appearance"
                     [remote]="remote()" [primary-key]="primaryKey()" [columns]="columns()" [per-page]="15" [show-per-page]="true" [per-page-options]="[15, 30, 60]"
                     [show-footer]="true" copyright="Copyright © 2026 ASAM" [emit-row-clicked]="false" [no-data-text]="config().noDataText ?? 'Nenhum registro de ' + config().plural.toLowerCase() + ' encontrado.'"
                     (itemChanged)="changed()">
@@ -78,6 +80,7 @@ const CANCELLED = Symbol('cancelled');
                 @case ('date') {<span [class]="ui.cellPad + ' ' + ui.cellMuted">{{ date(value(row, column)) }}</span>}
                 @case ('datetime') {<span [class]="ui.cellPad + ' ' + ui.cellMuted">{{ date(value(row, column), true) }}</span>}
                 @case ('bool') {<span [class]="ui.cellPad"><span [class]="tag(value(row, column) ? 'g' : 'n')">{{ value(row, column) ? 'Sim' : 'Não' }}</span></span>}
+                @case ('catalog') {<span [class]="ui.cellPad"><app-status-badge [catalog]="column.catalog!" [value]="value(row, column)" /></span>}
                 @case ('tone') {<span [class]="ui.cellPad"><span [class]="tag(tone(row, column).tone)">{{ tone(row, column).label }}</span></span>}
                 @case ('number') {<span [class]="ui.cellPad">{{ value(row, column) ?? '—' }}</span>}
                 @case ('money') {<span [class]="ui.cellPad">{{ money(value(row, column)) }}</span>}
@@ -87,7 +90,30 @@ const CANCELLED = Symbol('cancelled');
                 @case ('markdown') {<div [class]="ui.cellPad + ' max-h-24 overflow-hidden'"><app-markdown-viewer [value]="value(row, column)" /></div>}
                 @case ('html') {<span [class]="ui.cellPad + ' truncate'" [title]="plain(value(row, column))">{{ plain(value(row, column)) || '—' }}</span>}
                 @default {
-                  @if (column.avatar) {
+                  @if (column.badges || column.bar) {
+                    <span class="flex w-full min-w-0 items-center gap-2 px-2 py-0.5 leading-tight">
+                      @if (column.avatar) {<img class="size-8 shrink-0 rounded-full border border-line object-cover" [src]="column.avatar(row) || 'assets/apprentice/picture-upload.png'" alt="" loading="lazy">}
+                      <span class="grid min-w-0 flex-1 gap-0.5">
+                        <span class="flex min-w-0 items-center gap-1.5">
+                          <span class="truncate font-semibold" [title]="value(row, column) ?? ''">{{ value(row, column) ?? '—' }}</span>
+                          @if (column.badges?.(row)?.length) {
+                            <span class="inline-flex shrink-0 overflow-hidden rounded-[4px] divide-x divide-white/50" role="group">
+                              @for (badge of column.badges!(row); track $index) {
+                                @if (badge.run) {<button type="button" [class]="badgeClass(badge.tone) + ' cursor-pointer hover:brightness-110'" [title]="badge.title ?? ''" (click)="$event.stopPropagation(); badge.run()" [attr.data-testid]="badge.testid">{{ badge.text }}</button>}
+                                @else {<span [class]="badgeClass(badge.tone)" [title]="badge.title ?? ''" [attr.data-testid]="badge.testid">{{ badge.text }}</span>}
+                              }
+                            </span>
+                          }
+                        </span>
+                        @if (column.detail?.(row)) {<small class="truncate text-[11px] text-ink-3" [title]="column.detail!(row)">{{ column.detail!(row) }}</small>}
+                        @if (column.bar) {
+                          <span class="mt-1 flex h-[3px] w-full max-w-56 overflow-hidden rounded-full bg-line" [title]="barTitle(column.bar(row))" [attr.aria-label]="barTitle(column.bar(row))">
+                            @for (part of column.bar(row); track $index) {<span class="h-full" [class]="barTone[part.tone]" [style.width.%]="part.value"></span>}
+                          </span>
+                        }
+                      </span>
+                    </span>
+                  } @else if (column.avatar) {
                     <span class="flex min-w-0 items-center gap-2 px-2 py-1 leading-tight"><img class="size-8 shrink-0 rounded-full border border-line object-cover" [src]="column.avatar(row) || 'assets/apprentice/picture-upload.png'" alt="" loading="lazy">
                       <span class="grid min-w-0 gap-0.5"><span class="truncate font-semibold" [title]="value(row, column) ?? ''">{{ value(row, column) ?? '—' }}</span>@if (column.detail?.(row)) {<small class="truncate text-[11px] text-ink-3" [title]="column.detail!(row)">{{ column.detail!(row) }}</small>}</span></span>
                   } @else if (column.detail) {
@@ -134,6 +160,17 @@ export class CrudTableComponent {
   readonly tag = tag;
   readonly icons = ROW_ICONS;
   readonly date = (value: unknown, withTime = false) => shortDate(value, withTime);
+  /** Selo quadrado, sólido, nas cores da marca; vários selos formam um grupo (como um button-group). */
+  badgeClass(tone: string): string {
+    const colors: Record<string, string> = { b: 'bg-unip text-white', g: 'bg-teal text-white', a: 'bg-warn text-white', r: 'bg-bad text-white', n: 'bg-ink-3/15 text-ink-2' };
+    return `inline-flex items-center border-0 px-1.5 py-[3px] font-[inherit] text-[10px] font-semibold leading-none ${colors[tone] ?? colors['n']}`;
+  }
+  readonly barTone: Record<string, string> = { b: 'bg-unip', g: 'bg-teal', r: 'bg-bad', a: 'bg-warn', n: 'bg-ink-3/40' };
+  /** Título da barra: cada parte e, no fim, o que ainda não aconteceu (o fundo). */
+  barTitle(parts: { value: number; label: string }[]): string {
+    const rest = Math.max(0, 100 - parts.reduce((sum, part) => sum + part.value, 0));
+    return [...parts.map(part => `${part.label} ${part.value.toFixed(2)}%`), `A realizar ${rest.toFixed(2)}%`].join(' · ');
+  }
 
   readonly auth = inject(AuthStore);
   private readonly api = inject(ApiResource);
@@ -141,6 +178,7 @@ export class CrudTableComponent {
   private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
+  private readonly catalogs = inject(StatusCatalogs);
   readonly exporting = signal<'xlsx' | 'pdf' | null>(null);
   private readonly grid = viewChild(GridTableComponent);
   /** Descrição do cadastro. */
@@ -164,26 +202,32 @@ export class CrudTableComponent {
   /** Colunas de campo com editor rico mostram o texto, não o HTML (como o legado, que renderizava a descrição). */
   private readonly richKeys = computed(() => new Set(this.config().fields.filter(field => field.type === 'textarea' && !field.plain).map(field => field.key)));
   kindOf(column: CrudColumn): string { return column.kind ?? (this.richKeys().has(column.key) ? 'html' : 'text'); }
-  readonly templated = computed(() => this.config().columns.filter(column => !this.inlineEditable(column) && (this.kindOf(column) !== 'text' || column.get || column.detail || column.avatar)));
+  /** As colunas da configuração com os status dos catálogos da API já resolvidos (opções e tipo `catalog`). */
+  readonly cols = computed<CrudColumn[]>(() => this.config().columns.map(column => {
+    if (!column.catalog) return column;
+    const options = this.catalogs.options(column.catalog)().map(option => ({ id: option.value, text: option.text, color: option.color ?? undefined }));
+    return { ...column, options, kind: column.kind ?? 'catalog' };
+  }));
+  readonly templated = computed(() => this.cols().filter(column => !this.inlineEditable(column) && (this.kindOf(column) !== 'text' || column.get || column.detail || column.avatar || column.badges || column.bar)));
   private readonly editable = computed(() => !this.config().readOnly && this.can('update') && this.status() !== 'deleted');
   private inlineEditable(column: CrudColumn): boolean { return Boolean(column.inline) && this.editable(); }
 
   readonly remote = computed(() => {
     const config = this.config();
-    const sorts = Object.fromEntries(config.columns.filter(column => column.sort).map(column => [column.key, column.sort!]));
+    const sorts = Object.fromEntries(this.cols().filter(column => column.sort).map(column => [column.key, column.sort!]));
     return v2Table(this.resource(), () => this.params(), sorts, config.idKey ?? 'id');
   });
 
   readonly columns = computed<IGridColumn[]>(() => {
     const config = this.config();
     const editable = this.editable();
-    const columns: IGridColumn[] = config.columns.map((column, index) => ({
+    const columns: IGridColumn[] = this.cols().map((column, index) => ({
       columnDef: column.key,
       field: column.key,
       text: column.label,
       type: 'text',
       sort: Boolean(column.sort),
-      sticky: index === 0 && config.columns.length > 4 ? undefined : undefined,
+      sticky: undefined,
       width: column.width,
       minWidth: column.minWidth ?? (index === 0 ? 240 : undefined),
       align: column.align,
@@ -214,7 +258,8 @@ export class CrudTableComponent {
         this.status.set('active');
         for (const filter of config.filters ?? []) {
           const base: CrudOption[] = [{ id: ALL, text: 'Todos' }];
-          if (filter.options) this.filterOptions.update(current => ({ ...current, [filter.param]: [...base, ...filter.options!] }));
+          if (filter.catalog) void this.catalogs.load(filter.catalog).then(options => this.filterOptions.update(current => ({ ...current, [filter.param]: [...base, ...options.map(option => ({ id: option.value, text: option.text }))] })));
+          else if (filter.options) this.filterOptions.update(current => ({ ...current, [filter.param]: [...base, ...filter.options!] }));
           else if (filter.source) {
             const source = filter.source;
             void this.api.all<Record<string, any>>(source.resource, source.params ?? {}).then(rows => this.filterOptions.update(current => ({
@@ -271,7 +316,7 @@ export class CrudTableComponent {
         const last = body.meta?.last_page ?? Math.ceil(Number(body.meta?.total ?? rows.length) / 100);
         if (!body.meta || page >= last || !body.data?.length) break;
       }
-      const columns = config.columns;
+      const columns = this.cols();
       const withStatus = config.status !== false;
       const table = {
         name: config.plural,
@@ -297,6 +342,7 @@ export class CrudTableComponent {
       case 'datetime': return value ? this.date(value, true) : '';
       case 'bool': return Boolean(value);
       case 'tone': return this.tone(row, column).label;
+      case 'catalog': return this.catalogs.find(column.catalog!, this.value(row, column)).text;
       case 'number': case 'money': return value === null || value === undefined || value === '' ? '' : Number(value);
       case 'list': return this.list(value);
     }
