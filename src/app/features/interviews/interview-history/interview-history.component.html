@@ -1,0 +1,15 @@
+@if (entries().length) {
+  <section data-testid="history">
+    <div class="title">Histórico de alterações</div>
+    <ul>
+      @for (entry of entries(); track entry.id) {
+        <li>
+          <div class="head"><strong>{{ entry.author }}</strong><span>{{ entry.createdAt }}</span></div>
+          <div>
+            {{ entry.text }}@if (entry.oldValue || entry.newValue) {: <span class="old">{{ entry.oldValue || "—" }}</span> → <strong>{{ entry.newValue || "—" }}</strong>}
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

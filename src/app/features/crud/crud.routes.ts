@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Route, Router } from '@angular/router';
-import { permissionGuard } from '../auth/states/auth.guard';
+import { permissionGuard } from '../auth/guards/auth.guard';
 import { PageData } from '../../shared/layouts/admin/layout.types';
 import {
   ASSESSMENTS, CERTIFICATES, CLASS_GROUPS, CLASSIFICATIONS, COURSES, DOCUMENT_CATEGORIES, LESSONS, SCHOOLS, SUBJECTS,
@@ -23,7 +23,7 @@ export function crudRoute(path: string, config: CrudConfig, subtitle: string): R
     path,
     canActivate: [permissionGuard],
     data: { title: config.plural, subtitle, module: config.module, crud: config } satisfies PageData & { crud: CrudConfig },
-    loadComponent: () => import('./crud-page.component').then(m => m.CrudPageComponent),
+    loadComponent: () => import('./pages/crud-page/crud-page.component').then(m => m.CrudPageComponent),
   };
 }
 
@@ -33,7 +33,7 @@ export function detailRoute(path: string, config: DetailConfig, title: string): 
     path,
     canActivate: [permissionGuard],
     data: { title, subtitle: 'Dados e vínculos do registro', module: config.module, detail: config } satisfies PageData & { detail: DetailConfig },
-    loadComponent: () => import('./detail-page.component').then(m => m.DetailPageComponent),
+    loadComponent: () => import('./pages/detail-page/detail-page.component').then(m => m.DetailPageComponent),
   };
 }
 
@@ -52,7 +52,7 @@ export const CRUD_ROUTES: Route[] = [
     path: 'academico/testes-de-personalidade',
     canActivate: [permissionGuard],
     data: { title: 'Teste de Personalidade', subtitle: 'Testes DISC, Big Five e MBTI, o banco de questões e as mensagens de cada faixa de pontuação', module: PERSONALITY_TESTS.module } satisfies PageData,
-    loadComponent: () => import('../personality/personality-page.component').then(m => m.PersonalityPageComponent),
+    loadComponent: () => import('../personality/pages/personality-page/personality-page.component').then(m => m.PersonalityPageComponent),
   },
   // endereços antigos das abas
   { path: 'academico/questoes-de-personalidade', redirectTo: () => inject(Router).createUrlTree(['/academico/testes-de-personalidade'], { queryParams: { aba: 'questoes' } }) },
@@ -68,27 +68,15 @@ export const CRUD_ROUTES: Route[] = [
   detailRoute('empresas/:id', PARTNER_DETAIL, 'Empresa'),
   {
     ...crudRoute('contratos', CONTRACTS, 'Contratos de aprendizagem entre aprendizes e empresas'),
-    loadComponent: () => import('../contracts/contracts-page.component').then(m => m.ContractsPageComponent),
+    loadComponent: () => import('../contracts/pages/contracts-page/contracts-page.component').then(m => m.ContractsPageComponent),
   },
   detailRoute('contratos/:id', CONTRACT_DETAIL, 'Contrato'),
   crudRoute('processos-de-admissao', ADMISSION_PROCESSES, 'Modelos de etapas da admissão'),
   detailRoute('processos-de-admissao/:id', ADMISSION_PROCESS_DETAIL, 'Processo de admissão'),
   crudRoute('arquivos/categorias', DOCUMENT_CATEGORIES, 'Categorias dos documentos e quem pode vê-los'),
-  ...['processos-seletivos/agenda', 'processos-seletivos/:id/agenda'].map(path => ({
-    path,
-    canActivate: [permissionGuard],
-    data: { title: 'Agenda da triagem', subtitle: 'Entrevistas de um processo seletivo, filtradas por etapa', module: 'interviews', scope: 'process' } satisfies PageData & { scope: string },
-    loadComponent: () => import('./interview-calendar.component').then(m => m.InterviewCalendarComponent),
-  })),
   crudRoute('processos-seletivos/lista', SELECTION_PROCESSES, 'Todos os processos seletivos'),
   crudRoute('processos-seletivos/localizacoes', SELECTION_REGIONS, 'Bairros e faixas de CEP aceitos nas inscrições'),
   detailRoute('processos-seletivos/:id', SELECTION_PROCESS_DETAIL, 'Processo seletivo'),
-  {
-    path: 'entrevistas',
-    canActivate: [permissionGuard],
-    data: { title: 'Agenda de entrevistas', subtitle: 'Entrevistas e agendamentos em calendário', module: 'interviews' } satisfies PageData,
-    loadComponent: () => import('./interview-calendar.component').then(m => m.InterviewCalendarComponent),
-  },
   detailRoute('turmas/:id', CLASS_DETAIL, 'Turma'),
   crudRoute('faltas', ABSENCES, 'Faltas dos aprendizes em todas as turmas'),
   crudRoute('fluxos-de-trabalho', WORKFLOWS, 'Fluxos que acompanham e evoluem os aprendizes das turmas'),
@@ -99,13 +87,13 @@ export const CRUD_ROUTES: Route[] = [
     path: 'relatorios/:id',
     canActivate: [permissionGuard],
     data: { title: 'Relatório', subtitle: 'Escolha as colunas e os filtros e baixe a planilha', module: 'reports' } satisfies PageData,
-    loadComponent: () => import('./report-runner.component').then(m => m.ReportRunnerComponent),
+    loadComponent: () => import('../reports/pages/report-runner/report-runner.component').then(m => m.ReportRunnerComponent),
   },
   {
     path: 'auditoria',
     canActivate: [permissionGuard],
     data: { title: 'Auditoria', subtitle: 'Histórico de alterações, com o antes e o depois de cada campo', module: 'audit' } satisfies PageData,
-    loadComponent: () => import('../audit/audit-page.component').then(m => m.AuditPageComponent),
+    loadComponent: () => import('../audit/pages/audit-page/audit-page.component').then(m => m.AuditPageComponent),
   },
   crudRoute('site/sliders', SITE_SLIDERS, 'Slides da página inicial'),
   crudRoute('site/menu', SITE_MENU, 'Itens do menu do site'),

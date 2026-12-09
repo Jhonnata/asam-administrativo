@@ -35,7 +35,7 @@ test.describe('agenda de entrevistas em calendário', () => {
   test('clicar no compromisso abre a edição e salva pela API', async ({ page, api }) => {
     await page.goto('/entrevistas');
     await page.locator('asam-calendar').getByText('BEATRIZ CANDIDATA').first().click();
-    const form = page.getByTestId('crud-form');
+    const form = page.getByTestId('interview-form');
     await form.getByTestId('field-subject').locator('input').fill('Entrevista remarcada');
     await form.getByTestId('save').click();
     await expect.poll(() => api.last('PATCH', 'interviews/1')?.body).toMatchObject({ subject: 'Entrevista remarcada' });
@@ -61,7 +61,7 @@ test.describe('formulário: seletor de datas e editor de texto', () => {
   test('a data vem do seletor e a hora do campo ao lado', async ({ page, api }) => {
     await page.goto('/entrevistas');
     await page.locator('asam-calendar').getByText('BEATRIZ CANDIDATA').first().click();
-    const form = page.getByTestId('crud-form');
+    const form = page.getByTestId('interview-form');
     await expect(form.getByTestId('field-attendance_date-time').locator('input')).toHaveValue('14:00');
     await form.getByTestId('field-attendance_date-date').locator('input').click();
     await page.locator('.cdk-overlay-popover .datepicker-layout').getByText('28', { exact: true }).first().click();
@@ -73,7 +73,8 @@ test.describe('formulário: seletor de datas e editor de texto', () => {
   test('o editor de texto aplica negrito e lista e grava HTML', async ({ page, api }) => {
     await page.goto('/entrevistas');
     await page.locator('asam-calendar').getByText('BEATRIZ CANDIDATA').first().click();
-    const editor = page.getByTestId('crud-form').getByTestId('field-description');
+    await page.getByTestId('message-edit').click();
+    const editor = page.getByTestId('interview-form').getByTestId('field-description');
     await expect(editor.getByTestId('rich-text-area')).toContainText('Conversa inicial');
     await editor.getByTestId('rich-text-area').click();
     await page.keyboard.press('Control+A');
@@ -81,7 +82,7 @@ test.describe('formulário: seletor de datas e editor de texto', () => {
     await page.keyboard.press('Control+A');
     await editor.getByRole('button', { name: 'Negrito' }).click();
     await editor.getByRole('button', { name: 'Lista com marcadores' }).click();
-    await page.getByTestId('crud-form').getByTestId('save').click();
+    await page.getByTestId('interview-form').getByTestId('save').click();
     await expect.poll(() => String((api.last('PATCH', 'interviews/1')?.body as Record<string, unknown> | undefined)?.['description'])).toMatch(/<ul>.*<(b|strong)>Levar documentos<\/(b|strong)>.*<\/ul>|<(b|strong)>.*<\/(b|strong)>/s);
   });
 });
@@ -123,7 +124,7 @@ test.describe('agenda: painel lateral e cartões', () => {
     await page.goto('/entrevistas');
     await page.locator('asam-calendar [data-testid^="day-"]').nth(10).click({ position: { x: 20, y: 100 } });
     await expect(page.getByText('Novo agendamento').first()).toBeVisible();
-    await expect(page.getByTestId('crud-form').getByTestId('field-attendance_date-time').locator('input')).toHaveValue('08:00');
+    await expect(page.getByTestId('interview-form').getByTestId('field-attendance_date-time').locator('input')).toHaveValue('08:00');
   });
 });
 
@@ -180,7 +181,7 @@ test.describe('asam-calendar: visões, arrastar e "mais +N"', () => {
   test('o novo agendamento pesquisa candidato ou aprendiz ao digitar', async ({ page, api }) => {
     await page.goto('/entrevistas');
     await page.getByTestId(`day-${key(0)}`).click({ position: { x: 30, y: 100 } });
-    const person = page.getByTestId('crud-form').getByTestId('field-person');
+    const person = page.getByTestId('interview-form').getByTestId('field-person');
     await person.locator('input').fill('mar');
     await expect(page.getByTestId('autocomplete-list')).toContainText('MARIA CANDIDATA');
     await expect(page.getByTestId('autocomplete-list')).toContainText('Candidato');
@@ -211,6 +212,27 @@ test.describe('asam-calendar: visões, arrastar e "mais +N"', () => {
     await page.getByTestId(`more-${key(0)}`).click();
     await expect(page.getByTestId('day-list')).toContainText('4 entrevista(s) neste dia.');
     await expect(page.getByTestId('list-3')).toBeVisible();
+  });
+
+  test('a lista do dia filtra por nome, CPF e e-mail', async ({ page, api }) => {
+    const base = api.resources['interviews'][0];
+    const person = (name: string, cpf: string, email: string) => ({ kind: 'applicant', name, cpf, email });
+    base['person'] = person('BEATRIZ CANDIDATA', '111.222.333-44', 'bia@exemplo.test');
+    api.resources['interviews'].push(
+      { ...base, id: 2, person: person('JOÃO PEDRO', '555.666.777-88', 'jp@exemplo.test') },
+      { ...base, id: 3 }, { ...base, id: 4 },
+    );
+    await page.goto('/entrevistas');
+    await page.getByTestId(`more-${key(0)}`).click();
+    const list = page.getByTestId('day-list');
+    const filter = page.getByTestId('day-filter').locator('input');
+    for (const term of ['joao', '55566677788', '555.666', 'jp@']) {
+      await filter.fill(term);
+      await expect(list).toContainText('1 de 4 entrevista(s)');
+      await expect(page.getByTestId('list-2')).toBeVisible();
+    }
+    await filter.fill('ninguém');
+    await expect(page.getByTestId('day-empty')).toBeVisible();
   });
 });
 
@@ -260,20 +282,91 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
   test('a edição deixa escolher a cor da etiqueta e o status do retorno', async ({ page, api }) => {
     await page.goto('/entrevistas');
     await page.getByTestId('iv-1').click();
-    const form = page.getByTestId('crud-form');
+    const form = page.getByTestId('interview-form');
     await expect(form.getByTestId('field-tag').getByTestId('swatch-info')).toHaveAttribute('aria-checked', 'true');
     await form.getByTestId('swatch-danger').click();
     await expect(form.getByTestId('field-tag')).toContainText('Atrasada');
-    await form.getByTestId('field-info_status').click();
-    await page.getByRole('option', { name: 'Retorno positivo' }).click();
+    await form.getByTestId('field-info_status').getByTestId('segment-RP').click();
     await form.getByTestId('save').click();
     await expect.poll(() => api.last('PATCH', 'interviews/1')?.body).toMatchObject({ tag: 'danger', info_status: 'RP' });
+  });
+
+  test('"Participou" abre as observações, antes das ações automáticas', async ({ page }) => {
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click();
+    const form = page.getByTestId('interview-form');
+    await expect(form.getByTestId('section-send_email')).toContainText('Ações automáticas');
+    await expect(form.getByTestId('field-note')).toHaveCount(0);
+    await form.getByText('Participou', { exact: true }).click();
+    await expect(form.getByTestId('field-note')).toBeVisible();
+  });
+
+  test('o retorno marcado por engano pode ser limpo', async ({ page, api }) => {
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click();
+    const form = page.getByTestId('interview-form');
+    await form.getByTestId('segment-RP').click();
+    await form.getByTestId('clear-info_status').click();
+    await expect(form.getByTestId('segment-RP')).toHaveAttribute('aria-pressed', 'false');
+    await expect(form.getByTestId('clear-info_status')).toHaveCount(0);
+    await form.getByTestId('save').click();
+    await expect.poll(() => api.last('PATCH', 'interviews/1')?.body).toMatchObject({ info_status: null });
+  });
+
+  test('a mensagem fica recolhida, abre ao lado do painel e pode ser editada', async ({ page, api }) => {
+    api.resources['interviews'][0]['description'] = '<p>Compareça com o responsável.</p>';
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click();
+    const form = page.getByTestId('interview-form');
+    await expect(form.getByTestId('message-snippet')).toHaveText('Compareça com o responsável.');
+    await expect(form.getByTestId('field-description')).toHaveCount(0);
+    await form.getByTestId('message-view').click();
+    const preview = page.getByTestId('message-preview');
+    await expect(preview.frameLocator('iframe').getByText('Compareça com o responsável.')).toBeVisible();
+    await form.getByTestId('segment-RN').click();
+    await expect(form.getByTestId('segment-RN')).toHaveAttribute('aria-pressed', 'true');
+    await expect(preview).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(preview).toBeHidden();
+    await expect(form).toBeVisible();
+    await form.getByTestId('message-edit').click();
+    await expect(form.getByTestId('field-description')).toBeVisible();
+  });
+
+  test('o link do editor é pedido num modal próprio, sem prompt do navegador', async ({ page, api }) => {
+    api.resources['interviews'][0]['description'] = '<p>Veja o endereço.</p>';
+    const natives: string[] = [];
+    page.on('dialog', dialog => { natives.push(dialog.type()); void dialog.dismiss(); });
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click();
+    await page.getByTestId('message-edit').click();
+    const area = page.getByTestId('field-description').getByTestId('rich-text-area');
+    await area.click();
+    await page.keyboard.press('Control+A');
+    await page.getByTestId('field-description').getByRole('button', { name: 'Link' }).click();
+    await page.getByTestId('confirm-input').locator('input').fill('https://exemplo.test');
+    await page.getByTestId('confirm-accept').click();
+    await expect(area.locator('a[href="https://exemplo.test"]')).toHaveCount(1);
+    expect(natives).toEqual([]);
+  });
+
+  test('o link da reunião só aparece no tipo online', async ({ page, api }) => {
+    Object.assign(api.resources['interviews'][0], { type: 'online', url: 'https://reuniao.exemplo.test' });
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click();
+    const form = page.getByTestId('interview-form');
+    await expect(form.getByTestId('field-url')).toBeVisible();
+    await form.getByTestId('field-type').click();
+    await page.getByRole('option', { name: 'Presencial' }).click();
+    await expect(form.getByTestId('field-url')).toHaveCount(0);
+    await form.getByTestId('save').click();
+    await expect.poll(() => api.last('PATCH', 'interviews/1')?.body).toMatchObject({ type: 'presencial', url: null });
   });
 
   test('o novo agendamento também tem a etiqueta', async ({ page }) => {
     await page.goto('/entrevistas');
     await page.locator('[data-testid^="day-"]').nth(20).click({ position: { x: 20, y: 100 } });
-    await expect(page.getByTestId('crud-form').getByTestId('field-tag').getByTestId('swatch-purple')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('interview-form').getByTestId('field-tag').getByTestId('swatch-purple')).toHaveAttribute('aria-checked', 'true');
   });
 
   test('botão direito no cartão: retorno positivo grava o status e a presença', async ({ page, api }) => {
@@ -303,5 +396,24 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
     const opened = await popup;
     expect(opened.url()).toContain('send?phone=5511988887777');
     expect(decodeURIComponent(opened.url())).toContain('Conversa inicial');
+  });
+});
+
+test.describe('agendamento pela triagem', () => {
+  test.beforeEach(async ({ loggedIn }) => { void loggedIn; });
+
+  test('agenda a mesma entrevista para as inscrições escolhidas na etapa', async ({ page, api }) => {
+    await page.goto('/processos-seletivos/1');
+    await page.getByTestId('view-step-2').getByTestId('view-waiting').click();
+    await page.getByTestId('check-all').check();
+    await page.getByTestId('bulk-schedule').click();
+    const form = page.getByTestId('interview-form');
+    await expect(form.getByTestId('field-person')).toHaveCount(0);
+    await expect(form.getByTestId('field-subject').locator('input')).toHaveValue('Entrevista - Entrevista');
+    await form.getByTestId('field-attendance_date-date').locator('input').click();
+    await page.locator('.cdk-overlay-popover .datepicker-layout').getByText('28', { exact: true }).first().click();
+    await form.getByTestId('field-description').getByTestId('rich-text-area').fill('Traga os documentos.');
+    await form.getByTestId('save').click();
+    await expect.poll(() => api.last('POST', 'selection-processes/1/interviews')?.body).toMatchObject({ enrollments: ['2026-0001'], step_id: 10, type: 'presencial', send_email: true });
   });
 });

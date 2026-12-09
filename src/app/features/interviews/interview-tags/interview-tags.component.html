@@ -1,0 +1,16 @@
+<span class="title" [class.filter]="multiple()">{{ title() }}</span>
+
+<div class="tags" [class.filter]="multiple()" [attr.role]="multiple() ? 'group' : 'radiogroup'" [attr.aria-label]="title()">
+  @for (tag of tags; track tag.id) {
+    <button type="button" class="tag" [class.selected]="isSelected(tag.id)" [style.background]="tag.color"
+            [attr.role]="multiple() ? null : 'radio'"
+            [attr.aria-checked]="multiple() ? null : isSelected(tag.id)"
+            [attr.aria-pressed]="multiple() ? isSelected(tag.id) : null"
+            [title]="tag.text" [attr.aria-label]="tag.text"
+            [attr.data-testid]="(multiple() ? 'tag-' : 'swatch-') + tag.id"
+            (click)="pick.emit(tag.id)"></button>
+  }
+  @if (!multiple()) {
+    <span class="name">{{ name() }}</span>
+  }
+</div>

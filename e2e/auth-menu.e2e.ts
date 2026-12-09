@@ -51,3 +51,15 @@ test.describe('login e menu', () => {
     expect(stored.accessToken).toBe('access-2');
   });
 });
+
+test('fora do painel nenhum indicador é buscado; o painel pede os do perfil', async ({ page, api, loggedIn }) => {
+  void loggedIn;
+  const indicators = () => api.requests.filter(request => request.path.endsWith('/info')).map(request => request.path);
+  await page.goto('/entrevistas');
+  await expect(page.getByTestId('interview-calendar')).toBeVisible();
+  expect(indicators()).toEqual([]);
+  await expect(page.getByRole('button', { name: 'Atualizar' })).toHaveCount(0);
+  await page.goto('/dashboard');
+  await expect.poll(() => indicators().length).toBeGreaterThan(0);
+  await expect(page.getByRole('button', { name: 'Atualizar' })).toBeVisible();
+});

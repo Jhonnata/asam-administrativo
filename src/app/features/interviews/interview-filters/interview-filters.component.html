@@ -1,0 +1,38 @@
+<aside [class]="ui.card + ' self-start'">
+  <div class="space-y-5 p-3.5">
+    <alg-datepicker [inline]="true" [show-input]="false" size="compact" [value]="date()" (valueChange)="goTo($event)" data-testid="mini-calendar" />
+
+    @if (byProcess()) {
+      <div>
+        <alg-select-box mode="floating-label" label="Processo seletivo" [data]="processes()" field-value="id" field-text="text" [filter]="true" dropdown-parent="body"
+                        [ngModel]="filters().process" (ngModelChange)="chooseProcess($event)" data-testid="filter-process" />
+      </div>
+      <div>
+        <alg-select-box mode="floating-label" label="Etapa" [data]="steps()" field-value="id" field-text="text" [allow-clear]="true" dropdown-parent="body"
+                        [ngModel]="filters().step" (ngModelChange)="change({ step: $event ? +$event : null })" data-testid="filter-step" />
+      </div>
+    }
+
+    <alg-toggle-switch label="Criado por mim" name="mine" [ngModel]="filters().mine" (ngModelChange)="change({ mine: !!$event })" data-testid="filter-mine" />
+
+    <alg-input mode="floating-label" label="Pesquisar (nome, e-mail, CPF)" name="search" autocomplete="off"
+               [ngModel]="search()" (ngModelChange)="typing($event)" data-testid="filter-search" />
+
+    <div>
+      <alg-select-box mode="floating-label" label="Situação" [data]="situations" field-value="id" field-text="text" [allow-clear]="true" dropdown-parent="body"
+                      [ngModel]="filters().status" (ngModelChange)="change({ status: $event || null })" data-testid="filter-status" />
+    </div>
+
+    <app-interview-tags [multiple]="true" [selected]="filters().tags" (pick)="toggleTag($event)" />
+
+    @if (canCreate()) {
+      <div>
+        <div class="mb-2 text-[11px] font-semibold uppercase tracking-[.045em] text-ink-3">Clique e arraste</div>
+        <div class="cursor-grab" draggable="true" (dragstart)="dragNew($event)" data-testid="drag-new">
+          <app-interview-card />
+        </div>
+        <div class="mt-1.5 text-[10.5px] text-ink-3">Arraste para um dia ou horário do calendário, ou clique num dia.</div>
+      </div>
+    }
+  </div>
+</aside>

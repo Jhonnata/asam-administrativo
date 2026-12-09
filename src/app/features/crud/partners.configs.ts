@@ -193,7 +193,7 @@ export const PARTNER_DETAIL: DetailConfig = {
   ],
   tabs: [
     { key: 'contacts', label: 'Contatos', crud: PARTNER_CONTACTS },
-    { key: 'branches', label: 'Matriz e filiais', component: () => import('./partner-branches.component').then(m => m.PartnerBranchesComponent) },
+    { key: 'branches', label: 'Matriz e filiais', component: () => import('../partners/components/partner-branches/partner-branches.component').then(m => m.PartnerBranchesComponent) },
     { key: 'billing', label: 'Cobranças', crud: PARTNER_BILLING },
     { key: 'occurrences', label: 'Ocorrências', crud: PARTNER_OCCURRENCES },
     { key: 'contracts', label: 'Contratos', module: 'contracts', crud: PARTNER_CONTRACTS },
@@ -222,12 +222,12 @@ export const CONTRACTS: CrudConfig = {
     { key: 'status', label: 'Status', kind: 'tone', map: CONTRACT_STATUS, width: '200px', align: 'center', sort: 'status', inline: 'status', options: CONTRACT_STATUS_OPTIONS },
     { key: 'payroll', label: 'Folha?', kind: 'bool', width: '90px', align: 'center', inline: 'switch' },
   ],
-  form: () => import('../contracts/contract-form.component').then(m => m.ContractFormComponent),
+  form: () => import('../contracts/components/contract-form/contract-form.component').then(m => m.ContractFormComponent),
   status: false,
   exportable: false,
   rowName: row => row['partner']?.name ?? 'contrato',
   rowActions: [{ label: 'Férias/Suspensão e crachás', icon: 'badge', size: 'w60', title: row => `${row['apprentice']?.name ?? 'Contrato'} · ${row['partner']?.name ?? ''}`,
-    component: () => import('../contracts/contract-vacations.component').then(m => m.ContractVacationsComponent) }],
+    component: () => import('../contracts/components/contract-vacations/contract-vacations.component').then(m => m.ContractVacationsComponent) }],
   asideSize: 'w60',
   fields: [
     { key: 'apprentice_id', label: 'Aprendiz', type: 'select', required: true, lookup: true, onlyCreate: true, source: { resource: 'apprentices', textOf: row => `${row['name']}${row['ra'] ? ' · ' + row['ra'] : ''}` } },
@@ -296,7 +296,7 @@ export const ADMISSION_PROCESSES: CrudConfig = {
     switchOn(),
   ],
   toggleActive: true,
-  form: () => import('../admission/admission-process-form.component').then(m => m.AdmissionProcessFormComponent),
+  form: () => import('../admission/components/admission-process-form/admission-process-form.component').then(m => m.AdmissionProcessFormComponent),
   asideSize: 'w50',
   rowActions: [{ label: 'Etapas', icon: 'open', route: row => ['/processos-de-admissao', row['id']] }],
 };
@@ -313,7 +313,7 @@ export const ADMISSION_PROCESS_DETAIL: DetailConfig = {
     { label: 'Situação', value: row => (row['activated'] ? 'Ativo' : 'Inativo') },
     { label: 'Criado em', value: row => row['created_at'], kind: 'date' },
   ],
-  tabs: [{ key: 'steps', label: 'Etapas', component: () => import('./admission-steps.component').then(m => m.AdmissionStepsComponent) }],
+  tabs: [{ key: 'steps', label: 'Etapas', component: () => import('../admission/components/admission-steps/admission-steps.component').then(m => m.AdmissionStepsComponent) }],
 };
 
 export const SCHOOL_DETAIL: DetailConfig = {

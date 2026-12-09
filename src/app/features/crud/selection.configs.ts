@@ -1,4 +1,5 @@
-import { CrudColumn, CrudConfig, CrudField, CrudOption, CrudRow, DetailConfig } from './crud.models';
+import { CrudColumn, CrudConfig, CrudOption, CrudRow, DetailConfig } from './crud.models';
+import { INTERVIEW_TAGS, INTERVIEW_TYPES } from '../interviews/models/interview.constants';
 
 const SHIFTS: CrudOption[] = [{ id: 'matutino', text: 'Matutino' }, { id: 'vespertino', text: 'Vespertino' }, { id: 'noturno', text: 'Noturno' }, { id: 'diurno', text: 'Diurno' }];
 const SHIFT_LABEL = Object.fromEntries(SHIFTS.map(s => [s.id, s.text]));
@@ -30,9 +31,9 @@ export const SELECTION_PROCESSES: CrudConfig = {
     { key: 'private', label: 'Privado', kind: 'bool', width: '100px', align: 'center', inline: 'switch' },
   ],
   fields: [{ key: 'name', label: 'Nome', required: true, maxlength: 100 }],
-  form: () => import('../selection/selection-process-form.component').then(m => m.SelectionProcessFormComponent),
+  form: () => import('../selection/components/selection-process-form/selection-process-form.component').then(m => m.SelectionProcessFormComponent),
   tools: [
-    { label: 'Encontrar cadastro', module: 'apprentices', size: 'w40', component: () => import('../selection/find-applicant.component').then(m => m.FindApplicantComponent) },
+    { label: 'Encontrar cadastro', module: 'apprentices', size: 'w40', component: () => import('../selection/components/find-applicant/find-applicant.component').then(m => m.FindApplicantComponent) },
     { label: 'Localizações', route: '/processos-seletivos/localizacoes' },
   ],
   toggleActive: true,
@@ -66,68 +67,27 @@ export const SELECTION_REGIONS: CrudConfig = {
   asideSize: 'w40',
 };
 
-const INTERVIEW_TYPES: CrudOption[] = [{ id: 'presencial', text: 'Presencial' }, { id: 'online', text: 'Online' }, { id: 'telefone', text: 'Telefone' }, { id: 'segunda-fase', text: 'Segunda fase' }];
-const INTERVIEW_TAGS: Record<string, { label: string; tone: string }> = {
-  success: { label: 'Concluída', tone: 'g' }, warning: { label: 'Pendente', tone: 'a' }, info: { label: 'Agendada', tone: 'b' }, danger: { label: 'Atrasada', tone: 'r' },
-  purple: { label: 'Reagendada', tone: 'b' }, default: { label: 'Aberta', tone: 'n' }, dark: { label: 'Encerrada', tone: 'n' },
-};
+const INTERVIEW_TAG_TONES: Record<string, string> = { success: 'g', warning: 'a', info: 'b', danger: 'r', purple: 'b', default: 'n', dark: 'n' };
+const INTERVIEW_TAG_MAP = Object.fromEntries(INTERVIEW_TAGS.map(tag => [tag.id, { label: tag.text, tone: INTERVIEW_TAG_TONES[tag.id] }]));
 
-const INTERVIEW_COLUMNS: CrudColumn[] = [
-  { key: 'attendance_date', label: 'Quando', kind: 'datetime', width: '160px', sort: 'attendance_date' },
-  { key: 'person', label: 'Quem', minWidth: 240, get: row => row['person']?.name },
-  { key: 'subject', label: 'Assunto', minWidth: 220 },
-  { key: 'type', label: 'Tipo', width: '130px', get: row => INTERVIEW_TYPES.find(t => t.id === row['type'])?.text ?? row['type'] },
-  { key: 'step_name', label: 'Etapa', width: '150px' },
-  { key: 'tag', label: 'Situação', kind: 'tone', map: INTERVIEW_TAGS, width: '130px' },
-  { key: 'attended', label: 'Compareceu', kind: 'bool', width: '120px', align: 'center' },
-];
-
-/** Etiquetas das entrevistas: a chave é a que a API grava (`tag`); nomes e cores seguem o calendário do admin antigo. */
-export const INTERVIEW_SWATCHES: { id: string; text: string; color: string }[] = [
-  { id: 'purple', text: 'Reagendada', color: '#a83fb9' },
-  { id: 'success', text: 'Concluída', color: '#7cc243' },
-  { id: 'warning', text: 'Pendente', color: '#ffa90a' },
-  { id: 'info', text: 'Agendada', color: '#1fa0ee' },
-  { id: 'danger', text: 'Atrasada', color: '#f0443a' },
-  { id: 'default', text: 'Aberta', color: '#e3e7ea' },
-  { id: 'dark', text: 'Encerrada', color: '#363f4a' },
-];
-
-const INTERVIEW_FIELDS: CrudField[] = [
-  { key: 'subject', label: 'Assunto', required: true, maxlength: 255 },
-  { key: 'type', label: 'Tipo', type: 'select', options: INTERVIEW_TYPES, default: 'presencial', span: 1 },
-  { key: 'attendance_date', label: 'Data e hora', type: 'datetime', required: true, span: 1 },
-  { key: 'url', label: 'Link da reunião', type: 'url', nullable: true },
-  { key: 'tag', label: 'Etiqueta', type: 'swatch', swatches: INTERVIEW_SWATCHES, default: 'purple' },
-  { key: 'description', label: 'Descrição', type: 'textarea', required: true },
-  { key: 'note', label: 'Observação', type: 'textarea', nullable: true },
-  { key: 'follow_up', label: 'Acompanhamento', type: 'textarea', nullable: true },
-  { key: 'send_email', label: 'Avisar por e-mail', type: 'switch', default: true },
-  { key: 'show_to_apprentice', label: 'Mostrar ao aprendiz', type: 'switch', default: false },
-  { key: 'show_in_record', label: 'Mostrar na ficha', type: 'switch', default: false },
-];
-
-/** Agenda geral de entrevistas e agendamentos (a criação parte do candidato, da inscrição ou do aprendiz). */
-export const INTERVIEWS: CrudConfig = {
-  resource: 'interviews', module: 'interviews', tableKey: 'admin-interviews-v1', history: 'admin-interviews', singular: 'entrevista', plural: 'Agenda de entrevistas', feminine: true,
-  status: false, noCreate: true,
-  columns: INTERVIEW_COLUMNS,
-  fields: [
-    ...INTERVIEW_FIELDS.map(field => ({ ...field, onlyCreate: undefined })),
-    { key: 'info_status', label: 'Status', type: 'select', nullable: true, options: [{ id: 'RN', text: 'Retorno negativo' }, { id: 'RP', text: 'Retorno positivo' }], span: 1 } as CrudField,
-    { key: 'attended', label: 'Compareceu', type: 'switch', default: false } as CrudField,
+/** Entrevistas de um processo seletivo (só leitura; a edição é feita na agenda). */
+export const PROCESS_INTERVIEWS: CrudConfig = {
+  resource: 'selection-processes/:id/interviews', module: 'interviews', tableKey: 'admin-selection-process-interviews-v1', history: 'admin-interviews',
+  singular: 'entrevista', plural: 'Agenda de entrevistas', feminine: true, status: false, noCreate: true, readOnly: true,
+  noDataText: 'Nenhuma entrevista neste processo.',
+  columns: [
+    { key: 'attendance_date', label: 'Quando', kind: 'datetime', width: '160px', sort: 'attendance_date' },
+    { key: 'person', label: 'Quem', minWidth: 240, get: row => row['person']?.name },
+    { key: 'subject', label: 'Assunto', minWidth: 220 },
+    { key: 'type', label: 'Tipo', width: '130px', get: row => INTERVIEW_TYPES.find(type => type.id === row['type'])?.text ?? row['type'] },
+    { key: 'step_name', label: 'Etapa', width: '150px' },
+    { key: 'tag', label: 'Situação', kind: 'tone', map: INTERVIEW_TAG_MAP, width: '130px' },
+    { key: 'attended', label: 'Compareceu', kind: 'bool', width: '120px', align: 'center' },
   ],
-  filters: [
-    { param: 'status', label: 'Situação', options: [{ id: 'open', text: 'Em aberto' }, { id: 'overdue', text: 'Atrasadas' }, { id: 'done', text: 'Concluídas' }] },
-    { param: 'mine', label: 'Responsável', options: [{ id: 1, text: 'Somente as minhas' }] },
-  ],
+  fields: [],
+  filters: [],
   rowName: row => String(row['subject'] ?? row['id']),
   asideSize: 'w50',
-};
-
-/** Entrevistas de um processo seletivo. */
-export const PROCESS_INTERVIEWS: CrudConfig = {
-  ...INTERVIEWS, resource: 'selection-processes/:id/interviews', tableKey: 'admin-selection-process-interviews-v1', noDataText: 'Nenhuma entrevista neste processo.', readOnly: true, filters: [],
 };
 
 export const SELECTION_PROCESS_DETAIL: DetailConfig = {
@@ -136,40 +96,11 @@ export const SELECTION_PROCESS_DETAIL: DetailConfig = {
   back: { label: 'Processos seletivos', route: '/processos-seletivos/lista' },
   /** O painel próprio mostra situação, período, etapas, vagas por gênero e as ações (como a Triagem - Overview do admin antigo). */
   summary: [],
-  panel: () => import('./process-overview.component').then(m => m.ProcessOverviewComponent),
+  panel: () => import('../selection/components/process-overview/process-overview.component').then(m => m.ProcessOverviewComponent),
   tabs: [
     /** Gerenciar inscrições do admin antigo: por gênero e, em cada etapa, aguardando e selecionados, com ações em lote. */
-    { key: 'subscribers', label: 'Gerenciar inscrições', component: () => import('../selection/process-subscribers.component').then(m => m.ProcessSubscribersComponent) },
+    { key: 'subscribers', label: 'Gerenciar inscrições', component: () => import('../selection/components/process-subscribers/process-subscribers.component').then(m => m.ProcessSubscribersComponent) },
     { key: 'interviews', label: 'Entrevistas', crud: PROCESS_INTERVIEWS, module: 'interviews' },
   ],
   edit: SELECTION_PROCESSES,
-};
-
-/**
- * Entrevista para inscrições de um processo, numa etapa (botões "Agendar" e "Agendar Entrevista | Etapa N" do
- * Gerenciar inscrições). As inscrições e a etapa vão no corpo pelo `extra` do formulário.
- */
-export const PROCESS_INTERVIEW_CREATE: CrudConfig = {
-  ...INTERVIEWS,
-  resource: 'selection-processes/:id/interviews',
-  noCreate: false,
-  fields: INTERVIEW_FIELDS.filter(field => !['note', 'follow_up', 'show_to_apprentice', 'show_in_record'].includes(field.key))
-    .map(field => (field.key === 'description' ? { ...field, label: 'Mensagem (vai no corpo do e-mail)' } : field)),
-};
-
-/** Novo agendamento (clique ou cartão arrastado no calendário): para um candidato ou para um aprendiz. */
-export const INTERVIEW_CREATE: CrudConfig = {
-  ...INTERVIEWS,
-  noCreate: false,
-  fields: [
-    {
-      key: 'person', label: 'Candidato ou aprendiz', type: 'autocomplete', required: true, span: 2, hint: 'Digite o nome (ou o CPF) para pesquisar e escolha na lista.',
-      autocomplete: [
-        { group: 'Candidato', kind: 'applicant', resource: 'applicants', textOf: row => String(row['name']), subOf: row => String(row['cpf'] ?? '') },
-        { group: 'Aprendiz', kind: 'apprentice', resource: 'apprentices', textOf: row => String(row['name']), subOf: row => String(row['ra'] ?? row['cpf'] ?? '') },
-      ],
-      expand: value => (value ? { [value.kind === 'apprentice' ? 'apprentice_ids' : 'applicant_ids']: [Number(value.id)] } : {}),
-    },
-    ...INTERVIEW_FIELDS.filter(field => !['note', 'follow_up', 'show_to_apprentice', 'show_in_record'].includes(field.key)),
-  ],
 };

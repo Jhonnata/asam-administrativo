@@ -434,29 +434,6 @@ test.describe('cadastros genéricos', () => {
     });
   });
 
-  test('catálogo de tabelas da API: rótulo, coluna escondida e coluna de status com catálogo', async ({ page, api }) => {
-    const column = (field: string, label: string, position: number, extra: Record<string, unknown> = {}) =>
-      ({ field, label, type: 'text', width: null, align: null, sort: null, editable: false, visible: true, position, catalog: null, ...extra });
-    api.gridTables['admin-knowledge-tests'] = {
-      key: 'admin-knowledge-tests', title: 'Testes de Conhecimento', module: 'assessments', theme: 'default', density: 'compact', header_style: 'board', per_page: 30,
-      remote: { endpoint: 'knowledge-tests', id_field: 'id', update_method: 'patch' }, sub_table: null, comments: false, activities: false, activated: true,
-      columns: [
-        column('name', 'Nome do teste', 0), column('timeout', 'Temporizador', 1), column('score', 'Pontuação', 2),
-        column('question_count', 'Questões', 3, { visible: false }), column('review', 'Revisão', 4, { type: 'status', catalog: 'test-status', editable: true }),
-      ],
-      catalogs: { 'test-status': { kind: 'stored', endpoint: 'grid/catalogs/test-status', write_endpoint: 'grid/catalogs/test-status', value_field: null, text_field: null } },
-    };
-    api.gridCatalogs['test-status'] = { id: 'test-status', name: 'Revisão', status: [{ guid: 'g-1', text: 'Em revisão', value: 'review', class: null }] };
-    await page.goto('/academico/avaliacoes');
-    await expect(page.getByText('Prova de português')).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Nome do teste' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Revisão' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Questões' })).toHaveCount(0);
-    await expect(page.getByRole('columnheader', { name: 'Título' })).toHaveCount(0);
-    expect(api.last('GET', 'grid/tables/admin-knowledge-tests')).toBeTruthy();
-    await expect.poll(() => api.last('GET', 'grid/catalogs/test-status')).toBeTruthy();
-  });
-
   test('questões de um teste de conhecimento: adicionar no painel e publicar na célula', async ({ page, api }) => {
     await page.goto('/academico/avaliacoes');
     await page.getByRole('button', { name: 'Questões' }).first().click();

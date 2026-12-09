@@ -81,7 +81,7 @@ export const SUBJECTS: CrudConfig = {
 
 export const COURSES: CrudConfig = {
   resource: 'courses', module: 'courses', tableKey: 'admin-courses-v2', singular: 'curso', plural: 'Cursos',
-  form: () => import('../courses/course-form.component').then(m => m.CourseFormComponent),
+  form: () => import('../courses/components/course-form/course-form.component').then(m => m.CourseFormComponent),
   asideSize: 'w40',
   tools: [{ label: 'Certificados', route: '/academico/certificados' }],
   columns: [
@@ -92,9 +92,9 @@ export const COURSES: CrudConfig = {
   ],
   rowActions: [
     { label: 'Atividades socioeducativas', icon: 'book', size: 'w60', title: row => `Atividades Socioeducativas | ${row['name']}`,
-      component: () => import('../courses/course-subjects.component').then(m => m.CourseSubjectsComponent) },
+      component: () => import('../courses/components/course-subjects/course-subjects.component').then(m => m.CourseSubjectsComponent) },
     { label: 'Cadastrar Atividade Socioeducativa', icon: 'plus', size: 'w50', title: row => `Cadastrar Atividade Socioeducativa | ${row['name']}`,
-      component: () => import('../courses/course-new-subject.component').then(m => m.CourseNewSubjectComponent) },
+      component: () => import('../courses/components/course-new-subject/course-new-subject.component').then(m => m.CourseNewSubjectComponent) },
   ],
   fields: [
     name('Nome', 255),
@@ -112,7 +112,7 @@ export const COURSES: CrudConfig = {
 
 export const CLASS_GROUPS: CrudConfig = {
   resource: 'class-groups', module: 'class-groups', tableKey: 'admin-class-groups-v2', singular: 'grupo', plural: 'Grupo de turmas',
-  form: () => import('../class-groups/class-group-form.component').then(m => m.ClassGroupFormComponent),
+  form: () => import('../class-groups/components/class-group-form/class-group-form.component').then(m => m.ClassGroupFormComponent),
   asideSize: 'w50',
   columns: [
     { key: 'name', label: 'Grupo', sort: 'name', minWidth: 260, inline: true },
@@ -125,7 +125,7 @@ export const CLASS_GROUPS: CrudConfig = {
   filters: [{ param: 'status', label: 'Situação', options: CLASS_STATUS_OPTIONS }],
   rowActions: [
     { label: 'Ver Turmas', icon: 'book', size: 'w60', title: row => `Grupo: ${row['name']} - Lista de Turmas`,
-      component: () => import('../class-groups/class-group-classes.component').then(m => m.ClassGroupClassesComponent) },
+      component: () => import('../class-groups/components/class-group-classes/class-group-classes.component').then(m => m.ClassGroupClassesComponent) },
   ],
   deleteNote: 'Grupo com turmas não pode ser excluído: exclua as turmas ou mude-as de grupo antes.',
   toggleActive: true,
@@ -153,7 +153,7 @@ export const LESSONS: CrudConfig = {
 
 export const CERTIFICATES: CrudConfig = {
   resource: 'certificates', module: 'courses', tableKey: 'admin-certificates-v2', singular: 'certificado', plural: 'Certificados',
-  form: () => import('../courses/certificate-form.component').then(m => m.CertificateFormComponent),
+  form: () => import('../courses/components/certificate-form/certificate-form.component').then(m => m.CertificateFormComponent),
   columns: [
     { key: 'image_url', label: 'Template', width: '150px', kind: 'image', align: 'center' },
     { key: 'name', label: 'Certificado', sort: 'name', minWidth: 220, inline: true },

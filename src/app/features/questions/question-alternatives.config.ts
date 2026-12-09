@@ -4,7 +4,7 @@ import { CrudConfig } from '../crud/crud.models';
 export const QUESTION_ALTERNATIVES: CrudConfig = {
   resource: 'questions/:id/alternatives', module: 'assessments', tableKey: 'admin-question-alternatives-v2', singular: 'alternativa', plural: 'Alternativas', feminine: true,
   status: false, hardDelete: true,
-  form: () => import('./alternative-form.component').then(m => m.AlternativeFormComponent),
+  form: () => import('./components/alternative-form/alternative-form.component').then(m => m.AlternativeFormComponent),
   asideSize: 'w50',
   rowName: row => `Alternativa ${row['order'] ?? ''}`.trim(),
   columns: [

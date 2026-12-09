@@ -1,4 +1,5 @@
-import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, input, output, viewChild } from '@angular/core';
+import { ConfirmService } from '../../services/confirm.service';
 
 interface Tool { cmd: string; arg?: string; title: string; html: string }
 
@@ -51,6 +52,8 @@ export class RichTextComponent {
 
   private readonly area = viewChild.required<ElementRef<HTMLDivElement>>('area');
 
+  private readonly confirm = inject(ConfirmService);
+
   constructor() {
     effect(() => {
       const next = this.value() ?? '';
@@ -59,13 +62,19 @@ export class RichTextComponent {
     });
   }
 
-  apply(tool: Tool): void {
+  async apply(tool: Tool): Promise<void> {
     const element = this.area().nativeElement;
     element.focus();
     let arg = tool.arg;
     if (tool.cmd === 'createLink') {
-      arg = window.prompt('Endereço do link (https://…)') ?? '';
-      if (!arg.trim()) return;
+      /* O modal tira o foco do editor: guarda o trecho selecionado para transformar em link depois. */
+      const selection = window.getSelection();
+      const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+      const address = await this.confirm.text({ title: 'Inserir link', message: '', confirmLabel: 'Inserir', input: { label: 'Endereço do link', placeholder: 'https://…' } });
+      if (!address) return;
+      arg = address;
+      element.focus();
+      if (range) { selection?.removeAllRanges(); selection?.addRange(range); }
     }
     document.execCommand(tool.cmd, false, arg);
     this.changed();

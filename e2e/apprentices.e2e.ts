@@ -103,9 +103,9 @@ test.describe('aprendizes na API v2', () => {
     expect(api.last('PATCH', 'applicants/31')?.body).toEqual({ email: 'maria.nova@example.test' });
   });
 
-  test('nenhum pedido sai para endereço fixo: tudo usa o config.json', async ({ page, api }) => {
+  test('nenhum pedido sai para endereço fixo: tudo usa o environment', async ({ page, api }) => {
     const outside: string[] = [];
-    page.on('request', request => { if (/asam\.org\.br|localhost:8000/.test(request.url())) outside.push(request.url()); });
+    page.on('request', request => { if (/asam\.org\.br/.test(request.url())) outside.push(request.url()); });
     await page.goto('/dashboard');
     await page.goto('/aprendizes');
     await expect(page.getByText('CARLA APRENDIZ')).toBeVisible();

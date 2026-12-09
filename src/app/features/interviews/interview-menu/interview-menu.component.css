@@ -1,0 +1,8 @@
+@reference "../../../../styles.css";
+
+.menu { @apply fixed z-[1000] min-w-[210px] rounded-[8px] border border-line bg-card py-1 shadow-lg; }
+.title { @apply truncate px-3 py-1.5 text-[11px] font-semibold uppercase text-ink-3; }
+.separator { @apply my-1 border-t border-line; }
+.item { @apply block w-full cursor-pointer px-3 py-1.5 text-left text-[12.5px] text-ink hover:bg-chip; }
+.item:disabled { @apply cursor-default bg-transparent text-ink-3; }
+.item.danger { @apply text-bad; }

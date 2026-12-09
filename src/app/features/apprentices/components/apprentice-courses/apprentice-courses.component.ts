@@ -3,10 +3,10 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AsideService, EAsideCustomSize, SelectBox } from '@algures/components';
 import { apiErrorMessage } from '../../../../core/api-error';
-import { ConfirmService } from '../../../../shared/components/confirm-dialog/confirm.service';
+import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { ApiResource } from '../../../../shared/services/api-resource';
 import { tag, ui } from '../../../../shared/ui/tw';
-import { CertificateIssueComponent } from '../../../classes/certificate/certificate-issue.component';
+import { CertificateIssueComponent } from '../../../classes/components/certificate-issue/certificate-issue.component';
 
 interface Classroom {
   classroom_id: number; subject_name: string; approved: boolean | null; average: number; performance: number;

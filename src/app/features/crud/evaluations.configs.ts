@@ -13,7 +13,7 @@ const PUBLISHED_FILTER = { param: 'published', label: 'Publicação', options: [
 export const QUESTIONS: CrudConfig = {
   resource: 'questions', module: 'assessments', tableKey: 'admin-questions-v2', singular: 'questão', plural: 'Questões', feminine: true,
   // como o legado (question.questions.js): título, nota e estilo editáveis na tabela; conteúdo e alternativas em Markdown
-  form: () => import('../questions/question-form.component').then(m => m.QuestionFormComponent),
+  form: () => import('../questions/components/question-form/question-form.component').then(m => m.QuestionFormComponent),
   asideSize: 'w60',
   columns: [
     { key: 'name', label: 'Título', sort: 'name', minWidth: 360, inline: true },
@@ -24,7 +24,7 @@ export const QUESTIONS: CrudConfig = {
   ],
   fields: [],
   filters: [{ param: 'style', label: 'Estilo', options: QUESTION_STYLES }],
-  rowActions: [{ label: 'Visualizar Questão', icon: 'book', size: 'w60', title: row => `Questão: ${row['name']}`, component: () => import('../questions/question-view.component').then(m => m.QuestionViewComponent) }],
+  rowActions: [{ label: 'Visualizar Questão', icon: 'book', size: 'w60', title: row => `Questão: ${row['name']}`, component: () => import('../questions/components/question-view/question-view.component').then(m => m.QuestionViewComponent) }],
   toggleActive: true,
   deleteNote: 'Questão usada em quiz ou teste não pode ser excluída: desative-a.',
 };
@@ -48,7 +48,7 @@ export const QUESTION_DETAIL: DetailConfig = {
 // Testes de Conhecimento (legado KnowledgeTest): título, temporizador e pontuação editáveis na linha; "Questões" no painel lateral.
 export const KNOWLEDGE_TESTS: CrudConfig = {
   resource: 'knowledge-tests', module: 'assessments', tableKey: 'admin-knowledge-tests-v2', singular: 'teste de conhecimento', plural: 'Testes de Conhecimento',
-  form: () => import('../knowledge-tests/knowledge-test-form.component').then(m => m.KnowledgeTestFormComponent),
+  form: () => import('../knowledge-tests/components/knowledge-test-form/knowledge-test-form.component').then(m => m.KnowledgeTestFormComponent),
   asideSize: 'w60',
   columns: [
     { key: 'name', label: 'Título', sort: 'name', minWidth: 320, detail: row => row['description'] ? String(row['description']).replace(/<[^>]*>|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) : '' },
@@ -61,13 +61,12 @@ export const KNOWLEDGE_TESTS: CrudConfig = {
   fields: [],
   filters: [PUBLISHED_FILTER],
   rowActions: [
-    { label: 'Questões', icon: 'badge', size: 'w60', title: row => `Teste de Conhecimento: ${row['name']}`, component: () => import('../knowledge-tests/knowledge-test-questions.component').then(m => m.KnowledgeTestQuestionsComponent) },
+    { label: 'Questões', icon: 'badge', size: 'w60', title: row => `Teste de Conhecimento: ${row['name']}`, component: () => import('../knowledge-tests/components/knowledge-test-questions/knowledge-test-questions.component').then(m => m.KnowledgeTestQuestionsComponent) },
     { label: 'Abrir', icon: 'open', route: row => ['/academico/avaliacoes', row['id']] },
   ],
   toggleActive: true,
   rowName: row => String(row['name'] ?? ''),
   deleteNote: 'Teste já respondido não pode ser excluído: desative-o.',
-  subTable: 'admin-knowledge-test-questions',
 };
 
 const TEST_QUESTIONS = (resource: string, module: string, key: string): CrudConfig => ({
@@ -107,7 +106,7 @@ export const KNOWLEDGE_TEST_DETAIL: DetailConfig = {
 // Teste de Personalidade (legado PersonalityTest): uma tela com as abas Testes, Questões e Mensagens.
 export const PERSONALITY_TESTS: CrudConfig = {
   resource: 'personality-tests', module: 'personality-tests', tableKey: 'admin-personality-tests-v2', singular: 'teste de personalidade', plural: 'Testes de personalidade',
-  form: () => import('../personality/personality-test-form.component').then(m => m.PersonalityTestFormComponent),
+  form: () => import('../personality/components/personality-test-form/personality-test-form.component').then(m => m.PersonalityTestFormComponent),
   asideSize: 'w60',
   columns: [
     { key: 'name', label: 'Título', sort: 'name', minWidth: 280, inline: true },
@@ -118,14 +117,14 @@ export const PERSONALITY_TESTS: CrudConfig = {
   ],
   fields: [],
   filters: [{ param: 'type', label: 'Tipo', options: PERSONALITY_TYPES }, PUBLISHED_FILTER],
-  rowActions: [{ label: 'Questões', icon: 'badge', size: 'w50', title: row => `Teste de Personalidade: ${row['name']}`, component: () => import('../personality/personality-test-questions.component').then(m => m.PersonalityTestQuestionsComponent) }],
+  rowActions: [{ label: 'Questões', icon: 'badge', size: 'w50', title: row => `Teste de Personalidade: ${row['name']}`, component: () => import('../personality/components/personality-test-questions/personality-test-questions.component').then(m => m.PersonalityTestQuestionsComponent) }],
   toggleActive: true,
   deleteNote: 'Teste já respondido ou ligado a um processo seletivo não pode ser excluído: desative-o.',
 };
 
 export const PERSONALITY_QUESTIONS: CrudConfig = {
   resource: 'personality-questions', module: 'personality-tests', tableKey: 'admin-personality-questions-v2', singular: 'questão', plural: 'Questões', feminine: true,
-  form: () => import('../personality/personality-question-form.component').then(m => m.PersonalityQuestionFormComponent),
+  form: () => import('../personality/components/personality-question-form/personality-question-form.component').then(m => m.PersonalityQuestionFormComponent),
   asideSize: 'w40',
   params: { include: 'alternatives' },
   columns: [
@@ -142,7 +141,7 @@ export const PERSONALITY_QUESTIONS: CrudConfig = {
 
 export const PERSONALITY_TRAITS: CrudConfig = {
   resource: 'personality-traits', module: 'personality-tests', tableKey: 'admin-personality-traits-v2', singular: 'mensagem', plural: 'Mensagens', feminine: true, status: false,
-  form: () => import('../personality/personality-trait-form.component').then(m => m.PersonalityTraitFormComponent),
+  form: () => import('../personality/components/personality-trait-form/personality-trait-form.component').then(m => m.PersonalityTraitFormComponent),
   asideSize: 'w40',
   columns: [
     { key: 'description', label: 'Tipo', minWidth: 240, get: row => row['description'] || traitLabel(row['trait']), detail: row => `Pontuação entre: ${row['min_score']} ↔ ${row['max_score']}` },

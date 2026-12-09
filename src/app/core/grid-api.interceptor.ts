@@ -17,9 +17,8 @@ function snakeParams(params: HttpParams): HttpParams {
 
 /**
  * Ponte entre o grid-table e a v2. Comentários e atividades (`grid/comments`, `grid/activities`): a tabela fala camelCase e
- * espera a lista ou o item solto; a v2 fala snake_case dentro de `{data}`. Estrutura das tabelas
- * (`me/grid-preferences/`): só tira o `{data}`, o objeto é guardado como o grid-table enviou. O catálogo de
- * tabelas (`grid/tables`, `grid/catalogs`) passa sem mudança.
+ * espera a lista ou o item solto; a v2 fala snake_case dentro de {data}. Preferências pessoais do grid
+ * (me/grid-preferences/): só tira {data}, o objeto é guardado como o grid-table enviou.
  */
 export const gridApiInterceptor: HttpInterceptorFn = (request, next) => {
   if (!isApiRequest(request.url)) return next(request);

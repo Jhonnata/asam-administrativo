@@ -1,7 +1,6 @@
 import { Type } from '@angular/core';
 import { ROW_ICONS } from '../../shared/components/row-icons';
 import { QueryValue } from '../../core/v2-table';
-import { AutocompleteOption } from '../../shared/components/autocomplete/autocomplete.component';
 
 export type CrudRow = Record<string, any>;
 
@@ -13,7 +12,7 @@ export function rowId(row: CrudRow, idKey = 'id'): any {
 /** `color`: cor do selo na edição `status` (como os badges coloridos do legado). */
 export interface CrudOption { id: string | number; text: string; color?: string }
 
-export type CrudFieldType = 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'time' | 'email' | 'url' | 'switch' | 'select' | 'color' | 'autocomplete' | 'swatch';
+export type CrudFieldType =  'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'time' | 'email' | 'url' | 'switch' | 'select' | 'color';
 
 /** Campo do formulário lateral. A chave é a do corpo da v2 (snake_case). */
 export interface CrudField {
@@ -33,8 +32,6 @@ export interface CrudField {
   hint?: string;
   /** 2 ocupa a linha inteira. */
   span?: 1 | 2;
-  /** `swatch`: escolha de uma cor entre poucas (etiquetas); o valor gravado é o `id`. */
-  swatches?: { id: string; text: string; color: string }[];
   /** Opções fixas (select). */
   options?: CrudOption[];
   /** Opções vindas da API (`GET {resource}?all=1`). */
@@ -49,10 +46,6 @@ export interface CrudField {
   mask?: 'cep' | 'phone' | 'cpf' | 'cnpj';
   /** Mostra registros parecidos já cadastrados enquanto digita (evita duplicar; o legado fazia em Escolas). */
   suggest?: { resource: string; title: string; textOf: (row: Record<string, any>) => string; subOf?: (row: Record<string, any>) => string; term?: (value: string) => string };
-  /** `autocomplete`: de onde vêm os itens da busca ao digitar (vários recursos juntos; `group` aparece como selo e vira `kind` do item). */
-  autocomplete?: { group: string; kind: string; resource: string; params?: Record<string, QueryValue>; textOf: (row: Record<string, any>) => string; subOf?: (row: Record<string, any>) => string }[];
-  /** `autocomplete`: corpo da API a partir do item escolhido (pode preencher várias chaves, como `applicant_ids` ou `apprentice_ids`). */
-  expand?: (value: AutocompleteOption | null) => Record<string, unknown>;
   /** Busca no servidor enquanto digita (listas grandes: aprendizes, empresas); `source.resource` precisa aceitar `q`. */
   lookup?: boolean;
   /** Vazio vira `null` no corpo. */
@@ -157,8 +150,6 @@ export interface CrudConfig {
   createLabel?: string;
   /** Sem o botão "Editar": a linha só muda pelas colunas editáveis na célula. */
   noEdit?: boolean;
-  /** Chave (sem versão) da tabela filha no catálogo de tabelas da API, quando a linha abre outra tabela. */
-  subTable?: string;
   /** Coluna "Ativo" com chave liga/desliga direto na tabela. */
   toggleActive?: boolean;
   rowActions?: CrudRowAction[];

@@ -114,7 +114,7 @@ function place(events: AsamCalendarEvent[]): Placed[] {
   styles: `
     :host { display: block; }
     .asam-hours { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent ${HOUR_HEIGHT - 1}px, var(--color-line) ${HOUR_HEIGHT - 1}px, var(--color-line) ${HOUR_HEIGHT}px); }
-    .asam-event { cursor: grab; }
+    .asam-event { cursor: pointer; }
     .asam-event:active { cursor: grabbing; }
   `,
   template: `

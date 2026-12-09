@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, input, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
@@ -23,6 +24,7 @@ import { ApprenticeClassesAsideComponent } from '../apprentice-classes-aside/app
   styleUrl: './apprentices-grid.component.css',
 })
 export class ApprenticesGridComponent {
+  private readonly confirm = inject(ConfirmService);
   readonly gridPreferencesUrl = gridPreferencesUrl;
   readonly search = input('');
   readonly status = input('');
@@ -105,7 +107,7 @@ export class ApprenticesGridComponent {
   /** Ficha completa do legado (downloadStudentRecord). */
   async printRecord(row: ApprenticeRow): Promise<void> {
     try { await printApprenticeRecord(this.http, row.id); }
-    catch (error) { window.alert(error instanceof Error ? error.message : 'Não foi possível gerar a ficha.'); }
+    catch (error) { await this.confirm.notify('Ficha do aprendiz', error instanceof Error ? error.message : 'Não foi possível gerar a ficha.'); }
   }
 
 }

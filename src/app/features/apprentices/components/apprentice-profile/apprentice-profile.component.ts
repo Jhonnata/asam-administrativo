@@ -7,7 +7,7 @@ import { apiUrl } from '../../../../core/api-url';
 import { apiErrorMessage } from '../../../../core/api-error';
 import { camelData, camelKeys, snakeKeys } from '../../../../core/case';
 import { remoteTable } from '../../../../core/remote-table';
-import { ConfirmService } from '../../../../shared/components/confirm-dialog/confirm.service';
+import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { GridRemoteConfig, GridTableComponent, IGridCellPersistRequest, IGridColumn, IGridRow, NGridColumn } from '../../../../shared/components/grid-table';
 import { tag, ui } from '../../../../shared/ui/tw';
 import { ApprenticeProfile, ApprenticeRow, contractStatus, formatCpf, formatDate, initials, isActive } from '../../models/apprentice.models';

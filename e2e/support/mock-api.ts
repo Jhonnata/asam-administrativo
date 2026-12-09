@@ -1,7 +1,8 @@
 import { Page, Request, Route } from '@playwright/test';
+import { environment } from '../../src/environments/environment.development';
 
-/** Endereço fictício: chega ao app pelo config.json simulado, provando que a URL base não está no código. */
-export const API = 'http://api.mock.test/api/v2/';
+/** O mesmo endereço do build usado nos testes: tudo o que vai para ele é respondido aqui, sem chegar à API real. */
+export const API = environment.apiUrl;
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
@@ -130,9 +131,6 @@ export class MockApi {
   gridPreferences: Record<string, Json> = {};
   /** Comentários e atividades das linhas (grid/comments, grid/activities), como a v2 guarda. */
   gridEntries: Json[] = [];
-  /** Catálogo de tabelas (grid/tables/{key}) e catálogos das colunas (grid/catalogs/{key}); vazio = tela com as colunas da config. */
-  gridTables: Record<string, Json> = {};
-  gridCatalogs: Record<string, Json> = {};
   users: Json[] = [
     ME,
     { id: 2, name: 'Bruno Coordenação', email: 'bruno@asam.test', type: 'employee', employee_id: 11, partner_id: null, activated: true, deleted_at: null, legacy_profiles: [{ key: 'COO', name: 'Coordenação' }] },
@@ -258,7 +256,6 @@ export class MockApi {
 
   async install(page: Page): Promise<void> {
     await page.route(`${API}**`, route => this.handle(route));
-    await page.route('**/config.json', route => route.fulfill({ status: 200, json: { apiBaseUrl: API } }));
   }
 
   last(method: string, path: string): Recorded | undefined {
@@ -306,11 +303,6 @@ export class MockApi {
       const table = path.slice('me/grid-preferences/'.length);
       if (method === 'PATCH') this.gridPreferences[table] = body;
       return [200, { data: this.gridPreferences[table] ?? null }];
-    }
-    if (path.startsWith('grid/tables/') || path.startsWith('grid/catalogs/')) {
-      const store = segments[1] === 'tables' ? this.gridTables : this.gridCatalogs;
-      if (method === 'PATCH' && store[segments[2]]) store[segments[2]] = { ...(store[segments[2]] as Record<string, Json>), ...body };
-      return store[segments[2]] ? [200, { data: store[segments[2]] }] : [404, { error: { code: 'NOT_FOUND', message: 'Não encontrado.' }, request_id: 'x' }];
     }
     if (path.startsWith('grid/')) {
       const kind = segments[1] === 'comments' ? 'comment' : 'activity';

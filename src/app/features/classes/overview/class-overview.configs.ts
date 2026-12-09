@@ -3,8 +3,7 @@ import { CrudColumn, CrudConfig, CrudOption, CrudRow } from '../../crud/crud.mod
 import { OCCURRENCES } from '../../crud/documents.configs';
 
 /**
- * Tabelas do overview da turma (`Classes/Views/overview.php`). Ficam num arquivo só de dados para o catálogo de
- * tabelas da API (`scripts/export-grid-tables.mjs`); as abas acrescentam as ações de linha.
+ * Tabelas do overview da turma (Classes/Views/overview.php), definidas localmente; as abas acrescentam ações de linha.
  */
 
 type Row = Record<string, any>;
