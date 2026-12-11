@@ -1,4 +1,4 @@
-import { CrudRow } from '../crud/crud.models';
+import { CrudRow } from '../crud/models/crud.models';
 
 const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
 

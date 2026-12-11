@@ -1,0 +1,8 @@
+@reference "../../../../../styles.css";
+
+.stack { @apply flex flex-col gap-3.5; }
+.hint { @apply mt-1 text-[10.5px] text-ink-3; }
+.chips { @apply mt-2 flex flex-wrap gap-1.5; }
+.chip { @apply flex max-w-full items-center gap-1.5 rounded-[20px] bg-unip-light py-1 pl-3 pr-1.5 text-[12px] text-ink; }
+.kind { @apply shrink-0 text-[10px] font-semibold text-unip; }
+.remove { @apply grid size-5 shrink-0 cursor-pointer place-items-center rounded-full text-[14px] leading-none text-ink-3 hover:bg-card hover:text-ink; }

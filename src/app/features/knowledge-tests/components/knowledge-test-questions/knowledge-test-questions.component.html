@@ -1,0 +1,27 @@
+<div class="grid content-start gap-4 p-4" data-testid="knowledge-test-questions-panel">
+  @if (error()) {<div [class]="ui.formError" role="alert" data-testid="test-questions-error">{{ error() }}</div>}
+  @if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
+  @if (row()['summary']?.locked) {<div class="rounded-[8px] border border-warn/40 bg-warn-bg px-3 py-2 text-[12px] text-ink" role="status">O teste já foi respondido: pontuação, tempo e questões não podem mudar.</div>}
+  @if (canUpdate()) {
+    <div class="flex justify-end"><button type="button" [class]="ui.btnPrimary" (click)="openForm(questionPanel)" data-testid="test-question-open"><i class="pli-add" aria-hidden="true"></i> Adicionar Questão</button></div>
+  }
+  @for (version of [version()]; track version) {
+    <app-crud-table [config]="table" [pathParams]="{ id: id }" (updated)="changed.emit()" />
+  }
+</div>
+
+<ng-template #questionPanel>
+    <form class="flex flex-wrap items-start gap-2 content-start p-4" (ngSubmit)="add()" data-testid="add-test-question-form" novalidate>
+      <div class="w-full min-w-0">
+        <alg-select-box mode="floating-label" label="Questão *" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="options()" field-value="id" field-text="text"
+                        name="question" [(ngModel)]="questionId" (ngModelChange)="problem.set(null)" data-testid="test-question-select" />
+      </div>
+      <div class="w-[90px]"><alg-input mode="floating-label" label="Ordem" type="number" min="0" max="1000" name="order" placeholder="1" [(ngModel)]="order" data-testid="test-question-order" /></div>
+      <div class="w-[110px]"><alg-input mode="floating-label" label="Pontuação" inputmode="decimal" name="score" placeholder="Ex.: 2,5" autocomplete="off" [(ngModel)]="score" data-testid="test-question-score" /></div>
+      <div class="w-[120px]"><alg-input mode="floating-label" label="Tempo Limite" name="timeout" placeholder="00:05:00" maxlength="8" autocomplete="off" [(ngModel)]="timeout" data-testid="test-question-timeout" /></div>
+      <div class="pt-2"><alg-toggle-switch label="Publicar?" name="published" [(ngModel)]="published" data-testid="test-question-published" /></div>
+      <button type="submit" [class]="ui.btnPrimary + ' ml-auto'" [disabled]="saving()" data-testid="test-question-add"><i class="pli-add" aria-hidden="true"></i> Adicionar Questão</button>
+      @if (problem()) {<div [class]="ui.fieldError + ' w-full'" data-testid="test-question-problem">{{ problem() }}</div>}
+    </form>
+  @if (error()) {<div [class]="ui.formError + ' mx-4'" role="alert">{{ error() }}</div>}
+</ng-template>

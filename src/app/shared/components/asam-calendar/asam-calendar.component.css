@@ -1,0 +1,5 @@
+:host { display: block; }
+/* Linha no fim de cada hora; --asam-hour é a altura da hora (HOUR_HEIGHT do componente). */
+.asam-hours { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--asam-hour) - 1px), var(--color-line) calc(var(--asam-hour) - 1px), var(--color-line) var(--asam-hour)); }
+.asam-event { cursor: pointer; }
+.asam-event:active { cursor: grabbing; }

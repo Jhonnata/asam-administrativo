@@ -1,0 +1,51 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (store.error()) {<div [class]="ui.formError" role="alert" data-testid="contract-error">{{ store.error() }}</div>}
+    <div class="grid gap-4">
+      <div class="grid gap-3 md:grid-cols-3">
+        @if (!record()) {
+          <div>
+            <alg-select-box mode="floating-label" label="Selecionar Aprendiz *" placeholder="Procurar na base de dados" dropdown-parent="body" [filter]="true"
+                            [data]="store.apprentices()" field-value="id" field-text="text" name="apprentice" [(ngModel)]="apprenticeId" (ngModelChange)="store.clearError('apprentice_id')"
+                            (searchTermChange)="store.searchApprentices($event, apprenticeId)" data-testid="field-apprentice_id" />
+            @if (store.errors()['apprentice_id']) {<div [class]="ui.fieldError">{{ store.errors()['apprentice_id'] }}</div>}
+          </div>
+        }
+        <div [class]="record() ? 'md:col-span-2' : ''">
+          <alg-select-box mode="floating-label" label="Empresa *" placeholder="Selecione..." dropdown-parent="body" [filter]="true"
+                          [data]="store.partners()" field-value="id" field-text="text" name="partner" [(ngModel)]="partnerId" (ngModelChange)="store.clearError('partner_id')" data-testid="field-partner_id" />
+          @if (store.errors()['partner_id']) {<div [class]="ui.fieldError">{{ store.errors()['partner_id'] }}</div>}
+        </div>
+        <div>
+          <alg-select-box mode="floating-label" label="Turma(s)" placeholder="Procurar na base de dados" dropdown-parent="body" [multiple]="true" [filter]="true"
+                          [data]="store.classes()" field-value="id" field-text="text" name="classes" [(ngModel)]="classIds" (ngModelChange)="store.clearError('classes')" data-testid="field-classes" />
+          @if (store.errors()['classes']) {<div [class]="ui.fieldError">{{ store.errors()['classes'] }}</div>}
+        </div>
+      </div>
+      <div class="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,.8fr)_minmax(0,1fr)_auto]">
+        <div>
+          <alg-datepicker input-mode="floating-label" label="Data Início *" [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event); store.clearError('started_at')" modal-parent="body" data-testid="field-started_at" />
+          @if (store.errors()['started_at']) {<div [class]="ui.fieldError">{{ store.errors()['started_at'] }}</div>}
+        </div>
+        <div>
+          <alg-datepicker input-mode="floating-label" label="Data Término" [value]="dateOf(endedAt)" (valueChange)="endedAt = dayOf($event); store.clearError('ended_at')" [clearable]="true" modal-parent="body" data-testid="field-ended_at" />
+          @if (store.errors()['ended_at']) {<div [class]="ui.fieldError">{{ store.errors()['ended_at'] }}</div>}
+        </div>
+        <div>
+          <alg-select-box mode="floating-label" label="Status" placeholder="Selecione..." dropdown-parent="body" [data]="statuses" field-value="id" field-text="text"
+                          name="status" [(ngModel)]="status" data-testid="field-status" />
+        </div>
+        <div>
+          <alg-select-box mode="floating-label" label="Departamento" placeholder="Selecione..." dropdown-parent="body" [data]="departments" field-value="id" field-text="text"
+                          name="department" [(ngModel)]="department" data-testid="field-department" />
+        </div>
+        <div class="pt-1"><alg-toggle-switch label="Folha Asam?" name="payroll" [(ngModel)]="payroll" data-testid="field-payroll" /></div>
+      </div>
+      <alg-rich-text label="Observações:" placeholder="Observações do contrato" [value]="note" (valueChange)="note = $event" data-testid="field-note" />
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="store.saving()" data-testid="save">{{ store.saving() ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

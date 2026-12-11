@@ -1,0 +1,47 @@
+<div [class]="ui.aside" data-testid="add-applicant-form">
+  <div [class]="ui.asideBody">
+    @if (!registering()) {
+      <form class="grid gap-3" (ngSubmit)="search()">
+        <p class="m-0 text-[12px] text-ink-2">Pesquise pelo e-mail ou pelo CPF.</p>
+        <alg-input mode="floating-label" label="E-mail do candidato" type="email" name="email" autocomplete="off" [(ngModel)]="email" data-testid="applicant-email" />
+        <alg-input mode="floating-label" label="CPF" name="cpf" autocomplete="off" [ngModel]="cpf" (ngModelChange)="cpf = mask($event)" data-testid="applicant-cpf" />
+        <label class="flex items-center gap-2 text-[12px] text-ink-2"><input type="checkbox" name="skip" [(ngModel)]="skipRules" /> Ignorar período e ano de nascimento</label>
+        <div class="flex justify-end"><button type="submit" [class]="ui.btnPrimary" [disabled]="busy() || !canSearch()" data-testid="applicant-search">Pesquisar</button></div>
+      </form>
+
+      @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+
+      @for (found of results(); track found.id) {
+        <div class="flex flex-wrap items-center gap-3 rounded-md border border-line px-3 py-2 text-[12px]" [attr.data-testid]="'found-' + found.id">
+          <div class="flex min-w-0 flex-1 flex-col leading-tight">
+            <strong class="truncate text-ink">{{ found.social_name || found.name }}</strong>
+            <small class="text-[11px] text-ink-3">{{ found.cpf || 'sem CPF' }} · {{ found.email || 'sem e-mail' }}</small>
+          </div>
+          <button type="button" [class]="ui.btnPrimary" [disabled]="busy()" (click)="enroll(found)" data-testid="applicant-enroll">Inscrever</button>
+        </div>
+      }
+      @if (searched() && !results().length) {
+        <div class="flex flex-wrap items-center gap-3 text-[12px] text-ink-2" data-testid="applicant-not-found">
+          <span>Nenhum candidato com esse e-mail ou CPF.</span>
+          @if (canRegister()) {<button type="button" [class]="ui.btnOutline" (click)="startRegister()" data-testid="applicant-new">Cadastrar candidato</button>}
+        </div>
+      }
+    } @else {
+      <form class="grid gap-3" (ngSubmit)="register()" data-testid="applicant-register">
+        <h3 class="m-0 text-[13px] font-bold text-ink">Cadastrar candidato</h3>
+        <div [class]="ui.warning + ' mb-0'"><span><strong>Atenção!</strong> A senha inicial do candidato é o CPF sem pontuação.</span></div>
+        <alg-input mode="floating-label" label="Nome completo *" name="new_name" maxlength="100" autocomplete="off" [(ngModel)]="person.name" data-testid="new-name" />
+        <alg-input mode="floating-label" label="E-mail *" type="email" name="new_email" autocomplete="off" [(ngModel)]="person.email" data-testid="new-email" />
+        <alg-input mode="floating-label" label="CPF *" name="new_cpf" autocomplete="off" [ngModel]="person.cpf" (ngModelChange)="person.cpf = mask($event)" data-testid="new-cpf" />
+        <alg-select-box mode="floating-label" label="Sexo *" name="new_gender" [allow-clear]="false" [data]="genders" field-value="id" field-text="text" dropdown-parent="body" [(ngModel)]="person.gender" data-testid="new-gender" />
+        <alg-datepicker input-mode="floating-label" label="Nascimento *" [value]="birth" (valueChange)="setBirth($event)" modal-parent="body" data-testid="new-birthdate" />
+        @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+        <div class="flex justify-end gap-2">
+          <button type="button" [class]="ui.btnOutline" (click)="registering.set(false)">Voltar</button>
+          <button type="submit" [class]="ui.btnPrimary" [disabled]="busy() || !complete()" data-testid="applicant-register-save">{{ busy() ? 'Cadastrando…' : 'Cadastrar e inscrever' }}</button>
+        </div>
+      </form>
+    }
+  </div>
+  <div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Fechar</button></div>
+</div>

@@ -1,0 +1,45 @@
+<a class="mb-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip" [routerLink]="config().back.route">
+  <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>{{ config().back.label }}
+</a>
+@if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
+@if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
+@if (record(); as row) {
+  <section [class]="ui.panel + ' mb-3.5'">
+    <div [class]="ui.cardHead">
+      <div>
+        <h2 class="text-[16px] font-bold text-ink" data-testid="detail-title">{{ config().title(row) }}</h2>
+        @if (config().subtitle) {<div [class]="ui.cardSub">{{ config().subtitle!(row) }}</div>}
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        @for (action of config().actions ?? []; track action.label) {
+          @if (can(action.action ?? 'update') && !action.hide?.(row)) {<button type="button" [class]="ui.btnOutline" (click)="run(action)" [attr.data-testid]="'action-' + action.label">{{ action.label }}</button>}
+        }
+        @if (config().edit && can('update')) {<button type="button" [class]="ui.btnOutline" (click)="edit(row)" data-testid="detail-edit">Editar</button>}
+      </div>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-x-5 gap-y-3 px-[18px] pt-2 pb-[18px]">
+      @for (item of config().summary; track item.label) {
+        <div class="min-w-0">
+          <div class="text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3">{{ item.label }}</div>
+          @if (item.kind === 'tone') {<span [class]="tag(tone(item, row).tone)">{{ tone(item, row).label }}</span>}
+          @else {<div class="mt-0.5 truncate text-[12.5px] text-ink" [title]="show(item, row)">{{ show(item, row) }}</div>}
+        </div>
+      }
+    </div>
+  </section>
+  <section [class]="ui.panel" id="process-tabs">
+    <div class="px-4 pt-4"><div [class]="ui.pillTabs" role="tablist">
+      @for (tab of tabs(); track tab.key) {
+        <button type="button" role="tab" [class]="ui.pillTab" [attr.aria-pressed]="active()?.key === tab.key" [attr.data-testid]="'tab-' + tab.key" (click)="select(tab)">{{ tab.label }}</button>
+      }
+    </div></div>
+    <div class="p-1">
+      @if (active(); as tab) {
+        @if (tab.crud) {@for (version of [refreshed()]; track version) {<app-crud-table [config]="tab.crud" [pathParams]="{ id: id() }" />}}
+        @else if (outlet(); as component) {<ng-container *ngComponentOutlet="component; inputs: { id: id(), record: row }" />}
+      }
+    </div>
+  </section>
+} @else if (!error()) {
+  <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>
+}

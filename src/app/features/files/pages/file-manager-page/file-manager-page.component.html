@@ -1,0 +1,17 @@
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card" data-testid="file-manager">
+  <div [class]="ui.toolbar + ' pb-3'">
+    <p class="m-0 text-[12px] text-ink-3">Arquivos do site (imagens, PDFs e documentos usados nas páginas e notícias). As alterações valem direto no site.</p>
+    <div class="flex gap-2">
+      <button type="button" [class]="ui.btnOutline" (click)="store.reload()" [disabled]="!store.url()" data-testid="file-manager-reload">Recarregar</button>
+      <button type="button" [class]="ui.btnPrimary" (click)="openWindow()" [disabled]="!store.url()" data-testid="file-manager-open">Abrir em nova janela</button>
+    </div>
+  </div>
+  @if (store.loading()) {
+    <div class="flex justify-center py-16"><span [class]="ui.spinner"></span></div>
+  } @else if (safeUrl(); as src) {
+    <iframe [src]="src" title="Gerenciador de arquivos do site" class="block h-[calc(100dvh-210px)] min-h-[520px] w-full border-0 border-t border-line bg-white" data-testid="file-manager-frame"></iframe>
+  } @else if (!store.error()) {
+    <p class="px-[18px] py-10 text-center text-ink-3" data-testid="file-manager-missing">O gerenciador de arquivos não está configurado na API (FILE_MANAGER_URL e FILE_MANAGER_KEY).</p>
+  }
+</section>

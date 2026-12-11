@@ -1,0 +1,52 @@
+<table class="w-full min-w-[1080px] table-fixed border-collapse text-[12px]" data-testid="audit-table">
+  <thead>
+    <tr class="whitespace-nowrap border-b border-line text-left text-[11px] font-semibold uppercase tracking-[.03em] text-ink-3">
+      <th class="w-[150px] px-2 py-2">Data/hora</th>
+      <th class="w-[150px] px-2 py-2">Usuário</th>
+      <th class="w-[120px] px-2 py-2">Ação</th>
+      <th class="w-[150px] px-2 py-2">Módulo / tabela</th>
+      <th class="w-[90px] px-2 py-2">Registro</th>
+      <th class="w-[140px] px-2 py-2">Campo</th>
+      <th class="px-2 py-2">Valor anterior</th>
+      <th class="px-2 py-2">Valor posterior</th>
+      <th class="w-[100px] px-2 py-2">Origem</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (line of lines(); track line.event.id + '-' + (line.field?.name ?? '')) {
+      <tr class="align-top hover:bg-soft" [class.border-t]="line.first" [class.border-line]="line.first" [attr.data-testid]="line.first ? 'audit-event-' + line.event.id : null">
+        @if (line.first) {
+          <td class="whitespace-nowrap px-2 py-1.5 text-ink-2" [attr.rowspan]="line.span">{{ line.event.occurred_at_local }}</td>
+          <td class="truncate px-2 py-1.5" [attr.rowspan]="line.span" [title]="userOf(line.event)">{{ userOf(line.event) }}</td>
+          <td class="px-2 py-1.5" [attr.rowspan]="line.span"><span [class]="tag(actionOf(line.event.action).tone)">{{ actionOf(line.event.action).label }}</span></td>
+          <td class="px-2 py-1.5 leading-tight" [attr.rowspan]="line.span">
+            <span class="block truncate" [title]="line.event.module ?? ''">{{ line.event.module || '—' }}</span>
+            <small class="block truncate text-[10.5px] text-ink-3" [title]="line.event.table ?? ''">{{ line.event.table }}</small>
+          </td>
+          <td class="truncate px-2 py-1.5" [attr.rowspan]="line.span" [title]="line.event.record_id ?? ''">{{ line.event.record_id || '—' }}</td>
+        }
+        <td class="break-words px-2 py-1.5 text-ink-2">{{ fieldName(line.field) }}</td>
+        @for (side of sides; track side) {
+          <td class="px-2 py-1.5">
+            @if (line.event.legacy) {
+              <span [class]="stateClass">legado</span>
+            } @else if (!line.field) {
+              <span [class]="stateClass">—</span>
+            } @else if (stateOf(line.field, side); as state) {
+              <span [class]="stateClass">{{ state }}</span>
+            } @else if (line.field?.masked && valueOf(line.field, side) === '[MASCARADO]') {
+              <span [class]="tag('n')">MASCARADO</span>
+            } @else {
+              <div class="max-h-40 overflow-auto whitespace-pre-wrap break-words">{{ valueOf(line.field, side) }}</div>
+            }
+          </td>
+        }
+        @if (line.first) {
+          <td class="px-2 py-1.5 text-ink-2" [attr.rowspan]="line.span">{{ originOf(line.event.origin) }}</td>
+        }
+      </tr>
+    } @empty {
+      <tr><td colspan="9" [class]="ui.empty">{{ loading() ? 'Carregando eventos…' : 'Nenhum evento encontrado para os filtros informados.' }}</td></tr>
+    }
+  </tbody>
+</table>

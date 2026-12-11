@@ -1,0 +1,53 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert" data-testid="class-error">{{ error() }}</div>}
+    <div class="grid gap-4">
+      <div>
+        <alg-input mode="floating-label" label="Nome *" placeholder="Nome da Turma" name="name" [(ngModel)]="name" (ngModelChange)="clear('name')" data-testid="field-name" />
+        @if (errors()['name']) {<div [class]="ui.fieldError">{{ errors()['name'] }}</div>}
+      </div>
+      <div>
+        <alg-select-box mode="floating-label" label="Curso *" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [disabled]="!!record()"
+                        [data]="courses()" field-value="id" field-text="text" name="course" [(ngModel)]="courseId" (ngModelChange)="clear('course_id')" data-testid="field-course_id" />
+        @if (errors()['course_id']) {<div [class]="ui.fieldError">{{ errors()['course_id'] }}</div>}
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <alg-toggle-switch label="Turma de Empresa?" name="only_with_contract" [disabled]="ambiance" [ngModel]="onlyWithContract" (ngModelChange)="setCompany($event)" data-testid="field-only_with_contract" />
+        <alg-toggle-switch label="Turma de Ambientação?" name="ambiance" [disabled]="onlyWithContract" [ngModel]="ambiance" (ngModelChange)="setAmbiance($event)" data-testid="field-ambiance" />
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <alg-datepicker input-mode="floating-label" label="Data Início *" [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event); clear('started_at')" modal-parent="body" data-testid="field-started_at" />
+          @if (errors()['started_at']) {<div [class]="ui.fieldError">{{ errors()['started_at'] }}</div>}
+        </div>
+        <div>
+          <alg-datepicker input-mode="floating-label" label="Data Término" [value]="dateOf(endedAt)" (valueChange)="endedAt = dayOf($event); clear('ended_at')" [clearable]="true" [disabled]="ambiance || onlyWithContract" modal-parent="body" data-testid="field-ended_at" />
+          @if (errors()['ended_at']) {<div [class]="ui.fieldError">{{ errors()['ended_at'] }}</div>}
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <alg-input mode="floating-label" type="number" label="Nº de Vagas" placeholder="Ex.: 30" name="offered_places" [(ngModel)]="offeredPlaces" (ngModelChange)="clear('offered_places')" data-testid="field-offered_places" />
+          @if (errors()['offered_places']) {<div [class]="ui.fieldError">{{ errors()['offered_places'] }}</div>}
+        </div>
+        <div>
+          <alg-input mode="floating-label" type="number" label="Média" placeholder="Ex.: 60.5" name="minimum_grades" [(ngModel)]="minimumGrades" (ngModelChange)="clear('minimum_grades')" data-testid="field-minimum_grades" />
+          @if (errors()['minimum_grades']) {<div [class]="ui.fieldError">{{ errors()['minimum_grades'] }}</div>}
+        </div>
+      </div>
+      @if (onlyWithContract) {
+        <alg-select-box mode="floating-label" label="Dia da Semana" placeholder="Selecione..." dropdown-parent="body" [data]="days" field-value="id" field-text="text"
+                        name="day_of_week" [(ngModel)]="dayOfWeek" data-testid="field-day_of_week" />
+      }
+      <alg-select-box mode="floating-label" label="Grupo" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="groups()" field-value="id" field-text="text"
+                      name="module_id" [(ngModel)]="moduleId" data-testid="field-module_id" />
+      <label class="grid gap-1"><span [class]="ui.fieldLabel">Descrição:</span>
+        <textarea class="min-h-28 w-full rounded-[7px] border border-line bg-card px-3 py-2 text-[12px] outline-none focus:border-unip" rows="7" name="description"
+                  placeholder="Informe uma breve descrição." [(ngModel)]="description" data-testid="field-description"></textarea></label>
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : 'Continuar' }}</button>
+  </div>
+</form>

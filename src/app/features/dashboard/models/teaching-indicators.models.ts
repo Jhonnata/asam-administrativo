@@ -1,3 +1,5 @@
+import { ChartPalette } from './teaching-chart-options.models';
+
 /** Indicadores de ensino de um ano (`GET reports/teaching-indicators`). Meses que ainda não começaram vêm nulos. */
 export interface TeachingYear {
   year: number;
@@ -20,3 +22,15 @@ export interface TeachingIndicators {
   current: TeachingYear;
   previous: TeachingYear;
 }
+
+export type MonthSeries = 'started' | 'ended' | 'active';
+
+export interface TeachingIndicatorsState {
+  year: number;
+  data: TeachingIndicators | null;
+  loading: boolean;
+  error: string;
+  monthSeries: MonthSeries;
+}
+
+export interface TeachingColors { palette: ChartPalette; current: string; previous: string }

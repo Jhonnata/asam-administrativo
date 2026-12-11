@@ -1,132 +1,61 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, permissionGuard } from './features/auth/guards/auth.guard';
-import { LookupConfig } from './features/settings/lookup.models';
-
-const lookup = (path: string, resource: string, singular: string, plural: string, subtitle: string, modality = false) => ({
-  path: `cadastros/${path}`,
-  canActivate: [permissionGuard],
-  data: { title: plural, subtitle, module: 'settings', lookup: { resource, singular, plural, modality } satisfies LookupConfig } satisfies PageData & { lookup: LookupConfig },
-  loadComponent: () => import('./features/settings/pages/lookup-page/lookup-page.component').then(m => m.LookupPageComponent),
-});
-import { AdminLayoutComponent } from './shared/layouts/admin/components/admin-layout/admin-layout.component';
-import { CRUD_ROUTES } from './features/crud/crud.routes';
-import { INTERVIEW_ROUTES } from './features/interviews/interviews.routes';
+import { ACCESS_ROUTES } from './features/access/access.routes';
+import { ADMISSION_ROUTES } from './features/admission/admission.routes';
+import { APPRENTICE_ROUTES } from './features/apprentices/apprentices.routes';
+import { AUDIT_ROUTES } from './features/audit/audit.routes';
+import { AUTH_ROUTES } from './features/auth/auth.routes';
+import { authGuard } from './features/auth/guards/auth.guard';
+import { CLASS_GROUP_ROUTES } from './features/class-groups/class-groups.routes';
 import { CLASS_ROUTES } from './features/classes/classes.routes';
-import { PageData } from './shared/layouts/admin/layout.types';
+import { CONTRACT_ROUTES } from './features/contracts/contracts.routes';
+import { COURSE_ROUTES } from './features/courses/courses.routes';
+import { CRUD_ROUTES } from './features/crud/crud.routes';
+import { DASHBOARD_ROUTES } from './features/dashboard/dashboard.routes';
+import { EMPLOYEE_ROUTES } from './features/employees/employees.routes';
+import { FILE_ROUTES } from './features/files/files.routes';
+import { INTERVIEW_ROUTES } from './features/interviews/interviews.routes';
+import { KNOWLEDGE_TEST_ROUTES } from './features/knowledge-tests/knowledge-tests.routes';
+import { PARTNER_ROUTES } from './features/partners/partners.routes';
+import { PERSONALITY_ROUTES } from './features/personality/personality.routes';
+import { QUESTION_ROUTES } from './features/questions/questions.routes';
+import { REPORT_ROUTES } from './features/reports/reports.routes';
+import { SELECTION_ROUTES } from './features/selection/selection.routes';
+import { SETTINGS_ROUTES } from './features/settings/settings.routes';
+import { USER_ROUTES } from './features/users/users.routes';
+import { AdminLayoutComponent } from './shared/layouts/admin/components/admin-layout/admin-layout.component';
 
 export const routes: Routes = [
-  {
-    path: 'login',
-    canActivate: [guestGuard],
-    loadComponent: () => import('./features/auth/pages/login-page/login-page.component').then(m => m.LoginPageComponent),
-  },
+  ...AUTH_ROUTES,
   {
     path: '',
     component: AdminLayoutComponent,
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      {
-        path: 'dashboard',
-        data: { title: 'Visão geral', subtitle: 'Indicadores, gráficos e pontos de atenção do seu perfil' } satisfies PageData,
-        loadComponent: () => import('./features/dashboard/pages/dashboard-page/dashboard-page.component').then(m => m.DashboardPageComponent),
-      },
-      {
-        path: 'indicadores',
-        canActivate: [permissionGuard],
-        data: { title: 'Indicadores de ensino', subtitle: 'Contratos, encerramentos, perfil dos contratados e ausências, ano a ano', module: 'reports' } satisfies PageData,
-        loadComponent: () => import('./features/dashboard/pages/teaching-indicators-page/teaching-indicators-page.component').then(m => m.TeachingIndicatorsPageComponent),
-      },
-      {
-        path: 'usuarios',
-        canActivate: [permissionGuard],
-        data: { title: 'Usuários', subtitle: 'Contas de acesso, perfis e situação', module: 'users' } satisfies PageData,
-        loadComponent: () => import('./features/users/pages/users-page/users-page.component').then(m => m.UsersPageComponent),
-      },
-      {
-        path: 'permissoes',
-        canActivate: [permissionGuard],
-        data: { title: 'Permissões de usuários', subtitle: 'O que cada usuário pode ver e fazer em cada módulo', module: 'access-control' } satisfies PageData,
-        loadComponent: () => import('./features/access/pages/permissions-page/permissions-page.component').then(m => m.PermissionsPageComponent),
-      },
-      {
-        path: 'modulos',
-        canActivate: [permissionGuard],
-        data: { title: 'Módulos e ações', subtitle: 'Catálogo usado nas permissões e no menu', module: 'access-control' } satisfies PageData,
-        loadComponent: () => import('./features/access/pages/modules-page/modules-page.component').then(m => m.ModulesPageComponent),
-      },
-      {
-        path: 'perfis',
-        canActivate: [permissionGuard],
-        data: {
-          title: 'Perfis', subtitle: 'Perfis do sistema antigo (ADM, COO, PTN...): o código decide o que cada um vê lá', module: 'access-control',
-          lookup: { resource: 'access-profiles', singular: 'perfil', plural: 'Perfis', profile: true, module: 'access-control' } satisfies LookupConfig,
-        } satisfies PageData & { lookup: LookupConfig },
-        loadComponent: () => import('./features/settings/pages/lookup-page/lookup-page.component').then(m => m.LookupPageComponent),
-      },
-      {
-        path: 'menu',
-        canActivate: [permissionGuard],
-        data: { title: 'Itens do menu', subtitle: 'Grupos, links e o módulo que libera cada item', module: 'access-control' } satisfies PageData,
-        loadComponent: () => import('./features/access/pages/menu-page/menu-page.component').then(m => m.MenuPageComponent),
-      },
-      {
-        path: 'funcionarios',
-        canActivate: [permissionGuard],
-        data: { title: 'Funcionários', subtitle: 'Equipe, departamentos, profissões e fotos', module: 'employees' } satisfies PageData,
-        loadComponent: () => import('./features/employees/pages/employees-page/employees-page.component').then(m => m.EmployeesPageComponent),
-      },
-      {
-        path: 'arquivos',
-        canActivate: [permissionGuard],
-        data: { title: 'Gerenciar arquivos', subtitle: 'Arquivos do site: imagens, PDFs e documentos', module: 'files' } satisfies PageData,
-        loadComponent: () => import('./features/files/pages/file-manager-page/file-manager-page.component').then(m => m.FileManagerPageComponent),
-      },
       // Antes do detalhe 'turmas/:id': a lista "Todas as turmas" virou a tela de Turmas do legado.
       { path: 'turmas/todas', redirectTo: 'turmas', pathMatch: 'full' },
-      // Antes do detalhe 'processos-seletivos/:id', que também casaria com 'processos-seletivos/agenda'.
+      // Antes de SELECTION_ROUTES: o detalhe 'processos-seletivos/:id' também casaria com 'processos-seletivos/agenda'.
       ...INTERVIEW_ROUTES,
+      ...DASHBOARD_ROUTES,
+      ...USER_ROUTES,
+      ...ACCESS_ROUTES,
+      ...EMPLOYEE_ROUTES,
+      ...FILE_ROUTES,
       ...CLASS_ROUTES,
+      ...CLASS_GROUP_ROUTES,
+      ...COURSE_ROUTES,
+      ...QUESTION_ROUTES,
+      ...KNOWLEDGE_TEST_ROUTES,
+      ...PERSONALITY_ROUTES,
+      ...PARTNER_ROUTES,
+      ...CONTRACT_ROUTES,
+      ...ADMISSION_ROUTES,
+      ...SELECTION_ROUTES,
+      ...APPRENTICE_ROUTES,
+      ...REPORT_ROUTES,
+      ...AUDIT_ROUTES,
+      ...SETTINGS_ROUTES,
       ...CRUD_ROUTES,
-      lookup('departamentos', 'departments', 'departamento', 'Departamentos', 'Departamentos dos funcionários'),
-      lookup('profissoes', 'designations', 'profissão', 'Profissões', 'Profissões (cargos) dos funcionários'),
-      lookup('escolaridades', 'schooling', 'escolaridade', 'Escolaridades', 'Níveis de escolaridade dos aprendizes'),
-      lookup('modalidades', 'modalities', 'modalidade', 'Modalidades', 'Modalidades das turmas (presencial, híbrida, EAD)', true),
-      {
-        path: 'processos-seletivos',
-        data: { title: 'Processos de triagem', subtitle: 'Processos disponíveis para acompanhamento' } satisfies PageData,
-        loadComponent: () => import('./features/selection/pages/selection-processes-page/selection-processes-page.component').then(m => m.SelectionProcessesPageComponent),
-      },
-      {
-        path: 'aprendizes',
-        data: { title: 'Aprendizes', subtitle: 'Aprendizes vinculados à empresa parceira' } satisfies PageData,
-        loadComponent: () => import('./features/apprentices/pages/apprentices-page/apprentices-page.component').then(m => m.ApprenticesPageComponent),
-      },
-      {
-        path: 'aprendizes/novo',
-        data: { title: 'Cadastrar aprendiz', subtitle: 'Dados pessoais, documentos, endereço e perfil socioeconômico' } satisfies PageData,
-        loadComponent: () => import('./features/apprentices/pages/apprentice-form-page/apprentice-form-page.component').then(m => m.ApprenticeFormPageComponent),
-      },
-      {
-        path: 'aprendizes/atualizacao-cadastral',
-        data: { title: 'Atualização cadastral', subtitle: 'Controle e histórico de alterações dos aprendizes' } satisfies PageData,
-        loadComponent: () => import('./features/apprentices/pages/apprentice-cadastral-page/apprentice-cadastral-page.component').then(m => m.ApprenticeCadastralPageComponent),
-      },
-      {
-        path: 'aprendizes/:id/editar',
-        data: { title: 'Editar aprendiz', subtitle: 'Dados pessoais, documentos, endereço e perfil socioeconômico' } satisfies PageData,
-        loadComponent: () => import('./features/apprentices/pages/apprentice-form-page/apprentice-form-page.component').then(m => m.ApprenticeFormPageComponent),
-      },
-      {
-        path: 'aprendizes/:id/curriculo',
-        data: { title: 'Currículo do aprendiz', subtitle: 'Criação, edição e visualização do currículo' } satisfies PageData,
-        loadComponent: () => import('./features/apprentices/pages/apprentice-resume-page/apprentice-resume-page.component').then(m => m.ApprenticeResumePageComponent),
-      },
-      {
-        path: 'aprendizes/:id',
-        data: { title: 'Perfil do Aprendiz', subtitle: 'Dados, contratos, turmas e ocorrências do aprendiz' } satisfies PageData,
-        loadComponent: () => import('./features/apprentices/pages/apprentice-profile-page/apprentice-profile-page.component').then(m => m.ApprenticeProfilePageComponent),
-      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

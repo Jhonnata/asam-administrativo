@@ -13,7 +13,7 @@ import { loadMarkdown } from './markdown-loader';
   encapsulation: ViewEncapsulation.None,
   host: { class: 'block min-w-0' },
   styleUrl: './markdown.css',
-  template: `<div class="app-markdown" #host [attr.data-testid]="testId()"></div>`,
+  templateUrl: './markdown-editor.component.html',
 })
 export class MarkdownEditorComponent implements OnDestroy {
   readonly value = input('');

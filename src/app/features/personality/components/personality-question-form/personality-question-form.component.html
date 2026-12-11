@@ -1,0 +1,41 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert" data-testid="personality-question-error">{{ error() }}</div>}
+    @if (record()?.['locked']) {<div class="rounded-[8px] border border-warn/40 bg-warn-bg px-3 py-2 text-[12px] text-ink" role="status">Questão já respondida: só o enunciado e a situação podem mudar.</div>}
+    <div>
+      <alg-input mode="floating-label" label="Pergunta *" name="description" autocomplete="off" placeholder="Ex.: Escolha a palavra que melhor descreve você:"
+                 [(ngModel)]="description" (ngModelChange)="clear('description')" data-testid="field-description" />
+      @if (errors()['description']) {<div [class]="ui.fieldError">{{ errors()['description'] }}</div>}
+    </div>
+    <div>
+      <alg-select-box mode="floating-label" [label]="record() ? 'Tipo do Teste * Não pode ser alterado' : 'Tipo do Teste *'" placeholder="Selecione..." dropdown-parent="body" [data]="types" field-value="id" field-text="text"
+                      name="type" [disabled]="!!record()" [(ngModel)]="type" (ngModelChange)="changeType()" data-testid="field-type" />
+      @if (errors()['type']) {<div [class]="ui.fieldError">{{ errors()['type'] }}</div>}
+    </div>
+    @if (type) {
+      <section class="grid gap-3 rounded-[10px] border border-line p-3" data-testid="personality-options">
+        @switch (type) {
+          @case ('DISC') {
+            @for (item of disc; track item.trait; let index = $index) {
+              <alg-input mode="floating-label" [label]="item.label" [name]="'option-' + item.trait" autocomplete="off" [placeholder]="item.placeholder"
+                         [(ngModel)]="words[index]" (ngModelChange)="clear('alternatives')" [attr.data-testid]="'option-' + item.trait" />
+            }
+          }
+          @default {
+            <alg-select-box mode="floating-label" label="Fator de Personalidade *" placeholder="Selecione..." dropdown-parent="body" [data]="type === 'MBTI' ? mbti : bigFive" field-value="id" field-text="text"
+                            name="factor" [disabled]="locked()" [(ngModel)]="factor" (ngModelChange)="clear('alternatives')" data-testid="field-factor" />
+            <ol class="m-0 grid list-none gap-1.5 p-0 text-[12px] text-ink-2">
+              @for (option of scale; track option.score) {<li class="flex justify-between rounded-[6px] border border-line px-3 py-1.5"><span>{{ option.text }}</span><span class="text-ink-3">{{ option.score }}</span></li>}
+            </ol>
+          }
+        }
+        @if (errors()['alternatives']) {<div [class]="ui.fieldError">{{ errors()['alternatives'] }}</div>}
+      </section>
+    }
+    @if (record()) {<alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="activated" data-testid="field-activated" />}
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : 'Continuar' }}</button>
+  </div>
+</form>

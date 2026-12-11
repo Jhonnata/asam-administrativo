@@ -1,0 +1,53 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <div>
+      <alg-input mode="floating-label" label="Nome *" name="name" maxlength="100" autocomplete="off" placeholder="Nome do grupo" [ngModel]="name" (ngModelChange)="name = upper($event); clearError('name')" data-testid="field-name" />
+      @if (errors()['name']) {<div [class]="ui.fieldError">{{ errors()['name'] }}</div>}
+    </div>
+    @if (record()) {
+      <alg-select-box mode="floating-label" label="Evoluir para" placeholder="Nenhum" dropdown-parent="body" [filter]="true" [data]="groups()" field-value="id" field-text="name" name="evolves" [(ngModel)]="evolvesToId" data-testid="field-evolves_to_id" />
+    }
+    <label>
+      <span class="mb-1 block text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3">Descrição</span>
+      <textarea [class]="textarea" name="description" [rows]="record() ? 7 : 4" placeholder="Informe uma breve descrição." [(ngModel)]="description" data-testid="field-description"></textarea>
+    </label>
+
+    @if (!record()) {
+      <fieldset class="grid gap-3 rounded-[10px] border border-line p-3">
+        <alg-select-box mode="floating-label" label="Curso" placeholder="Procurar na base de dados" dropdown-parent="body" [filter]="true" [data]="courses()" field-value="id" field-text="name" name="course" [ngModel]="courseId()" (ngModelChange)="pickCourse($event)" data-testid="field-course_id" />
+        <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+          <alg-toggle-switch label="Turma de Empresa?" name="company" [disabled]="ambiance" [ngModel]="company" (ngModelChange)="setCompany($event)" data-testid="field-only_with_contract" />
+          <alg-toggle-switch label="Turma de Ambientação?" name="ambiance" [disabled]="company" [ngModel]="ambiance" (ngModelChange)="setAmbiance($event)" data-testid="field-ambiance" />
+        </div>
+        @if (company) {
+          <alg-select-box mode="floating-label" label="Dias da Semana" placeholder="Selecione" dropdown-parent="body" [multiple]="true" [data]="weekdays" field-value="id" field-text="text" name="days" [(ngModel)]="days" data-testid="field-days_of_week" />
+        }
+        <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+          <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Início" [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event)" [clearable]="true" modal-parent="body" data-testid="field-started_at" /></div>
+          <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Término" [value]="dateOf(endedAt)" (valueChange)="setEnd(dayOf($event))" [clearable]="true" modal-parent="body" data-testid="field-ended_at" /></div>
+        </div>
+        @if (endedAt) {
+          <div>
+            <alg-select-box mode="floating-label" label="Turmas *" placeholder="Selecione" dropdown-parent="body" [multiple]="true" [data]="letters" field-value="id" field-text="text" name="letters" [(ngModel)]="classLetters" (ngModelChange)="clearError('class_letters')" data-testid="field-class_letters" />
+            @if (errors()['class_letters']) {<div [class]="ui.fieldError">{{ errors()['class_letters'] }}</div>}
+          </div>
+        }
+      </fieldset>
+
+      @for (subject of subjects(); track subject.id) {
+        <fieldset class="grid gap-3 rounded-[10px] border border-line p-3" [attr.data-testid]="'classroom-' + subject.id">
+          <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+            <alg-select-box mode="floating-label" [label]="subject.name + ' | Educador'" placeholder="Selecione o Educador..." dropdown-parent="body" [filter]="true" [data]="educators()" field-value="id" field-text="name" [name]="'employee' + subject.id" [(ngModel)]="rooms[subject.id].employee" />
+            <alg-input mode="floating-label" [label]="subject.name + ' | Carga Horária (minutos)'" [name]="'workload' + subject.id" inputmode="numeric" placeholder="Total em minutos 6hrs = 360" [ngModel]="rooms[subject.id].workload" (ngModelChange)="rooms[subject.id].workload = digits($event)" />
+          </div>
+          <alg-select-box mode="floating-label" [label]="subject.name + ' | Temas'" placeholder="Selecione os temas..." dropdown-parent="body" [multiple]="true" [filter]="true" [data]="lessons()" field-value="id" field-text="name" [name]="'lessons' + subject.id" [(ngModel)]="rooms[subject.id].lessons" />
+        </fieldset>
+      }
+    }
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : 'Continuar' }}</button>
+  </div>
+</form>

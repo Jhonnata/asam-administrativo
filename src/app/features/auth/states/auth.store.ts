@@ -3,7 +3,8 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { firstValueFrom } from 'rxjs';
 import { apiErrorMessage } from '../../../core/api-error';
 import { AuthService } from '../services/auth.service';
-import { ApiNavItem, AuthSession, LoginCredentials, PermissionMap, StoredSession } from '../models/auth.models';
+import { AuthSession, LoginCredentials, StoredSession } from '../models/auth.models';
+import { AuthState } from '../models/auth.models';
 
 /**
  * A sessão fica no sessionStorage: vale só para a aba e some ao fechá-la (o refresh token não
@@ -12,15 +13,6 @@ import { ApiNavItem, AuthSession, LoginCredentials, PermissionMap, StoredSession
 const SESSION_KEY = 'asam.session';
 /** Renova o acesso um pouco antes de vencer. */
 const RENEW_MARGIN_MS = 30_000;
-
-interface AuthState {
-  session: StoredSession | null;
-  navigation: ApiNavItem[];
-  permissions: PermissionMap;
-  accessLoaded: boolean;
-  loading: boolean;
-  error: string | null;
-}
 
 function readSession(): StoredSession | null {
   if (typeof sessionStorage === 'undefined') return null;

@@ -1,0 +1,59 @@
+<div class="flex flex-col gap-3 p-3.5" data-testid="personality-tab">
+  @if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
+  @if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
+  @if (canApply()) {
+    <div class="flex flex-wrap items-end gap-2">
+      <div class="min-w-72">
+        <alg-select-box mode="floating-label" label="Teste de personalidade" placeholder="Selecione..." dropdown-parent="body" [filter]="true"
+                        [data]="tests()" field-value="id" field-text="text" name="test" [(ngModel)]="testId" data-testid="personality-test" />
+      </div>
+      <button type="button" [class]="ui.btnPrimary" [disabled]="!testId || busy()" (click)="apply()" data-testid="personality-apply">Aplicar teste</button>
+    </div>
+  }
+  <table class="w-full border-collapse text-[12.5px]">
+    <thead><tr class="text-left text-[10.5px] uppercase tracking-[.04em] text-ink-3"><th class="py-2 pr-2">Teste</th><th class="w-32 py-2 text-center">Aplicado em</th><th class="w-32 py-2 text-center">Respondidos</th><th class="w-24"></th></tr></thead>
+    <tbody>
+      @for (application of applications(); track application['test_id'] + application['applied_date']) {
+        <tr class="border-t border-line">
+          <td class="py-2 pr-2 font-medium text-ink">{{ application['test_name'] }}</td>
+          <td class="py-2 text-center">{{ date(application['applied_date']) }}</td>
+          <td class="py-2 text-center">{{ application['completed'] }} / {{ application['apprentices'] }}</td>
+          <td class="py-2 text-right"><button type="button" [class]="ui.btnOutline" (click)="open(application)" [attr.data-testid]="'personality-open-' + $index">Aprendizes</button></td>
+        </tr>
+      } @empty {<tr><td colspan="4" class="py-6 text-center text-ink-3">{{ loading() ? 'Carregando…' : 'Nenhum teste aplicado nesta turma.' }}</td></tr>}
+    </tbody>
+  </table>
+  @if (selected(); as application) {
+    <section class="rounded-[10px] border border-line" data-testid="personality-attempts">
+      <div class="flex items-center justify-between border-b border-line px-3 py-2">
+        <strong class="text-[13px] text-ink">{{ application['test_name'] }} · {{ date(application['applied_date']) }}</strong>
+        <button type="button" [class]="ui.btnLink" (click)="close()">Fechar</button>
+      </div>
+      <table class="w-full border-collapse text-[12.5px]">
+        <thead><tr class="text-left text-[10.5px] uppercase tracking-[.04em] text-ink-3"><th class="px-3 py-2">Aprendiz</th><th class="w-36 py-2 text-center">Status</th><th class="w-60"></th></tr></thead>
+        <tbody>
+          @for (attempt of attempts(); track attempt['id']) {
+            <tr class="border-t border-line align-top">
+              <td class="px-3 py-2"><div class="font-medium text-ink">{{ attempt['apprentice']?.name }}</div><div class="text-[11px] text-ink-3">{{ attempt['apprentice']?.email }}</div>
+                @if (results()[attempt['id']]; as result) {
+                  <ul class="mt-1.5 flex flex-col gap-1 text-[11.5px] text-ink-2" [attr.data-testid]="'personality-result-' + attempt['id']">
+                    @for (message of result['messages'] ?? []; track message['trait']) {<li><strong>{{ message['trait'] }}</strong> ({{ message['score'] }}): {{ message['message'] ?? '—' }}</li>}
+                    @empty {<li>Sem resultado calculado.</li>}
+                  </ul>
+                }
+              </td>
+              <td class="py-2 text-center"><span [class]="tag(status(attempt).tone)">{{ status(attempt).label }}</span></td>
+              <td class="py-2 pr-3 text-right">
+                <div class="inline-flex flex-wrap justify-end gap-1">
+                  @if (attempt['status'] === 'completed') {<button type="button" [class]="ui.btnOutline" (click)="result(attempt)" [attr.data-testid]="'personality-result-btn-' + attempt['id']">Resultado</button>}
+                  @if (canApply()) {<button type="button" [class]="ui.btnOutline" (click)="action(attempt, 'reapply')">Reaplicar</button>}
+                  @if (canReset()) {<button type="button" [class]="ui.btnOutline" (click)="action(attempt, 'reset')">Zerar</button>}
+                </div>
+              </td>
+            </tr>
+          } @empty {<tr><td colspan="3" class="py-6 text-center text-ink-3">Carregando…</td></tr>}
+        </tbody>
+      </table>
+    </section>
+  }
+</div>

@@ -1,0 +1,136 @@
+@if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
+@if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
+@if (data(); as info) {
+  <div class="grid grid-cols-[230px_minmax(0,1fr)] items-start gap-3.5 max-lg:grid-cols-1" data-testid="process-overview">
+    <aside [class]="ui.card + ' divide-y divide-line'" aria-label="Resumo da triagem">
+      <div class="p-3"><a [class]="ui.btnOutline + ' w-full'" routerLink="/processos-seletivos/lista" data-testid="back"><i class="psi-left-4" aria-hidden="true"></i> Voltar</a></div>
+      <div class="p-3.5">
+        <div [class]="heading">Status</div>
+        <div [class]="hint">status da triagem</div>
+        <div class="mt-1 text-[13px] font-bold text-ink" data-testid="process-status">{{ status().label }}</div>
+      </div>
+      <div class="p-3.5" data-testid="availability">
+        <div [class]="heading">Disponibilidade</div>
+        <div [class]="hint">Período de inscrições</div>
+        <div class="mt-1.5 text-[12.5px] text-ink"><strong>{{ day(record()['started_at']) }}</strong> à <strong>{{ day(record()['ended_at']) }}</strong></div>
+        <div class="mt-2 flex items-center gap-2">
+          <div class="h-1 flex-1 overflow-hidden rounded-full bg-chip" role="progressbar" aria-label="Período de inscrições decorrido" [attr.aria-valuenow]="period()"><div class="h-full rounded-full bg-linear-to-r from-unip to-teal" [style.width.%]="period()"></div></div>
+          <strong class="text-[11px] text-ink">{{ period() }}%</strong>
+        </div>
+      </div>
+      <div class="p-3.5" data-testid="current-step">
+        <div [class]="heading">Etapa atual</div>
+        <div [class]="hint">Etapa disponível para aprovação</div>
+        @if (info.current_step; as step) {
+          <div class="mt-1.5 flex items-start gap-1.5 text-[12.5px] text-ink"><i [class]="step.executed ? 'psi-yes text-ok' : 'pli-question text-warn'" aria-hidden="true"></i><span>{{ step.order }}ª | {{ step.name }}</span></div>
+        } @else {<div class="mt-1.5 text-[12px] text-ink-3">Nenhuma etapa em execução.</div>}
+      </div>
+      @if (info.next_step; as step) {
+        <div class="p-3.5" data-testid="next-step">
+          <div [class]="heading">Próxima etapa</div>
+          <div [class]="hint">Próxima etapa disponível</div>
+          <div class="mt-1.5 text-[12.5px] text-ink">{{ step.order }}ª | {{ step.name }}</div>
+        </div>
+      }
+    </aside>
+
+    <section [class]="ui.card + ' p-[18px]'">
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        @if (can('update')) {
+          <button type="button" [class]="ui.btnOutline" title="Adicionar candidato" aria-label="Adicionar candidato" (click)="addApplicant()" data-testid="add-applicant">
+            <i class="pli-add-user text-[15px]" aria-hidden="true"></i>
+          </button>
+        }
+        @if (can('view', 'interviews')) {<a [class]="ui.btnOutline" [routerLink]="['/processos-seletivos', record()['id'], 'agenda']" data-testid="open-agenda"><i class="pli-calendar-4" aria-hidden="true"></i> Acessar agenda</a>}
+        <a [class]="ui.btnOutline" [routerLink]="['/processos-seletivos', record()['id'], 'inscricoes']" data-testid="manage-applicants"><i class="pli-students" aria-hidden="true"></i> Gerenciar candidatos</a>
+        @if (can('approve') && record()['current_status'] !== 'finished') {
+          @if (!info.current_step?.executed) {
+            <button type="button" [class]="ui.btnPrimary" (click)="finishStep(info)" data-testid="finish-step"><i class="pli-yes" aria-hidden="true"></i> Finalizar etapa atual</button>
+          } @else {
+            <button type="button" [class]="ui.btnPrimary" (click)="finishProcess()" data-testid="finish-process"><i class="pli-yes" aria-hidden="true"></i> Finalizar processo</button>
+          }
+        }
+      </div>
+      @if (info.subscribers.in_current_step === 0 && record()['current_status'] !== 'finished' && !info.current_step?.executed) {
+        <div class="mt-1.5 text-right text-[10.5px] font-medium text-bad" data-testid="step-hint">* Aprove ao menos um candidato na etapa atual!</div>
+      }
+
+      <h2 class="mt-1 mb-0 text-[15px] font-bold text-ink" data-testid="detail-title">{{ record()['name'] }}</h2>
+      @if (record()['description']) {<div class="mt-0.5 text-[11.5px] text-ink-3" [innerHTML]="record()['description'] | safeHtml"></div>}
+
+      @if (record()['private'] && record()['private_url']) {
+        <div class="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-warn/30 bg-warn-bg px-3.5 py-2.5 text-[12px]" data-testid="overview-private-link">
+          <span [class]="tag('a')">Processo privado</span>
+          <span class="text-ink-2">Inscrições só pelo link:</span>
+          <a class="min-w-0 break-all font-semibold text-unip hover:underline" [href]="record()['private_url']" target="_blank" rel="noopener">{{ record()['private_url'] }}</a>
+          <button type="button" [class]="ui.btnOutline" (click)="copy(record()['private_url'])">{{ copied() ? 'Copiado!' : 'Copiar link' }}</button>
+        </div>
+      }
+
+      <div class="mt-3.5 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-4 border-t border-line pt-4 max-xl:grid-cols-1">
+        <div class="grid gap-3" [class]="kpis().length > 3 ? 'grid-cols-4 max-md:grid-cols-2' : 'grid-cols-3 max-md:grid-cols-1'" data-testid="kpis">
+          @for (kpi of kpis(); track kpi.key) {
+            <div class="overflow-hidden rounded-lg border border-line text-center" [attr.data-testid]="'kpi-' + kpi.key">
+              <div class="py-2" [style.background]="kpi.color">
+                <svg viewBox="0 0 80 80" class="mx-auto size-12" aria-hidden="true">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7" />
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="201" [attr.stroke-dashoffset]="201 - 201 * kpi.percent / 100" transform="rotate(-90 40 40)" />
+                  <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">{{ kpi.percent }}%</text>
+                </svg>
+              </div>
+              <div class="px-2 py-1.5" [style.color]="kpi.color">
+                <div class="text-[11px] font-semibold">{{ kpi.label }}</div>
+                <div class="text-[20px] font-bold leading-tight">{{ kpi.value }}</div>
+                <div class="text-[10.5px]" [class.text-bad]="kpi.available < 0">{{ kpi.hint }}</div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="min-w-0" data-testid="admission-process">
+          <div class="text-[11px] font-bold text-ink-2">Processo de admissão</div>
+          <div class="mt-0.5 text-[13px] font-semibold text-ink">{{ info.process?.['admission_process_name'] ?? record()['admission_process_name'] ?? 'Processo de admissão #' + record()['admission_process_id'] }}</div>
+          @if (admissionDescription(); as text) {<div class="mt-0.5 text-[12px] leading-relaxed text-ink-3" [innerHTML]="text | safeHtml" data-testid="admission-description"></div>}
+          <div class="mt-2.5 border-t border-line pt-2.5 text-[12px] font-semibold text-ink-2">Etapas:</div>
+          <ul class="m-0 mt-1 list-none divide-y divide-line rounded-md border border-line p-0">
+            @for (step of info.steps; track step.step_id + ':' + step.order) {
+              <li [class.bg-soft]="isRunning(step, info)">
+                <button type="button" class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-2.5 py-2 text-left font-[inherit] text-[12.5px] text-ink hover:text-unip"
+                        title="Ver a descrição da etapa" (click)="showStep(step)" [attr.data-testid]="'step-' + step.order">
+                  <i [class]="step.executed ? 'psi-yes text-ok' : 'pli-information text-ink-3'" aria-hidden="true"></i>
+                  <span class="min-w-0 flex-1">{{ step.order }}ª | {{ step.name }}</span>
+                  @if (isRunning(step, info)) {<span [class]="tag('b')">Em execução</span>}
+                </button>
+                <div class="flex flex-wrap items-center gap-1.5 px-8 pb-2" [attr.data-testid]="'step-tests-' + step.order">
+                  @for (test of step.knowledge_tests ?? []; track test.uuid) {
+                    <span [class]="tag('b')" title="Teste de conhecimento">Teste: {{ test.name }}@if (can('update')) {<button type="button" class="ml-1 cursor-pointer opacity-70 hover:opacity-100" title="Remover teste da etapa" [attr.aria-label]="'Remover ' + test.name" (click)="unlink('knowledge', test)">✕</button>}</span>
+                  }
+                  @for (test of step.personality_tests ?? []; track test.uuid) {
+                    <span [class]="tag('a')" title="Teste de personalidade">Personalidade: {{ test.name }}@if (can('update')) {<button type="button" class="ml-1 cursor-pointer opacity-70 hover:opacity-100" title="Remover teste da etapa" [attr.aria-label]="'Remover ' + test.name" (click)="unlink('personality', test)">✕</button>}</span>
+                  }
+                  @if (can('update') && record()['current_status'] !== 'finished') {
+                    @if (can('view', 'assessments')) {<button type="button" [class]="ui.btnLink" (click)="startLink(step, 'knowledge', linkPanel)" [attr.data-testid]="'link-knowledge-' + step.order">+ Teste de conhecimento</button>}
+                    @if (can('view', 'personality-tests')) {<button type="button" [class]="ui.btnLink" (click)="startLink(step, 'personality', linkPanel)" [attr.data-testid]="'link-personality-' + step.order">+ Personalidade</button>}
+                  }
+                </div>
+              </li>
+            } @empty {<li class="px-2.5 py-3 text-[12px] text-ink-3">Nenhuma etapa cadastrada.</li>}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+}
+
+<ng-template #linkPanel>
+  <form [class]="ui.aside" (ngSubmit)="link()" data-testid="link-test-form">
+    <div [class]="ui.asideBody">
+      <alg-select-box class="block w-full" mode="floating-label" [label]="linking()?.kind === 'personality' ? 'Testes de personalidade' : 'Testes de conhecimento'" name="tests" [data]="testOptions()" field-value="id" field-text="text" [filter]="true" multiple dropdown-parent="body" [(ngModel)]="chosen" data-testid="link-test-select" />
+      @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    </div>
+    <div [class]="ui.asideFooter">
+      <button type="button" [class]="ui.btnOutline" (click)="closeLink()">Cancelar</button>
+      <button type="submit" [class]="ui.btnPrimary" [disabled]="!chosen.length || saving()" data-testid="link-test-save">Vincular</button>
+    </div>
+  </form>
+</ng-template>

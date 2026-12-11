@@ -2,7 +2,7 @@ import { Route } from '@angular/router';
 import { PageData } from '../../shared/layouts/admin/layout.types';
 import { permissionGuard } from '../auth/guards/auth.guard';
 
-const calendar = () => import('./interview-calendar/interview-calendar.component').then(m => m.InterviewCalendarComponent);
+const calendar = () => import('./pages/interview-calendar/interview-calendar.component').then(m => m.InterviewCalendarComponent);
 
 /** Agenda geral e agenda da triagem (por processo seletivo): a mesma tela. */
 export const INTERVIEW_ROUTES: Route[] = [

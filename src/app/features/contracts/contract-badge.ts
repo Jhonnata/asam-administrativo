@@ -1,10 +1,5 @@
 import { escapeXml, photoDataUrl } from '../employees/employee-badge';
-
-/** O que o crachá do aprendiz usa da linha do contrato. */
-export interface BadgeContract {
-  apprentice?: { name?: string | null; social_name?: string | null; ra?: string | null; rg?: string | null; photo_url?: string | null } | null;
-  partner?: { name?: string | null } | null;
-}
+import { BadgeContract } from './models/contract-badge.models';
 
 const BLUE = '#25476a';
 

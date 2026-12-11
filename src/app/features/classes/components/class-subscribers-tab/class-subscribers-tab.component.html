@@ -1,0 +1,13 @@
+@if (notice()) {<div [class]="ui.notice + ' mx-3 mt-3'" role="status">{{ notice() }}</div>}
+@if (error()) {<div [class]="ui.warning + ' mx-3 mt-3'" role="alert">{{ error() }}</div>}
+<div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3" data-testid="subscribers-toolbar">
+  <div [class]="ui.segTabs" role="group" aria-label="Filtro">
+    <button type="button" [class]="ui.segTab" [attr.aria-pressed]="!showConcluded()" (click)="setShowConcluded(false)">Em andamento</button>
+    <button type="button" [class]="ui.segTab" [attr.aria-pressed]="showConcluded()" (click)="setShowConcluded(true)" data-testid="subscribers-concluded">Mostrar Concluídos</button>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    @if (canUpdate()) {<button type="button" [class]="ui.btnOutline" (click)="newSheet()" data-testid="subscribers-sheet">Gerar Lista de Presença</button>}
+    <button type="button" [class]="ui.btnOutline" [disabled]="badging()" (click)="badges()" data-testid="subscribers-badges">{{ badging() ? 'Gerando…' : 'Gerar Crachás' }}</button>
+  </div>
+</div>
+<app-crud-table [config]="config()" [pathParams]="{ id: id() }" [extraParams]="params()" />

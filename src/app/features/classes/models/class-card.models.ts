@@ -1,6 +1,6 @@
+import { PublicId } from '../../../core/public-id';
 import { shortDate } from '../../../core/format';
 import { PdfLine } from '../../../shared/utils/text-pdf';
-import { PublicId } from '../../../core/public-id';
 
 export type SheetStatus = 'present' | 'absent' | 'pending';
 
@@ -8,16 +8,16 @@ export interface CardSheet { id: number; name: string | null; date: string | nul
 export interface CardExam { name: string | null; type: string | null; score: number | null; finished_at: string | null; performed_at: string | null }
 export interface CardConcept { name: string; abbreviation: string | null; description: string | null }
 export interface CardClassroom {
-  classroom_id: number; subject_name: string; approved: boolean | null; note: string | null;
+  classroom_id: PublicId; subject_name: string; approved: boolean | null; note: string | null;
   average: number; performance: number; concept: CardConcept | null;
   average_marked: number; average_attended: number; average_absent: number;
   exams: CardExam[]; sheets: CardSheet[];
 }
-export interface CardTopic { lesson_id: number; name: string; activated: boolean; present: boolean | null; concluded: boolean | null }
+export interface CardTopic { lesson_id: PublicId; name: string; activated: boolean; present: boolean | null; concluded: boolean | null }
 
 /** Pessoa do desempenho (`ApprenticeResource` da v2); o boletim só traz `id`, `name` e `ra`. */
 export interface CardApprentice {
-  id: number; name: string; ra?: string | null; cpf?: string | null; email?: string | null; cell_phone?: string | null;
+  id: PublicId; name: string; ra?: string | null; cpf?: string | null; email?: string | null; cell_phone?: string | null;
   photo_url?: string | null; address?: string | null; address_number?: string | null; address_city?: string | null;
   interest_area?: string[]; study_area?: string[];
 }
@@ -33,7 +33,7 @@ export interface ClassCard {
   topics: CardTopic[];
   education_name?: string | null;
   performance_description?: string | null;
-  certificate_template_id?: number | null;
+  certificate_template_id?: PublicId | null;
 }
 
 export type CardKind = 'boletim' | 'desempenho';
@@ -103,4 +103,17 @@ export function performancePdf(card: ClassCard): PdfLine[][] {
     if (room.concept?.description) lines.push({ text: `${room.concept.name}: ${room.concept.description}`, size: 10, gap: 3 });
   }
   return [lines];
+}
+
+export interface SubscriberOption { id: PublicId; name: string; cpf: string }
+
+export interface ClassCardState {
+  recording: boolean;
+  recordError: string | null;
+  card: ClassCard | null;
+  subscribers: SubscriberOption[];
+  loading: boolean;
+  error: string | null;
+  saving: boolean;
+  notice: string | null;
 }

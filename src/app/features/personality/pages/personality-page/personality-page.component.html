@@ -1,0 +1,10 @@
+<section [class]="ui.card">
+  <div [class]="ui.tabs" role="tablist">
+    @for (tab of tabs; track tab.key) {
+      <button type="button" role="tab" [class]="ui.tab" [attr.aria-pressed]="active().key === tab.key" [attr.data-testid]="'tab-' + tab.key" (click)="select(tab)">{{ tab.label }}</button>
+    }
+  </div>
+  <div class="p-1">
+    @for (tab of [active()]; track tab.key) {<app-crud-table [config]="tab.config" />}
+  </div>
+</section>

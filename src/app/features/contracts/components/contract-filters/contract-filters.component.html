@@ -1,0 +1,28 @@
+<div id="contracts-filter-panel" class="grid gap-3 rounded-[10px] border border-line bg-card p-3" data-testid="contracts-filter-panel">
+  <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+    <alg-select-box mode="floating-label" label="Turmas" dropdown-parent="body" [allow-clear]="false" [data]="classModes" field-value="id" field-text="text"
+                    [ngModel]="filters().classMode" (ngModelChange)="set('classMode', $event)" data-testid="contracts-filter-class-mode" />
+    <alg-select-box mode="floating-label" label="Turma" placeholder="Procurar turma" dropdown-parent="body" [filter]="true" [data]="classes()" field-value="id" field-text="text"
+                    [ngModel]="filters().class" (ngModelChange)="set('class', $event)" data-testid="contracts-filter-class" />
+    <alg-select-box mode="floating-label" label="Tipo de período" dropdown-parent="body" [allow-clear]="false" [data]="periodFields" field-value="id" field-text="text"
+                    [ngModel]="filters().periodField" (ngModelChange)="set('periodField', $event)" data-testid="contracts-filter-period-field" />
+    <div class="grid gap-1">
+      <span class="text-[10px] font-semibold uppercase tracking-[.05em] text-ink-3">Atalhos de período</span>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[11px]'" (click)="preset.emit('current')" data-testid="contracts-preset-current">Mês Atual</button>
+        <button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[11px]'" (click)="preset.emit('previous')" data-testid="contracts-preset-previous">Mês Passado</button>
+        <button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[11px]'" (click)="preset.emit('week')" data-testid="contracts-preset-week">Semana Passada</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <alg-datepicker input-mode="floating-label" label="Intervalo · De" [value]="dateOf(filters().periodFrom)" (valueChange)="set('periodFrom', dayOf($event))" [clearable]="true" modal-parent="body" data-testid="contracts-filter-from" />
+      <alg-datepicker input-mode="floating-label" label="Até" [value]="dateOf(filters().periodTo)" (valueChange)="set('periodTo', dayOf($event))" [clearable]="true" modal-parent="body" data-testid="contracts-filter-to" />
+    </div>
+    <alg-select-box mode="floating-label" label="Status" placeholder="Todos" dropdown-parent="body" [data]="statuses" field-value="id" field-text="text"
+                    [ngModel]="filters().status" (ngModelChange)="set('status', $event)" data-testid="contracts-filter-status" />
+    <alg-select-box mode="floating-label" label="Folha ASAM" placeholder="Todas" dropdown-parent="body" [data]="payrolls" field-value="id" field-text="text"
+                    [ngModel]="filters().payroll" (ngModelChange)="set('payroll', $event)" data-testid="contracts-filter-payroll" />
+    <div class="flex items-end"><button type="button" [class]="ui.btnOutline" (click)="cleared.emit()" data-testid="contracts-filter-clear"><i class="pli-eraser-2" aria-hidden="true"></i> Limpar filtros</button></div>
+  </div>
+  @if (periodIncomplete()) {<p class="m-0 text-[11px] text-warn">Informe as duas datas do intervalo para filtrar pelo período.</p>}
+</div>

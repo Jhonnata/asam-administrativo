@@ -1,5 +1,5 @@
 import { AsamCalendarDot, AsamCalendarEvent } from '../../../shared/components/asam-calendar/asam-calendar.component';
-import { tagColor } from './interview.constants';
+import { tagColor } from '../configs/interview.configs';
 import { hourOf } from './interview.dates';
 import { Interview, InterviewData } from './interview.models';
 
@@ -10,7 +10,7 @@ export function toCalendarEvent(row: Interview): AsamCalendarEvent<InterviewData
   const color = tagColor(row.tag);
   return {
     id: String(row.id),
-    title: String(row.person?.name ?? row.subject),
+    title: String(row.person?.name ?? row.person?.email ?? row.subject),
     start,
     color,
     data: {
@@ -19,6 +19,7 @@ export function toCalendarEvent(row: Interview): AsamCalendarEvent<InterviewData
       phone: row.person?.cell_phone ?? '',
       cpf: row.person?.cpf ?? '',
       time: row.attendance_date ? hourOf(start) : '--:--',
+      stepApproved: Boolean(row.step_approved),
       createdBy: row.created_by ?? '',
       updatedBy: row.updated_by ?? '',
     },

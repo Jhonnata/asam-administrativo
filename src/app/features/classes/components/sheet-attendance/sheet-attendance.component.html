@@ -19,7 +19,7 @@
       @if (canWrite()) {
         <label class="pick-all"><input type="checkbox" class="pick" [checked]="allSelected()" (change)="toggleAll()" data-testid="sheet-select-all" /> Todos</label>
         <button type="button" [class]="ui.btnPrimary" [disabled]="busy()" (click)="attended()" data-testid="sheet-all-present">Compareceu</button>
-        <button type="button" [class]="ui.btnOutline" (click)="adding.set(!adding())" [attr.aria-expanded]="adding()" data-testid="sheet-add-open">Adicionar Aprendiz(es) à Lista</button>
+        <button type="button" [class]="ui.btnOutline" (click)="openAdd(addPanel)" data-testid="sheet-add-open">Adicionar Aprendiz(es) à Lista</button>
       }
       <button type="button" [class]="ui.btnOutline" [disabled]="!rows().length" (click)="pdf()" data-testid="sheet-pdf">PDF</button>
       <button type="button" [class]="ui.btnOutline" [disabled]="!rows().length" (click)="excel()" data-testid="sheet-excel">Excel</button>
@@ -31,14 +31,6 @@
       </button>
     </div>
   </div>
-
-  @if (adding()) {
-    <div class="add" data-testid="sheet-add-panel">
-      <alg-select-box class="flex-1" mode="floating-label" label="Aprendizes da turma fora desta lista" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true"
-                      [data]="missing()" field-value="id" field-text="text" name="add" [(ngModel)]="toAdd" data-testid="sheet-add-select" />
-      <button type="button" [class]="ui.btnPrimary" [disabled]="!toAdd.length || busy()" (click)="add()" data-testid="sheet-add">Adicionar</button>
-    </div>
-  }
 
   <grid-table table-key="admin-class-sheet-attendance" appearance="soft" [data]="gridRows()" [columns]="columns()" primary-key="id"
               [persist-cell]="persistCell" (statusChanged)="statusChanged($event)" [show-search]="true" [show-reload]="false"
@@ -100,3 +92,11 @@
   </grid-table>
 </div>
 <div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Voltar</button></div>
+
+<ng-template #addPanel>
+  <div class="grid content-start gap-3 p-4" data-testid="sheet-add-panel">
+    <alg-select-box mode="floating-label" label="Aprendizes da turma fora desta lista" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true"
+                    [data]="missing()" field-value="id" field-text="text" name="add" [(ngModel)]="toAdd" data-testid="sheet-add-select" />
+    <div class="flex justify-end"><button type="button" [class]="ui.btnPrimary" [disabled]="!toAdd.length || busy()" (click)="add()" data-testid="sheet-add">Adicionar</button></div>
+  </div>
+</ng-template>

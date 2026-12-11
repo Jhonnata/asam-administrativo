@@ -1,0 +1,114 @@
+@if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
+@if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <div class="flex flex-wrap items-center gap-2.5">
+      @if (config().status !== false) {<app-status-filter [value]="status()" (valueChange)="setStatus($event)" [show-deleted]="can('delete') && !config().hardDelete" />}
+      @for (filter of config().filters ?? []; track filter.param) {
+        <alg-select-box class="min-w-44 select-compact" mode="floating-label" [label]="filter.label" [data]="filterOptions()[filter.param] ?? []" field-value="id" field-text="text" dropdown-parent="body"
+                        [allow-clear]="false" [ngModel]="filterValues()[filter.param] ?? 'all'" (ngModelChange)="setFilter(filter.param, $event)" [attr.data-testid]="'filter-' + filter.param" />
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+    @for (tool of config().tools ?? []; track tool.label) {
+      @if (auth.can()(tool.module ?? config().module, tool.action ?? 'view')) {
+        <button type="button" [class]="ui.btnOutline" (click)="openTool(tool)" [attr.data-testid]="'tool-' + $index">{{ tool.label }}</button>
+      }
+    }
+    @if (config().importer && can('create') && can('update')) {
+      <button type="button" [class]="ui.btnOutline" (click)="openImport()" data-testid="import">{{ config().importer!.label }}</button>
+    }
+    @if (config().exportable !== false) {
+      <div class="flex items-center gap-1.5" role="group" aria-label="Exportar">
+        <button type="button" [class]="ui.btnOutline" [disabled]="exporting()" (click)="export('xlsx')" data-testid="export-xlsx" title="Baixar em Excel com todos os registros do filtro">{{ exporting() === 'xlsx' ? 'Gerando…' : 'Excel' }}</button>
+        <button type="button" [class]="ui.btnOutline" [disabled]="exporting()" (click)="export('pdf')" data-testid="export-pdf" title="Imprimir ou salvar em PDF com todos os registros do filtro">{{ exporting() === 'pdf' ? 'Gerando…' : 'PDF' }}</button>
+      </div>
+    }
+    @if (canCreate()) {
+      <button type="button" [class]="ui.btnPrimary" (click)="open(null)" data-testid="new"><span [innerHTML]="icons.plus | safeHtml"></span> {{ config().createLabel ?? (config().feminine ? 'Nova ' : 'Novo ') + config().singular }}</button>
+    }
+    </div>
+  </div>
+  <div [class]="ui.cardBodyGrid">
+    <grid-table [table-key]="config().tableKey" [preferences-endpoint]="gridPreferencesUrl(config().tableKey)" [theme]="'default'" [appearance]="config().appearance ?? 'grid'" [header-style]="config().appearance ? 'default' : 'board'" [density]="config().appearance ? 'default' : 'compact'" [row-accent]="!config().appearance"
+                [remote]="remote()" [primary-key]="primaryKey()" [columns]="columns()" [per-page]="15" [show-per-page]="true" [per-page-options]="[15, 30, 60]"
+                [show-footer]="true" copyright="Copyright © 2026 ASAM" [emit-row-clicked]="false" [no-data-text]="config().noDataText ?? 'Nenhum registro de ' + config().plural.toLowerCase() + ' encontrado.'"
+                (itemChanged)="changed()">
+      @for (column of templated(); track column.key) {
+        <nifty-grid-column [column]="column.key"><ng-template let-row>
+          @switch (kindOf(column)) {
+            @case ('date') {<span [class]="ui.cellPad + ' ' + ui.cellMuted">{{ date(value(row, column)) }}</span>}
+            @case ('datetime') {<span [class]="ui.cellPad + ' ' + ui.cellMuted">{{ date(value(row, column), true) }}</span>}
+            @case ('bool') {<span [class]="ui.cellPad"><span [class]="tag(value(row, column) ? 'g' : 'n')">{{ value(row, column) ? 'Sim' : 'Não' }}</span></span>}
+            @case ('catalog') {<span [class]="ui.cellPad"><app-status-badge [catalog]="column.catalog!" [value]="value(row, column)" /></span>}
+            @case ('tone') {<span [class]="ui.cellPad"><span [class]="tag(tone(row, column).tone)">{{ tone(row, column).label }}</span></span>}
+            @case ('number') {<span [class]="ui.cellPad">{{ value(row, column) ?? '—' }}</span>}
+            @case ('money') {<span [class]="ui.cellPad">{{ money(value(row, column)) }}</span>}
+            @case ('list') {<span [class]="ui.cellPad">{{ list(value(row, column)) }}</span>}
+            @case ('link') {<span [class]="ui.cellPad"><a class="text-unip hover:underline" [href]="value(row, column)" target="_blank" rel="noopener">{{ value(row, column) }}</a></span>}
+            @case ('image') {<span [class]="ui.cellPad">@if (value(row, column)) {<img class="h-10 max-w-[120px] rounded border border-line object-cover" [src]="value(row, column)" alt="Miniatura" loading="lazy">} @else {—}</span>}
+            @case ('markdown') {<div [class]="ui.cellPad + ' max-h-24 overflow-hidden'"><app-markdown-viewer [value]="value(row, column)" /></div>}
+            @case ('html') {<span [class]="ui.cellPad + ' truncate'" [title]="plain(value(row, column))">{{ plain(value(row, column)) || '—' }}</span>}
+            @default {
+              @if (column.badges || column.bar) {
+                <span class="flex w-full min-w-0 items-center gap-2 px-2 py-0.5 leading-tight">
+                  @if (column.avatar) {<img class="size-8 shrink-0 rounded-full border border-line object-cover" [src]="column.avatar(row) || 'assets/apprentice/picture-upload.png'" alt="" loading="lazy">}
+                  <span class="grid min-w-0 flex-1 gap-0.5">
+                    <span class="flex min-w-0 items-center gap-1.5">
+                      <span class="truncate font-semibold" [title]="value(row, column) ?? ''">{{ value(row, column) ?? '—' }}</span>
+                      @if (column.badges?.(row)?.length) {
+                        <span class="inline-flex shrink-0 overflow-hidden rounded-[4px] divide-x divide-white/50" role="group">
+                          @for (badge of column.badges!(row); track $index) {
+                            @if (badge.run) {<button type="button" [class]="badgeClass(badge.tone) + ' cursor-pointer hover:brightness-110'" [title]="badge.title ?? ''" (click)="$event.stopPropagation(); badge.run()" [attr.data-testid]="badge.testid">{{ badge.text }}</button>}
+                            @else {<span [class]="badgeClass(badge.tone)" [title]="badge.title ?? ''" [attr.data-testid]="badge.testid">{{ badge.text }}</span>}
+                          }
+                        </span>
+                      }
+                    </span>
+                    @if (column.detail?.(row)) {<small class="truncate text-[11px] text-ink-3" [title]="column.detail!(row)">{{ column.detail!(row) }}</small>}
+                    @if (column.bar) {
+                      <span class="mt-1 flex h-[3px] w-full max-w-56 overflow-hidden rounded-full bg-line" [title]="barTitle(column.bar(row))" [attr.aria-label]="barTitle(column.bar(row))">
+                        @for (part of column.bar(row); track $index) {<span class="h-full" [class]="barTone[part.tone]" [style.width.%]="part.value"></span>}
+                      </span>
+                    }
+                  </span>
+                </span>
+              } @else if (column.avatar) {
+                <span class="flex min-w-0 items-center gap-2 px-2 py-1 leading-tight"><img class="size-8 shrink-0 rounded-full border border-line object-cover" [src]="column.avatar(row) || 'assets/apprentice/picture-upload.png'" alt="" loading="lazy">
+                  <span class="grid min-w-0 gap-0.5"><span class="truncate font-semibold" [title]="value(row, column) ?? ''">{{ value(row, column) ?? '—' }}</span>@if (column.detail?.(row)) {<small class="truncate text-[11px] text-ink-3" [title]="column.detail!(row)">{{ column.detail!(row) }}</small>}</span></span>
+              } @else if (column.detail) {
+                <span class="grid min-w-0 gap-0.5 px-2 py-1 leading-tight"><span class="truncate font-semibold" [title]="value(row, column) ?? ''">{{ value(row, column) ?? '—' }}</span>@if (column.detail(row)) {<small class="truncate text-[11px] text-ink-3" [title]="column.detail(row)">{{ column.detail(row) }}</small>}</span>
+              } @else {<span [class]="ui.cellPad">{{ value(row, column) ?? '—' }}</span>}
+            }
+          }
+        </ng-template></nifty-grid-column>
+      }
+      <nifty-grid-column column="state"><ng-template let-row>
+        <span [class]="ui.cellPad">
+          @if (row.deleted_at) {<span [class]="tag('r')">Excluído</span>}
+          @else if (row.activated) {<span [class]="tag('g')">Ativo</span>}
+          @else {<span [class]="tag('n')">Inativo</span>}
+        </span>
+      </ng-template></nifty-grid-column>
+      <nifty-grid-column column="actions"><ng-template let-row>
+        <div [class]="ui.rowActions">
+          @for (action of config().rowActions ?? []; track action.label) {
+            @if (!action.hide?.(row) && can(action.action ?? 'view')) {
+              <button type="button" [class]="ui.rowAction" [title]="action.label" [attr.aria-label]="action.label" (click)="runAction(action, row)">
+                @if (action.icon && action.icon !== 'open') {<span [innerHTML]="icons[action.icon] | safeHtml"></span>} @else {<span class="text-[10.5px] font-semibold text-unip">{{ action.label }}</span>}
+              </button>
+            }
+          }
+          @if (!config().readOnly) {
+            @if (row.deleted_at) {
+              @if (can('delete')) {<button type="button" [class]="ui.rowAction" title="Restaurar" aria-label="Restaurar" (click)="restore(row)" [innerHTML]="icons.restore | safeHtml"></button>}
+            } @else {
+              @if (can('update') && !config().noEdit) {<button type="button" [class]="ui.rowAction" title="Editar" aria-label="Editar" (click)="open(row)" [innerHTML]="icons.edit | safeHtml"></button>}
+              @if (can('delete')) {<button type="button" [class]="ui.rowAction" title="Excluir" aria-label="Excluir" (click)="remove(row)" [innerHTML]="icons.remove | safeHtml"></button>}
+            }
+          }
+        </div>
+      </ng-template></nifty-grid-column>
+    </grid-table>
+  </div>
+</section>

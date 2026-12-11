@@ -13,6 +13,8 @@ export interface ConfirmOptions {
   notice?: boolean;
   /** Pede um texto; o modal devolve o que foi digitado. */
   input?: { label: string; placeholder?: string };
+  /** Pede uma escolha entre opções; o modal devolve o valor escolhido. */
+  choices?: { label: string; options: { value: string; text: string }[]; value?: string };
 }
 
 @Component({
@@ -20,28 +22,16 @@ export interface ConfirmOptions {
   standalone: true,
   imports: [FormsModule, InputComponent],
   host: { class: 'block w-[min(420px,92vw)] rounded-[10px] bg-card border border-line shadow-xl', role: 'alertdialog', '[attr.aria-label]': 'data.title' },
-  template: `
-    <div class="px-5 pt-4 pb-2">
-      <h2 class="text-[14px] font-bold text-ink">{{ data.title }}</h2>
-      @if (data.message) {<p class="mt-1.5 text-[12.5px] text-ink-2 leading-relaxed">{{ data.message }}</p>}
-      @if (data.input; as field) {
-        <div class="mt-3"><alg-input mode="floating-label" [label]="field.label" [placeholder]="field.placeholder ?? ''" name="answer" autocomplete="off" [ngModel]="answer()" (ngModelChange)="answer.set($event)" (keydown.enter)="accept()" data-testid="confirm-input" /></div>
-      }
-    </div>
-    <div class="flex justify-end gap-2 px-5 py-3.5">
-      @if (!data.notice) {<button type="button" [class]="ui.btnOutline" (click)="ref.close(false)">Cancelar</button>}
-      <button type="button" [class]="data.danger ? ui.btnPrimary + ' bg-bad! border-bad!' : ui.btnPrimary" [disabled]="data.input && !answer().trim()" (click)="accept()" cdkFocusInitial data-testid="confirm-accept">{{ data.confirmLabel ?? 'Confirmar' }}</button>
-    </div>
-  `,
+  templateUrl: './confirm-dialog.component.html',
 })
 export class ConfirmDialogComponent {
   readonly ui = ui;
   readonly data = inject<ConfirmOptions>(DIALOG_DATA);
   readonly ref = inject<DialogRef<boolean | string>>(DialogRef);
-  readonly answer = signal('');
+  readonly answer = signal(this.data.choices?.value ?? '');
 
   accept(): void {
-    if (!this.data.input) this.ref.close(true);
+    if (!this.data.input && !this.data.choices) this.ref.close(true);
     else if (this.answer().trim()) this.ref.close(this.answer().trim());
   }
 }

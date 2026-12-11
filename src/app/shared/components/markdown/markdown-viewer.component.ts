@@ -9,7 +9,7 @@ import { loadMarkdown } from './markdown-loader';
   encapsulation: ViewEncapsulation.None,
   host: { class: 'block min-w-0' },
   styleUrl: './markdown.css',
-  template: `<div class="app-markdown app-markdown-viewer" #host [attr.data-testid]="testId()"></div>`,
+  templateUrl: './markdown-viewer.component.html',
 })
 export class MarkdownViewerComponent implements OnDestroy {
   readonly value = input<string | null | undefined>('');

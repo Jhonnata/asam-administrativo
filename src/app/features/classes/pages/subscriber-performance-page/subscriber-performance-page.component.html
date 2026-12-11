@@ -1,12 +1,12 @@
 <div class="page" data-testid="performance-page">
   @if (store.error()) { <div [class]="ui.formError" role="alert">{{ store.error() }}</div> }
-  @if (recordError()) { <div [class]="ui.formError" role="alert">{{ recordError() }}</div> }
+  @if (store.recordError()) { <div [class]="ui.formError" role="alert">{{ store.recordError() }}</div> }
   @if (store.notice()) { <div [class]="ui.notice" role="status" data-testid="performance-notice">{{ store.notice() }}</div> }
 
   @if (store.card(); as card) {
     <app-subscriber-hero [card]="card" kind="desempenho" [subscribers]="store.subscribers()" [previous]="store.neighbours().previous" [next]="store.neighbours().next" (pick)="choose($event)">
       <button type="button" [class]="ui.btnOutline" (click)="pdf()" data-testid="card-pdf">Baixar PDF</button>
-      <button type="button" [class]="ui.btnOutline" [disabled]="recording()" (click)="record()" data-testid="card-record">{{ recording() ? 'Gerando…' : 'Ficha completa' }}</button>
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.recording()" (click)="record()" data-testid="card-record">{{ store.recording() ? 'Gerando…' : 'Ficha completa' }}</button>
       <button type="button" [class]="ui.btnOutline" (click)="certificate()" data-testid="card-certificate">Gerar certificado</button>
       <a [class]="ui.btnPrimary" [routerLink]="['/turmas', card.class.id, 'aprendizes', card.apprentice.id, 'boletim']" data-testid="card-other">Ver boletim</a>
     </app-subscriber-hero>
@@ -44,16 +44,9 @@
       <section class="panel" data-testid="performance-description">
         <div class="panel-head">
           <h3>Descrição de desempenho</h3>
-          @if (!editing()) { <button type="button" [class]="ui.btnLink" (click)="edit()" data-testid="description-edit">{{ card.performance_description ? 'Editar' : 'Escrever' }}</button> }
+          <button type="button" [class]="ui.btnLink" (click)="edit(descriptionPanel)" data-testid="description-edit">{{ card.performance_description ? 'Editar' : 'Escrever' }}</button>
         </div>
-        @if (editing()) {
-          <textarea class="text" rows="6" maxlength="65535" [ngModel]="draft()" (ngModelChange)="draft.set($event)" aria-label="Descrição de desempenho" data-testid="description-input"></textarea>
-          <p class="muted small">Deixe vazio para limpar o texto.</p>
-          <div class="row">
-            <button type="button" [class]="ui.btnOutline" (click)="editing.set(false)">Cancelar</button>
-            <button type="button" [class]="ui.btnPrimary" [disabled]="store.saving()" (click)="saveDescription()" data-testid="description-save">{{ store.saving() ? 'Salvando…' : 'Salvar' }}</button>
-          </div>
-        } @else if (card.performance_description) {
+        @if (card.performance_description) {
           <p class="description" data-testid="description-text">{{ card.performance_description }}</p>
         } @else {
           <p class="muted">Ainda não há descrição para este aprendiz na turma.</p>
@@ -80,3 +73,15 @@
     <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando o desempenho…</div>
   }
 </div>
+
+<ng-template #descriptionPanel>
+  <div class="grid content-start gap-3 p-4">
+    <textarea class="w-full rounded-md border border-line bg-card px-3 py-2 text-[12.5px]" rows="10" maxlength="65535" [ngModel]="draft()" (ngModelChange)="draft.set($event)" aria-label="Descrição de desempenho" data-testid="description-input"></textarea>
+    <p class="m-0 text-[11px] text-ink-3">Deixe vazio para limpar o texto.</p>
+    @if (store.error()) {<div [class]="ui.formError" role="alert">{{ store.error() }}</div>}
+    <div class="flex justify-end gap-2">
+      <button type="button" [class]="ui.btnOutline" (click)="closeDescription()">Cancelar</button>
+      <button type="button" [class]="ui.btnPrimary" [disabled]="store.saving()" (click)="saveDescription()" data-testid="description-save">{{ store.saving() ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </div>
+</ng-template>

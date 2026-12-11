@@ -1,0 +1,36 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <div>
+      <alg-input mode="floating-label" label="Nome do Curso *" name="name" maxlength="255" autocomplete="off" placeholder="Curso  ex.: Desenvolvimento Web" [(ngModel)]="name" (ngModelChange)="clearError('name')" data-testid="field-name" />
+      @if (errors()['name']) {<div [class]="ui.fieldError">{{ errors()['name'] }}</div>}
+    </div>
+    <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+      <div>
+        <alg-select-box mode="floating-label" label="Modalidade *" placeholder="Selecione" dropdown-parent="body" [data]="modalities()" field-value="id" field-text="name" name="modality" [(ngModel)]="modalityId" (ngModelChange)="clearError('modality_id')" data-testid="field-modality_id" />
+        @if (errors()['modality_id']) {<div [class]="ui.fieldError">{{ errors()['modality_id'] }}</div>}
+      </div>
+      <div>
+        <alg-input mode="floating-label" label="Duração do Curso (h) *" name="duration" type="number" min="1" placeholder="ex.: 200" [(ngModel)]="duration" (ngModelChange)="clearError('duration')" data-testid="field-duration" />
+        @if (errors()['duration']) {<div [class]="ui.fieldError">{{ errors()['duration'] }}</div>}
+      </div>
+    </div>
+    @if (!record()) {
+      <div>
+        <alg-select-box mode="floating-label" label="Atividades Socioeducativa *" placeholder="Pesquisar Atividade Socioeducativa na base de dados" dropdown-parent="body" [multiple]="true" [filter]="true" [data]="subjects()" field-value="id" field-text="name" name="subjects" [(ngModel)]="subjectIds" (ngModelChange)="clearError('subjects')" data-testid="field-subjects" />
+        @if (errors()['subjects']) {<div [class]="ui.fieldError">{{ errors()['subjects'] }}</div>}
+      </div>
+    }
+    <alg-select-box mode="floating-label" label="Modelo Certificado" placeholder="Selecione" dropdown-parent="body" [data]="certificates()" field-value="id" field-text="name" name="certificate" [(ngModel)]="certificateId" data-testid="field-certificate_id" />
+    <alg-select-box mode="floating-label" label="Evolui para o curso" placeholder="Nenhum" dropdown-parent="body" [filter]="true" [data]="nextCourses()" field-value="id" field-text="name" name="evolves" [(ngModel)]="evolvesToId" data-testid="field-evolves_to_id" />
+    <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+      <alg-input mode="floating-label" label="Carga teórica (h)" name="theoretical" type="number" min="0" [(ngModel)]="theoretical" data-testid="field-duration_theoretical" />
+      <alg-input mode="floating-label" label="Carga prática (h)" name="practical" type="number" min="0" [(ngModel)]="practical" data-testid="field-duration_practical" />
+    </div>
+    @if (record()) {<alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="activated" data-testid="field-activated" />}
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

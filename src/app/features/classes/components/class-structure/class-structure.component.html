@@ -1,0 +1,133 @@
+<div [class]="ui.asideBody" data-testid="class-structure">
+  @if (error()) {<div [class]="ui.formError" role="alert" data-testid="structure-error">{{ error() }}</div>}
+  @if (notice()) {<div class="rounded-[7px] border border-teal/30 bg-teal-pale px-3.5 py-2.5 text-[12px] text-teal" role="status">{{ notice() }}</div>}
+
+  @if (mode(); as current) {
+    <section class="grid gap-3 rounded-[10px] border border-line bg-soft p-3" data-testid="structure-form">
+      @switch (current.kind) {
+        @case ('subject') {
+          <div class="text-[12.5px] font-semibold text-ink">Adicionar Atividade Socioeducativa</div>
+          <alg-select-box mode="floating-label" label="Atividade Socioeducativa *" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="subjects()" field-value="id" field-text="text"
+                          [(ngModel)]="subjectId" data-testid="structure-subject" />
+        }
+        @case ('room') {
+          <div class="text-[12.5px] font-semibold text-ink">Atualizar | {{ current.room['subject_name'] }}</div>
+          <alg-select-box mode="floating-label" label="Educador" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="employees()" field-value="id" field-text="text"
+                          [(ngModel)]="employeeId" data-testid="structure-employee" />
+          <alg-input mode="floating-label" type="number" label="Média" placeholder="Ex.: 60.5" [(ngModel)]="minimumGrade" data-testid="structure-minimum-grade" />
+        }
+        @case ('lessons') {
+          <div class="text-[12.5px] font-semibold text-ink">Adicionar Tema | {{ current.room['subject_name'] }}</div>
+          <alg-select-box mode="floating-label" label="Temas *" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true" [data]="lessonCatalog()" field-value="id" field-text="text"
+                          [(ngModel)]="lessonIds" data-testid="structure-lessons" />
+        }
+        @case ('knowledge') {
+          <div class="text-[12.5px] font-semibold text-ink">Adicionar Teste de Conhecimento | {{ current.room['subject_name'] }}</div>
+          <alg-select-box mode="floating-label" label="Testes de Conhecimento *" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true" [data]="tests()" field-value="id" field-text="text"
+                          [(ngModel)]="testIds" data-testid="structure-tests" />
+        }
+        @case ('application') {
+          <div class="text-[12.5px] font-semibold text-ink">Teste de Conhecimento: {{ current.application['test_name'] }}</div>
+          <alg-select-box mode="floating-label" label="Selecionar Tema" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="classLessons()" field-value="id" field-text="text"
+                          [(ngModel)]="applicationLesson" data-testid="structure-application-lesson" />
+        }
+      }
+      <div class="flex justify-end gap-2">
+        <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+        <button type="button" [class]="ui.btnPrimary" [disabled]="busy()" (click)="submit(current)" data-testid="structure-submit">Continuar</button>
+      </div>
+    </section>
+  }
+
+  <section class="grid gap-2" aria-labelledby="structure-rooms">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 id="structure-rooms" class="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-ink"><i class="pli-bookmark" aria-hidden="true"></i> Disciplinas:</h3>
+      @if (canUpdate()) {
+        <button type="button" [class]="ui.btnPrimary + ' min-h-7 px-2.5 text-[11.5px]'" (click)="open({ kind: 'subject' })" data-testid="structure-add-subject"><i class="pli-add" aria-hidden="true"></i> Adicionar Atividade Socioeducativa</button>
+      }
+    </div>
+    <div class="overflow-x-auto rounded-[8px] border border-line">
+      <table class="w-full border-collapse text-[12px]" data-testid="structure-rooms">
+        <thead class="bg-soft text-left text-[11px] text-ink-3"><tr>
+          <th class="px-2.5 py-2">Turma | Disciplina</th><th class="px-2.5 py-2">Educador(a)</th><th class="px-2.5 py-2 text-center">Média</th>
+          <th class="px-2.5 py-2 text-center">Carga Horária Tema <small class="block font-normal">(em minutos)</small></th><th class="px-2.5 py-2 text-center">Ações</th>
+        </tr></thead>
+        <tbody>
+          @for (room of rooms(); track room['id']) {
+            <tr class="border-t border-line" [attr.data-testid]="'structure-room-' + room['id']">
+              <td class="px-2.5 py-2 font-semibold text-ink">{{ classRow()['name'] }} | {{ room['subject_name'] }} <span [class]="tag('b')" title="Temas">{{ lessonCount(room) }}</span></td>
+              <td class="px-2.5 py-2">{{ room['employee_name'] || '—' }}</td>
+              <td class="px-2.5 py-2 text-center">{{ room['minimum_grade'] ?? '—' }}</td>
+              <td class="px-2.5 py-1 text-center">
+                @if (canUpdate()) {
+                  <input type="number" min="0" class="w-24 rounded-[6px] border border-line bg-card px-2 py-1 text-center text-[12px]" [attr.aria-label]="'Carga horária do tema de ' + room['subject_name']"
+                         [ngModel]="room['workload']" (change)="saveWorkload(room, $any($event.target).value)" [attr.data-testid]="'structure-workload-' + room['id']" />
+                } @else { {{ room['workload'] ?? '—' }} }
+              </td>
+              <td class="px-2.5 py-2">
+                <div class="flex justify-center gap-1">
+                  @if (canUpdate()) {
+                    <button type="button" [class]="ui.btnIcon" title="Editar" aria-label="Editar" (click)="editRoom(room)" [attr.data-testid]="'structure-edit-' + room['id']"><i class="pli-pen-4" aria-hidden="true"></i></button>
+                  }
+                  <button type="button" [class]="ui.btnIcon" title="Add Teste de Conhecimento" aria-label="Adicionar teste de conhecimento" (click)="open({ kind: 'knowledge', room })" [attr.data-testid]="'structure-add-knowledge-' + room['id']"><i class="pli-check-2" aria-hidden="true"></i></button>
+                  <button type="button" [class]="ui.btnIcon" title="Add Tema" aria-label="Adicionar tema" (click)="open({ kind: 'lessons', room })" [attr.data-testid]="'structure-add-lessons-' + room['id']"><i class="pli-box-with-folders" aria-hidden="true"></i></button>
+                  <button type="button" [class]="ui.btnIcon" title="Remove" aria-label="Remover" (click)="removeRoom(room)" [attr.data-testid]="'structure-remove-room-' + room['id']"><i class="pli-trash" aria-hidden="true"></i></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="px-2.5 py-4 text-center text-ink-3">{{ loading() ? 'Carregando…' : 'Nenhuma atividade socioeducativa.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid gap-2" aria-labelledby="structure-lessons-title">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 id="structure-lessons-title" class="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-ink"><i class="pli-box-with-folders" aria-hidden="true"></i> Temas:</h3>
+      <input type="search" class="w-56 rounded-[6px] border border-line bg-card px-2.5 py-1 text-[12px]" placeholder="Pesquisar" aria-label="Pesquisar temas" [ngModel]="lessonTerm()" (ngModelChange)="setLessonTerm($event)" data-testid="structure-lessons-search" />
+    </div>
+    <div class="overflow-x-auto rounded-[8px] border border-line">
+      <table class="w-full border-collapse text-[12px]" data-testid="structure-lessons-table">
+        <thead class="bg-soft text-left text-[11px] text-ink-3"><tr><th class="px-2.5 py-2">Tema</th><th class="px-2.5 py-2">Atividade Socioeducativa</th><th class="px-2.5 py-2 text-center">Ações</th></tr></thead>
+        <tbody>
+          @for (lesson of filteredLessons(); track lesson['classroom_id'] + '-' + lesson['lesson_id']) {
+            <tr class="border-t border-line">
+              <td class="px-2.5 py-2 font-semibold text-ink">{{ lesson['name'] }}</td>
+              <td class="px-2.5 py-2">{{ lesson['subject_name'] }}</td>
+              <td class="px-2.5 py-2 text-center"><button type="button" [class]="ui.btnIcon" title="Remove" aria-label="Remover tema" (click)="removeLesson(lesson)" [attr.data-testid]="'structure-remove-lesson-' + lesson['lesson_id']"><i class="pli-trash" aria-hidden="true"></i></button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="px-2.5 py-4 text-center text-ink-3">{{ loading() ? 'Carregando…' : 'Nenhum tema.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid gap-2" aria-labelledby="structure-knowledge-title">
+    <h3 id="structure-knowledge-title" class="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-ink"><i class="pli-box-with-folders" aria-hidden="true"></i> Avaliações:</h3>
+    <div class="overflow-x-auto rounded-[8px] border border-line">
+      <table class="w-full border-collapse text-[12px]" data-testid="structure-knowledge-table">
+        <thead class="bg-soft text-left text-[11px] text-ink-3"><tr><th class="px-2.5 py-2">Avaliação</th><th class="px-2.5 py-2">Atividade Socioeducativa</th><th class="px-2.5 py-2 text-center">Ações</th></tr></thead>
+        <tbody>
+          @for (application of applications(); track application['uuid']) {
+            <tr class="border-t border-line">
+              <td class="px-2.5 py-2 font-semibold text-ink">{{ application['test_name'] }}@if (application['lesson_name']) {<small class="block font-normal text-ink-3">Tema: {{ application['lesson_name'] }}</small>}</td>
+              <td class="px-2.5 py-2">{{ application['subject_name'] }}</td>
+              <td class="px-2.5 py-2">
+                <div class="flex justify-center gap-1">
+                  <button type="button" [class]="ui.btnIcon" title="Editar" aria-label="Editar avaliação" (click)="editApplication(application)" [attr.data-testid]="'structure-edit-application-' + application['uuid']"><i class="pli-edit" aria-hidden="true"></i></button>
+                  <button type="button" [class]="ui.btnIcon" title="Remove" aria-label="Remover avaliação" (click)="removeApplication(application)" [attr.data-testid]="'structure-remove-application-' + application['uuid']"><i class="pli-trash" aria-hidden="true"></i></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="px-2.5 py-4 text-center text-ink-3">{{ loading() ? 'Carregando…' : 'Nenhuma avaliação.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

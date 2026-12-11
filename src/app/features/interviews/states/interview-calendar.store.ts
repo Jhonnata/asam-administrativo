@@ -1,38 +1,26 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { apiErrorMessage } from '../../../core/api-error';
-import { AsamCalendarDot, AsamCalendarEvent, AsamCalendarRange } from '../../../shared/components/asam-calendar/asam-calendar.component';
+import { AsamCalendarRange } from '../../../shared/components/asam-calendar/asam-calendar.component';
 import { ymd } from '../models/interview.dates';
 import { toCalendarDots, toCalendarEvent } from '../models/interview.mappers';
-import { EMPTY_FILTERS, InterviewData, InterviewFilters } from '../models/interview.models';
+import { EMPTY_FILTERS, InterviewFilters } from '../models/interview.models';
 import { InterviewService } from '../services/interview.service';
-
-interface InterviewCalendarState {
-  /** Agenda da triagem: só busca depois de escolhido o processo. */
-  byProcess: boolean;
-  range: AsamCalendarRange | null;
-  filters: InterviewFilters;
-  events: AsamCalendarEvent<InterviewData>[];
-  /** Visão de ano: totais por dia, no lugar dos compromissos. */
-  dots: Record<string, AsamCalendarDot[]> | null;
-  loading: boolean;
-  error: string | null;
-  notice: string | null;
-}
+import { InterviewCalendarState, Params } from '../models/interview-calendar.models';
+import { InterviewMenuAction } from '../models/interview-menu.models';
 
 const INITIAL: InterviewCalendarState = {
   byProcess: false, range: null, filters: EMPTY_FILTERS, events: [], dots: null, loading: false, error: null, notice: null,
 };
 
-type Params = Record<string, string | number | boolean>;
-
-function toParams(range: AsamCalendarRange, filters: InterviewFilters): Params {
-  const { process, step, status, mine, search, tags } = filters;
+function toParams(range: AsamCalendarRange, filters: InterviewFilters, byProcess: boolean): Params {
+  const { process, step, status, mine, disapproved, search, tags } = filters;
   const params: Params = { from: ymd(range.from), to: ymd(range.to) };
   if (process) params['selection_process_id'] = process;
   if (step) params['step_id'] = step;
   if (status) params['status'] = status;
   if (mine) params['mine'] = true;
+  if (byProcess && !disapproved) params['disapproved'] = false;
   if (search.trim()) params['q'] = search.trim();
   if (tags.length) params['tag'] = tags.join(',');
   return params;
@@ -50,7 +38,7 @@ export const InterviewCalendarStore = signalStore(
       const request = ++requests;
       patchState(store, { loading: true, error: null });
       try {
-        const params = toParams(range, store.filters());
+        const params = toParams(range, store.filters(), store.byProcess());
         if (range.view === 'year') {
           const totals = await service.summary(params);
           if (request === requests) patchState(store, { dots: toCalendarDots(totals), events: [] });
@@ -70,11 +58,46 @@ export const InterviewCalendarStore = signalStore(
       setTimeout(() => patchState(store, { notice: null }), 4000);
     };
 
+    const run = async (action: () => Promise<unknown>, message: string): Promise<void> => {
+      try {
+        await action();
+        flash(message);
+        await load();
+      } catch (error: unknown) {
+        patchState(store, { error: apiErrorMessage(error) });
+      }
+    };
+
     return {
       load,
-      flash,
+
+      /** Ação escolhida no menu do botão direito. */
+      async perform(action: InterviewMenuAction): Promise<void> {
+        const { id, row } = action;
+        switch (action.kind) {
+          case 'return':
+            return run(() => service.giveReturn(id, action.value), action.value === 'RP' ? 'Retorno positivo registrado.' : 'Retorno negativo registrado.');
+          case 'attend':
+            return run(async () => {
+              if (!row.attended) await service.markAttended(id);
+              if (action.approve) await service.nextStep(id, row);
+            }, action.approve ? 'Presença marcada e inscrição aprovada na etapa.' : 'Presença marcada.');
+          case 'next-step':
+            return run(() => service.nextStep(id, row), 'Inscrição aprovada na etapa e enviada para a próxima.');
+          case 'deactivate':
+            return run(() => service.deactivate(id), 'Entrevista desativada.');
+          case 'email':
+            try {
+              await service.sendEmail(id);
+              flash('E-mail enviado.');
+            } catch (error: unknown) {
+              patchState(store, { error: apiErrorMessage(error) });
+            }
+        }
+      },
       start(byProcess: boolean): void {
-        patchState(store, { byProcess });
+        /* A agenda geral abre nas entrevistas de quem está logado, como no admin antigo. */
+        patchState(store, { byProcess, filters: { ...store.filters(), mine: !byProcess } });
       },
       fail(message: string): void {
         patchState(store, { error: message });
@@ -94,15 +117,7 @@ export const InterviewCalendarStore = signalStore(
         flash(message);
         void load();
       },
-      async reschedule(id: string, attendanceDate: string): Promise<void> {
-        try {
-          await service.reschedule(id, attendanceDate);
-          flash('Entrevista reagendada.');
-          await load();
-        } catch (error: unknown) {
-          patchState(store, { error: apiErrorMessage(error) });
-        }
-      },
+      reschedule: (id: string, attendanceDate: string) => run(() => service.reschedule(id, attendanceDate), 'Entrevista reagendada.'),
     };
   }),
 );

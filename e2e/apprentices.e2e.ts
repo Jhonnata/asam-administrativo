@@ -60,7 +60,7 @@ test.describe('aprendizes na API v2', () => {
     await page.getByText('Informática', { exact: true }).last().click();
     await form.locator('[data-testid=relation-duration] input').fill('40 horas');
     await form.getByTestId('relation-save').click();
-    await expect.poll(() => api.last('POST', 'complementary-activities')?.body).toMatchObject({ apprentice_id: 1, name: 'Curso de Excel', issuer: 'SENAC', category: 'TI', duration: '40 horas' });
+    await expect.poll(() => api.last('POST', 'complementary-activities')?.body).toMatchObject({ apprentice_id: '1', name: 'Curso de Excel', issuer: 'SENAC', category: 'TI', duration: '40 horas' });
   });
 
   test('Ficha completa: dados cadastrais, contatos, escolas, entrevistas da ficha e aprendizado prático', async ({ page, api }) => {

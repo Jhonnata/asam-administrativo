@@ -1,4 +1,4 @@
-import { expect, test } from './support/fixtures';
+import { expect, pickDate, test } from './support/fixtures';
 
 const SCREENS: [string, string, string][] = [
   ['/academico/classificacoes', 'Classificações', 'SOCIOEMOCIONAL'],
@@ -130,7 +130,7 @@ test.describe('cadastros genéricos', () => {
     await form.getByTestId('new-subject-save').click();
     await expect(form).toHaveCount(0);
     expect(api.last('POST', 'subjects')?.body).toMatchObject({
-      name: 'Oratória', course_id: 1, classifications: [{ name: 'BOM', abbreviation: 'B', performance: 60, description: 'Bom desempenho' }],
+      name: 'Oratória', course_id: '1', classifications: [{ name: 'BOM', abbreviation: 'B', performance: 60, description: 'Bom desempenho' }],
     });
   });
 
@@ -370,7 +370,7 @@ test.describe('cadastros genéricos', () => {
     await form.getByTestId('save').click();
     await expect(form.getByTestId('questions-error')).toHaveText('Informe a questão');
     await form.getByTestId('test-question-select-1').click();
-    await page.getByText('1 - Prefiro trabalhar em equipe - (Competitivo: D, Persuasivo: I, Paciente: S, Detalhista: C)', { exact: true }).last().click();
+    await page.getByText('Prefiro trabalhar em equipe - (Competitivo: D, Persuasivo: I, Paciente: S, Detalhista: C)', { exact: true }).last().click();
     await form.getByTestId('save').click();
     await expect(page.getByText('Registro criado.')).toBeVisible();
     expect(api.last('POST', 'personality-tests')?.body).toEqual({ name: 'DISC turma B', type: 'DISC', description: null, questions: [{ question_id: 1, order: 1 }] });
@@ -382,12 +382,14 @@ test.describe('cadastros genéricos', () => {
     await page.getByRole('button', { name: 'Questões' }).first().click();
     const panel = page.getByTestId('personality-test-questions-panel');
     await expect(panel.getByText('Nenhuma questão neste teste.')).toBeVisible();
-    await panel.getByTestId('test-question-add').click();
-    await expect(panel.getByText('Informe a questão')).toBeVisible();
-    await panel.getByTestId('test-question-select').click();
-    await page.getByText(/1 - Prefiro trabalhar em equipe/).last().click();
-    await panel.getByTestId('test-question-order').locator('input').fill('2');
-    await panel.getByTestId('test-question-add').click();
+    await panel.getByTestId('test-question-open').click();
+    const form = page.getByTestId('add-test-question-form');
+    await form.getByTestId('test-question-add').click();
+    await expect(form.getByText('Informe a questão')).toBeVisible();
+    await form.getByTestId('test-question-select').click();
+    await page.getByText('Prefiro trabalhar em equipe - (Competitivo: D, Persuasivo: I, Paciente: S, Detalhista: C)', { exact: true }).last().click();
+    await form.getByTestId('test-question-order').locator('input').fill('2');
+    await form.getByTestId('test-question-add').click();
     await expect(panel.getByTestId('test-question-row-1')).toContainText('Prefiro trabalhar em equipe');
     await expect(panel.getByTestId('test-question-row-1')).toContainText('Competitivo: D');
     expect(api.last('POST', 'personality-tests/1/questions')?.body).toEqual({ question_id: 1, order: 2 });
@@ -420,7 +422,7 @@ test.describe('cadastros genéricos', () => {
     await form.getByTestId('rich-text-area').fill('Leitura e interpretação');
     await form.getByTestId('add-test-question').click();
     await form.getByTestId('test-question-select-1').click();
-    await page.getByText('1 - Qual é a capital do Brasil?', { exact: true }).last().click();
+    await page.getByText('Qual é a capital do Brasil?', { exact: true }).last().click();
     await form.getByTestId('test-question-score-1').locator('input').fill('2,5');
     await expect(form.getByTestId('field-score').locator('input')).toHaveValue('2,5');
     await form.getByTestId('save').click();
@@ -440,13 +442,15 @@ test.describe('cadastros genéricos', () => {
     const panel = page.getByTestId('knowledge-test-questions-panel');
     await expect(panel.getByText('Qual é a capital do Brasil?')).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Editar' })).toHaveCount(0);
-    await panel.getByTestId('test-question-add').click();
-    await expect(panel.getByTestId('test-question-problem')).toHaveText('Informe a questão');
-    await panel.getByTestId('test-question-select').click();
-    await page.getByText('1 - Qual é a capital do Brasil?', { exact: true }).last().click();
-    await panel.getByTestId('test-question-order').locator('input').fill('3');
-    await panel.getByTestId('test-question-score').locator('input').fill('1,5');
-    await panel.getByTestId('test-question-add').click();
+    await panel.getByTestId('test-question-open').click();
+    const form = page.getByTestId('add-test-question-form');
+    await form.getByTestId('test-question-add').click();
+    await expect(form.getByTestId('test-question-problem')).toHaveText('Informe a questão');
+    await form.getByTestId('test-question-select').click();
+    await page.getByText('Qual é a capital do Brasil?', { exact: true }).last().click();
+    await form.getByTestId('test-question-order').locator('input').fill('3');
+    await form.getByTestId('test-question-score').locator('input').fill('1,5');
+    await form.getByTestId('test-question-add').click();
     await expect(panel.getByText('Questão adicionada ao teste.')).toBeVisible();
     expect(api.last('POST', 'knowledge-tests/1/questions')?.body).toEqual({ question_id: 1, score: 1.5, published: true, order: 3 });
     await panel.getByRole('row', { name: /Qual é a capital do Brasil\?/ }).first().locator('input[type=checkbox]').click();
@@ -496,7 +500,7 @@ test.describe('cadastros genéricos', () => {
     await form.getByTestId('field-classes').click();
     await page.getByText('Turma Manhã 2026 (TM26)', { exact: true }).last().click();
     await page.keyboard.press('Escape');
-    await form.getByTestId('field-started_at').locator('input').fill('2026-03-01');
+    await pickDate(page, form.getByTestId('field-started_at'), '01/03/2026');
     await form.getByTestId('save').click();
     await expect(page.getByText('Registro criado.')).toBeVisible();
     expect(api.last('POST', 'contracts')?.body).toEqual({
@@ -512,13 +516,15 @@ test.describe('cadastros genéricos', () => {
     await expect(panel.getByTestId('contract-badge-v2')).toBeVisible();
     await expect(panel.getByText('Férias de julho')).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Editar' })).toHaveCount(0);
-    await panel.getByTestId('vacation-add').click();
-    await expect(panel.getByText('Informe da data de Início')).toBeVisible();
-    await expect(panel.getByText('Informe da data de Término')).toBeVisible();
-    await panel.getByTestId('vacation-started_at').locator('input').fill('2026-12-15');
-    await panel.getByTestId('vacation-ended_at').locator('input').fill('2026-12-20');
-    await panel.getByTestId('vacation-note').fill('Recesso');
-    await panel.getByTestId('vacation-add').click();
+    await panel.getByTestId('vacation-open').click();
+    const form = page.getByTestId('vacation-form');
+    await form.getByTestId('vacation-add').click();
+    await expect(form.getByText('Informe da data de Início')).toBeVisible();
+    await expect(form.getByText('Informe da data de Término')).toBeVisible();
+    await pickDate(page, form.getByTestId('vacation-started_at'), '15/12/2026');
+    await pickDate(page, form.getByTestId('vacation-ended_at'), '20/12/2026');
+    await form.getByTestId('vacation-note').fill('Recesso');
+    await form.getByTestId('vacation-add').click();
     await expect.poll(() => api.last('POST', 'contracts/1/vacations')?.body).toEqual({ started_at: '2026-12-15', ended_at: '2026-12-20', type: 'vacation', note: 'Recesso' });
   });
 
@@ -633,17 +639,23 @@ test.describe('cadastros genéricos', () => {
   test('processo seletivo: inscritos, aprovação na etapa e avanço', async ({ page, api }) => {
     await page.goto('/processos-seletivos/1');
     await expect(page.getByTestId('detail-title')).toHaveText('Triagem 2026');
+    await expect(page.getByTestId('detail-edit')).toHaveCount(0);
+    await expect(page.getByTestId('process-subscribers')).toHaveCount(0);
+    await page.getByTestId('manage-applicants').click();
+    await expect(page).toHaveURL(new RegExp('processos-seletivos/1/inscricoes'));
     await expect(page.getByText('BEATRIZ CANDIDATA')).toBeVisible();
     await page.getByTestId('view-step-2').getByTestId('view-waiting').click();
-    await page.getByRole('button', { name: 'Aprovar na etapa' }).first().click();
+    await page.getByTestId('row-approve').first().click();
     await page.getByTestId('decision-confirm').click();
     await expect.poll(() => api.last('POST', 'selection-processes/1/steps/10/approve')?.body).toMatchObject({ enrollments: ['2026-0001'] });
+    await page.getByTestId('back-to-overview').click();
     await page.getByTestId('finish-step').click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Finalizar' }).click();
     await expect.poll(() => api.last('POST', 'selection-processes/1/next-step')).toBeTruthy();
   });
 
   test('processo seletivo: visão geral com situação, período, etapas e vagas por gênero', async ({ page, api }) => {
+    api.permissions['apprentices'] = ['view', 'create'];
     Object.assign(api.resources['selection-processes'][0], { unlimited_places: false, offered_places: 20, male_places: 10, female_places: 8, lgbt_places: 2 });
     await page.goto('/processos-seletivos/1');
     await expect(page.getByTestId('process-status')).toHaveText('Em andamento');
@@ -657,13 +669,26 @@ test.describe('cadastros genéricos', () => {
     await expect(page.getByTestId('kpi-lgbt')).toContainText('1');
     await expect(page.getByTestId('admission-process')).toContainText('Admissão padrão');
     await page.getByTestId('step-1').click();
-    await expect(page.getByTestId('admission-process')).toContainText('Preencha o cadastro.');
+    await expect(page.getByRole('alertdialog')).toContainText('Preencha o cadastro.');
+    await page.getByTestId('confirm-accept').click();
 
     await page.getByTestId('add-applicant').click();
     await page.getByTestId('applicant-cpf').locator('input').fill('111.222.333-44');
-    await page.getByRole('button', { name: 'Inscrever' }).click();
-    await expect.poll(() => api.last('POST', 'selection-processes/1/subscribers')?.body).toMatchObject({ cpf: '111.222.333-44' });
+    await page.getByTestId('applicant-search').click();
+    await page.getByTestId('applicant-new').click();
+    const novo = page.getByTestId('applicant-register');
+    await expect(novo.getByTestId('applicant-register-save')).toBeDisabled();
+    await novo.getByTestId('new-name').locator('input').fill('Nova Candidata');
+    await novo.getByTestId('new-email').locator('input').fill('nova@example.test');
+    await novo.getByTestId('new-gender').click();
+    await page.getByRole('option', { name: 'Feminino' }).click();
+    await pickDate(page, novo.getByTestId('new-birthdate'), '10/03/2025');
+    await novo.getByTestId('applicant-register-save').click();
+    await expect.poll(() => api.last('POST', 'applicants')?.body).toMatchObject({ name: 'Nova Candidata', cpf: '111.222.333-44', gender: 'F', birthdate: '2025-03-10' });
+    await expect.poll(() => api.last('POST', 'selection-processes/1/subscribers')?.body).toHaveProperty('applicant_id');
     // Gerenciar inscrições: aguardando na etapa 2, aprovação em lote enviando para a próxima etapa.
+    await expect(page.getByTestId('add-applicant-form')).toHaveCount(0);
+    await page.getByTestId('manage-applicants').click();
     await page.getByTestId('view-step-2').getByTestId('view-waiting').click();
     await expect.poll(() => api.last('GET', 'selection-processes/1/subscribers')?.query.get('step_result')).toBe('waiting');
     await expect(page.getByTestId('subscriber-2026-0001')).toContainText('BEATRIZ CANDIDATA');
@@ -672,7 +697,7 @@ test.describe('cadastros genéricos', () => {
     await expect(page.getByTestId('decision-dialog')).toContainText('Entrevista');
     await page.getByTestId('decision-confirm').click();
     await expect.poll(() => api.last('POST', 'selection-processes/1/steps/10/approve')?.body).toMatchObject({ enrollments: ['2026-0001'], next_step_id: 11 });
-    await page.getByTestId('subscriber-2026-0001').getByTestId('row-info').click();
+    await page.locator('.ngt-data-row', { has: page.getByTestId('subscriber-2026-0001') }).getByTestId('row-info').click();
     await expect(page.getByTestId('subscriber-profile')).toContainText('beatriz@example.test');
   });
 

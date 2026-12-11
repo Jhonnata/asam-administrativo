@@ -1,15 +1,11 @@
 import type { EChartsOption } from 'echarts';
 import { fmtNum } from './chart-options';
-
-/** Cores de eixo, texto e tooltip de cada tema. */
-export interface ChartPalette { text: string; muted: string; axis: string; split: string; tooltip: string; tooltipText: string; label: string }
+import { ChartPalette, CompareSeries } from '../models/teaching-chart-options.models';
 
 export const CHART_PALETTES: Record<'light' | 'dark', ChartPalette> = {
   light: { text: '#262c37', muted: '#5f6b7c', axis: '#e3e8ef', split: '#f0f3f7', tooltip: '#1A202C', tooltipText: '#F8FAFC', label: '#3b4452' },
   dark: { text: '#e6ebf2', muted: '#9aa6b6', axis: '#2a323d', split: '#212831', tooltip: '#0b0f14', tooltipText: '#e6ebf2', label: '#c9d2de' },
 };
-
-export interface CompareSeries { name: string; data: (number | null)[]; color: string }
 
 const FONT = 'Figtree, Inter, sans-serif';
 

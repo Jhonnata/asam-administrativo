@@ -1,0 +1,21 @@
+<section [class]="ui.card + ' lg:sticky lg:top-4'" aria-label="Usuários">
+  <div [class]="ui.cardHead">
+    <div><div [class]="ui.cardTitle">Usuários</div><div [class]="ui.cardSub">{{ users().length }} {{ users().length === 1 ? 'usuário ativo' : 'usuários ativos' }}</div></div>
+  </div>
+  <div class="px-3.5 pb-2">
+    <alg-input label="Buscar por nome ou e-mail" mode="floating-label" size="sm" name="search" [ngModel]="search()" (ngModelChange)="searchChange.emit($event)" data-testid="user-search" />
+  </div>
+  <ul [class]="ui.thinScroll + ' m-0 max-h-[calc(100vh-270px)] list-none overflow-y-auto px-2 pb-3 max-lg:max-h-72'" role="listbox" aria-label="Usuários">
+    @for (user of users(); track user.id) {
+      <li>
+        <button type="button" role="option" [attr.aria-selected]="user.id === selectedId()" (click)="pick.emit(user)"
+                class="relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left cursor-pointer transition-colors hover:bg-soft aria-selected:bg-unip-light aria-selected:before:absolute aria-selected:before:left-0 aria-selected:before:inset-y-2 aria-selected:before:w-[3px] aria-selected:before:rounded-full aria-selected:before:bg-unip">
+          <span [class]="ui.cellAvatar">{{ initials(user.name || user.email) }}</span>
+          <span [class]="ui.cellStack"><strong>{{ user.name || '—' }}</strong><small>{{ user.email }}</small></span>
+        </button>
+      </li>
+    } @empty {
+      <li [class]="ui.empty">{{ loading() ? 'Carregando…' : 'Nenhum usuário encontrado.' }}</li>
+    }
+  </ul>
+</section>

@@ -8,7 +8,7 @@ h2 { margin: 2px 0 0; font-size: 20px; font-weight: 600; line-height: 1.25; colo
 .period-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
 .dates { font-size: 12.5px; color: var(--color-ink-2); }
 .dates strong { color: var(--color-ink); font-weight: 600; }
-.progress { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--color-chip); }
+.progress { height: 4px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--color-chip); }
 .fill { height: 100%; border-radius: 999px; background: var(--color-unip); transition: width .6s ease; }
 .percent { display: block; margin-top: 4px; font-size: 11px; color: var(--color-ink-3); text-align: right; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }

@@ -56,7 +56,7 @@ export const ui = {
   /** Formulário em painel lateral: cabeçalho, corpo rolável e rodapé fixo */
   aside: 'flex flex-col min-h-full bg-card',
   asideBody: 'flex-1 min-w-0 px-6 pt-5 pb-6 flex flex-col gap-4 max-md:px-4',
-  asideFooter: 'sticky bottom-0 z-[5] flex flex-wrap items-center justify-end gap-2 px-6 py-3 border-t border-line bg-soft max-md:px-4',
+  asideFooter: 'grow-0! sticky bottom-0 z-[5] flex flex-wrap items-center justify-end gap-2 px-6 py-3 border-t border-line bg-soft max-md:px-4',
   fieldError: 'mt-1 text-[11px] text-bad',
   fieldHint: 'mt-1 text-[11px] text-ink-3',
   fieldLabel: 'block mb-1 text-[11.5px] font-semibold text-ink-2',

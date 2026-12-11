@@ -1,0 +1,2 @@
+<app-teaching-indicators [year]="store.year()" [data]="store.data()" [loading]="store.loading()" [error]="store.error()" [monthSeries]="store.monthSeries()"
+                         (yearChange)="store.setYear($event)" (monthSeriesChange)="store.setMonthSeries($event)" (retry)="store.load()" />

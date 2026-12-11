@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox } from '@algures/components';
 import { ApprenticeResume } from '../../models/apprentice-resume.models';
 import { ui } from '../../../../shared/ui/tw';
+import { PublicId } from '../../../../core/public-id';
 
 @Component({
   selector: 'app-resume-editor', standalone: true, imports: [FormsModule, SelectBox, InputComponent, FloatingTextareaComponent],
@@ -12,7 +13,7 @@ import { ui } from '../../../../shared/ui/tw';
 export class ResumeEditorComponent {
   readonly resume = input.required<ApprenticeResume>();
   readonly resumes = input.required<ApprenticeResume[]>();
-  readonly selected = output<number>();
+  readonly selected = output<PublicId>();
   readonly deleteRequested = output<void>();
   readonly ui = ui;
   readonly resumeOptions = computed(() => this.resumes().map(item => ({ id: item.id, text: item.data.personal.jobTitle || `Currículo #${item.id}` })));

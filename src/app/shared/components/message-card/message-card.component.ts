@@ -10,28 +10,7 @@ import { DomSanitizer } from '@angular/platform-browser';
   selector: 'app-message-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="flex flex-wrap items-center gap-3 rounded-[10px] border border-line bg-soft px-3.5 py-3">
-      <span class="inline-grid size-9 flex-none place-items-center rounded-full bg-unip-light text-[16px] text-unip" aria-hidden="true"><i class="pli-mail"></i></span>
-      <div class="min-w-0 flex-1 basis-40">
-        <div class="text-[12.5px] font-semibold text-ink">{{ label() }}</div>
-        <div class="truncate text-[11.5px] text-ink-3" data-testid="message-snippet">{{ snippet() }}</div>
-      </div>
-      <button type="button" class="h-8 cursor-pointer rounded-[7px] border border-line bg-card px-3 text-[12px] font-semibold text-ink-2 hover:border-unip hover:text-unip" data-testid="message-view" [attr.aria-expanded]="visible()" (click)="visible() ? close() : open()">{{ visible() ? 'Fechar mensagem' : 'Ver mensagem' }}</button>
-      <button type="button" class="h-8 cursor-pointer rounded-[7px] px-2 text-[12px] font-medium text-ink-3 hover:text-unip" [attr.aria-expanded]="editing()" data-testid="message-edit" (click)="toggleEdit.emit()">{{ editing() ? 'Ocultar edição' : 'Editar' }}</button>
-    </div>
-    <section #preview popover="manual" class="fixed inset-y-3 left-3 right-auto m-0 h-auto w-[calc(50vw-28px)] flex-col overflow-hidden rounded-[12px] border border-line bg-card p-0 text-ink shadow-2xl [&:popover-open]:flex max-lg:inset-3 max-lg:w-auto"
-             [attr.aria-label]="label()" data-testid="message-preview" (toggle)="visible.set($any($event).newState === 'open')">
-      <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <div class="min-w-0">
-          <div class="text-[11px] font-semibold uppercase tracking-[.045em] text-ink-3">{{ label() }}</div>
-          <div class="truncate text-[14px] font-semibold">{{ title() }}</div>
-        </div>
-        <button type="button" class="inline-grid size-8 flex-none cursor-pointer place-items-center rounded-full text-[18px] text-ink-3 hover:bg-chip hover:text-ink" aria-label="Fechar mensagem" data-testid="message-close" (click)="close()">×</button>
-      </div>
-      <iframe class="block w-full flex-1 border-0 bg-white" sandbox="" [title]="label()" [srcdoc]="document()"></iframe>
-    </section>
-  `,
+  templateUrl: './message-card.component.html',
 })
 export class MessageCardComponent {
   readonly label = input.required<string>();

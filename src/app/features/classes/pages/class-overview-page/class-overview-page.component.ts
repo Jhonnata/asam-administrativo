@@ -1,14 +1,10 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AsideService, EAsideCustomSize } from '@algures/components';
 import { ui } from '../../../../shared/ui/tw';
 import { AuthStore } from '../../../auth/states/auth.store';
-import { CLASSES } from '../../../crud/classes.configs';
-import { CrudRow } from '../../../crud/crud.models';
 import { ClassAssessmentsTabComponent } from '../../components/class-assessments-tab/class-assessments-tab.component';
 import { ClassCarometroTabComponent } from '../../components/class-carometro-tab/class-carometro-tab.component';
-import { ClassFormComponent } from '../../components/class-form/class-form.component';
 import { ClassOverviewPanelComponent } from '../../components/class-overview-panel/class-overview-panel.component';
 import { ClassPersonalityTabComponent } from '../../components/class-personality-tab/class-personality-tab.component';
 import { ClassSheetsTabComponent } from '../../components/class-sheets-tab/class-sheets-tab.component';
@@ -19,8 +15,8 @@ import { ClassOverviewStore } from '../../states/class-overview.store';
 
 /**
  * Overview da turma (`/turmas/:id`, `Classes/Views/overview.php` do legado): o cabeçalho com indicadores e ações
- * (`class-overview-panel`), o botão Editar (só com permissão de editar turmas) e as abas Matriculados, Listas de
- * Presença, Avaliações, Interesses, Carômetro e Iniciação. `?aba=<chave>` abre uma aba direto.
+ * (`class-overview-panel`) e as abas Matriculados, Listas de Presença, Avaliações, Interesses, Carômetro e
+ * Iniciação. `?aba=<chave>` abre uma aba direto. Editar a turma é só pela lista de turmas.
  */
 @Component({
   selector: 'app-class-overview-page',
@@ -37,14 +33,12 @@ export class ClassOverviewPageComponent {
   readonly ui = ui;
   readonly store = inject(ClassOverviewStore);
   private readonly auth = inject(AuthStore);
-  private readonly aside = inject(AsideService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
 
   readonly id = computed(() => this.params().get('id') ?? '');
-  readonly canUpdate = computed(() => this.auth.can()('classes', 'update'));
   readonly tabs = computed(() => CLASS_OVERVIEW_TABS.filter(tab => this.auth.can()(tab.module ?? 'classes', 'view')));
   /** Aba aberta: a da URL (`?aba=`) quando existe e é permitida; senão a primeira. */
   readonly active = computed<ClassOverviewTabKey | null>(() => {
@@ -68,13 +62,5 @@ export class ClassOverviewPageComponent {
 
   select(key: ClassOverviewTabKey): void {
     void this.router.navigate([], { queryParams: { aba: key }, queryParamsHandling: 'merge', replaceUrl: true });
-  }
-
-  edit(record: CrudRow): void {
-    this.aside.open(ClassFormComponent, {
-      inputs: { config: CLASSES, record, resource: 'classes' },
-      outputs: { saved: () => void this.store.reload(this.id()) },
-      title: 'Editar turma', target: 'custom', size: EAsideCustomSize.w50, id: `classes-${this.id()}`,
-    });
   }
 }

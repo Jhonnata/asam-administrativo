@@ -1,0 +1,21 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" novalidate data-testid="class-transfer">
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <div>
+      <alg-select-box mode="floating-label" label="Selecionar Aprendiz(es) *" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true"
+                      [data]="apprentices()" field-value="id" field-text="text" name="apprentices" [(ngModel)]="apprenticeIds" data-testid="class-transfer-apprentices" />
+    </div>
+    <div>
+      <alg-select-box mode="floating-label" label="Turma *" placeholder="Procurar na base de dados" dropdown-parent="body" [filter]="true"
+                      [data]="classes()" field-value="id" field-text="text" name="class" [(ngModel)]="target" (searchTermChange)="search($event)" data-testid="class-transfer-class" />
+    </div>
+    <div>
+      <alg-select-box mode="floating-label" label="Status *" placeholder="Selecione..." dropdown-parent="body" [data]="status" field-value="id" field-text="text"
+                      name="status" [(ngModel)]="state" data-testid="class-transfer-status" />
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="class-transfer-save">{{ saving() ? 'Transferindo…' : 'Continuar' }}</button>
+  </div>
+</form>

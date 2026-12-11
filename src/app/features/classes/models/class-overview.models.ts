@@ -30,3 +30,16 @@ export const CLASS_OVERVIEW_TABS: ClassOverviewTab[] = [
   { key: 'carometro', label: 'Carômetro' },
   { key: 'initiation', label: 'Iniciação' },
 ];
+
+/**
+ * Tabelas do overview da turma (Classes/Views/overview.php), definidas localmente; as abas acrescentam ações de linha.
+ */
+
+export type Row = Record<string, any>;
+
+export interface ClassOverviewState {
+  record: ClassRecord | null;
+  error: string | null;
+  /** Muda a cada recarga, para as abas refazerem as buscas depois de uma ação (ex.: transferir). */
+  version: number;
+}

@@ -1,0 +1,28 @@
+@if (store.notice()) {<div [class]="ui.notice" role="status">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <div class="flex items-center gap-2">
+      <div class="inline-flex rounded-md border border-line overflow-hidden text-[12px]" role="group" aria-label="Situação">
+        <button type="button" class="px-3 py-1.5" [class.bg-soft]="!store.deleted()" [class.font-semibold]="!store.deleted()" (click)="store.show(false)" data-testid="show-current">Menu atual</button>
+        @if (store.permissions().delete) {
+          <button type="button" class="px-3 py-1.5 border-l border-line" [class.bg-soft]="store.deleted()" [class.font-semibold]="store.deleted()" (click)="store.show(true)" data-testid="show-deleted">Excluídos</button>
+        }
+      </div>
+      <div class="w-64"><alg-input label="Buscar título, link ou módulo" mode="floating-label" size="sm" name="search" [ngModel]="store.term()" (ngModelChange)="store.setTerm($event)" data-testid="menu-search" /></div>
+    </div>
+    @if (store.permissions().create && !store.deleted()) {
+      <button type="button" [class]="ui.btnPrimary" (click)="open(null, null)" data-testid="new"><span [innerHTML]="icons.plus | safeHtml"></span> Novo item</button>
+    }
+  </div>
+  <div [class]="ui.cardBody + ' overflow-x-auto'">
+    @if (store.loading()) {
+      <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando o menu…</div>
+    } @else if (!store.rows().length) {
+      <div [class]="ui.state">{{ store.deleted() ? 'Nenhum item excluído.' : 'Nenhum item encontrado.' }}</div>
+    } @else {
+      <app-menu-table [rows]="store.rows()" [withoutModule]="store.withoutModule()" [permissions]="store.permissions()"
+                      (add)="open(null, $event)" (edit)="open($event, null)" (remove)="remove($event)" (restore)="store.restore($event)" />
+    }
+  </div>
+</section>

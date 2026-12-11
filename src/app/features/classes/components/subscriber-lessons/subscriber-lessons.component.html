@@ -1,0 +1,19 @@
+<div [class]="ui.asideBody" data-testid="subscriber-lessons">
+  @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+  <table class="w-full border-collapse text-[12.5px]">
+    <thead><tr class="text-left text-[10.5px] uppercase tracking-[.04em] text-ink-3"><th class="py-2 pr-2">Tema</th><th class="w-28 py-2 text-center">Concluído</th><th class="w-24 py-2 text-center">Ativo</th></tr></thead>
+    <tbody>
+      @for (lesson of items(); track lesson.id) {
+        <tr class="border-t border-line">
+          <td class="py-2 pr-2 text-ink">{{ lesson.name }}</td>
+          <td class="py-2 text-center">@if (lesson.concluded) {<span class="text-teal">Sim</span>} @else {<span class="text-ink-3">Não</span>}</td>
+          <td class="py-2 text-center">
+            <input type="checkbox" class="size-4 accent-unip" [checked]="lesson.activated" [disabled]="!canEdit() || saving() === lesson.id"
+                   (change)="toggle(lesson, $any($event.target).checked)" [attr.data-testid]="'lesson-' + lesson.id" [attr.aria-label]="'Ativar ' + lesson.name" />
+          </td>
+        </tr>
+      } @empty {<tr><td colspan="3" class="py-6 text-center text-ink-3">Nenhum tema vinculado a este aprendiz.</td></tr>}
+    </tbody>
+  </table>
+</div>
+<div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Voltar</button></div>

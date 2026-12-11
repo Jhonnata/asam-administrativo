@@ -25,6 +25,12 @@ export class ConfirmService {
     return typeof answer === 'string' ? answer : null;
   }
 
+  /** Pede uma das opções; devolve `null` quando a pessoa desiste. */
+  async choose(options: ConfirmOptions & { choices: NonNullable<ConfirmOptions['choices']> }): Promise<string | null> {
+    const answer = await this.open(options);
+    return typeof answer === 'string' ? answer : null;
+  }
+
   private open(options: ConfirmOptions): Promise<boolean | string | undefined> {
     const ref = this.dialog.open<boolean | string>(ConfirmDialogComponent, { data: options, backdropClass: ['bg-black/30'] });
     return firstValueFrom(ref.closed);

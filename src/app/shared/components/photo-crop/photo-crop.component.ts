@@ -9,26 +9,7 @@ import { ui } from '../../ui/tw';
 @Component({
   selector: 'app-photo-crop',
   standalone: true,
-  template: `
-    <div class="flex flex-col items-center gap-3 rounded-lg border border-line bg-soft p-3" data-testid="photo-crop">
-      <div class="relative size-[260px] cursor-grab touch-none overflow-hidden rounded-md bg-ink/80 select-none active:cursor-grabbing"
-           (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end($event)" (pointercancel)="end($event)" (wheel)="wheel($event)">
-        @if (image(); as img) {
-          <img [src]="url()" alt="" draggable="false" class="pointer-events-none absolute left-0 top-0 max-w-none origin-top-left"
-               [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scale(' + scale() + ')'" [style.width.px]="img.naturalWidth" [style.height.px]="img.naturalHeight" />
-        }
-        <div class="pointer-events-none absolute inset-[20px] rounded-sm border-2 border-white shadow-[0_0_0_999px_rgba(0,0,0,.45)]"></div>
-      </div>
-      <label class="flex w-[260px] items-center gap-2 text-[11px] text-ink-3">
-        Zoom
-        <input type="range" class="flex-1 accent-unip" min="1" max="4" step="0.01" [value]="zoom()" (input)="setZoom(+$any($event.target).value)" data-testid="photo-zoom" />
-      </label>
-      <div class="flex gap-2">
-        <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
-        <button type="button" [class]="ui.btnPrimary" [disabled]="!image()" (click)="confirm()" data-testid="photo-crop-confirm">Usar esta foto</button>
-      </div>
-    </div>
-  `,
+  templateUrl: './photo-crop.component.html',
 })
 export class PhotoCropComponent {
   readonly ui = ui;

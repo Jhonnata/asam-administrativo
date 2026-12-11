@@ -1,0 +1,117 @@
+<div class="grid gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-chip p-1" role="tablist" aria-label="Turmas">
+      @for (item of tabs; track item.id) {
+        <button type="button" role="tab" [attr.aria-selected]="tab() === item.id" [class]="tabClass(item.id)" [title]="item.label" (click)="select(item.id)" [attr.data-testid]="'classes-tab-' + item.id">
+          <i [class]="item.icon" aria-hidden="true"></i> {{ item.label }}
+        </button>
+      }
+    </div>
+    <button type="button" [class]="ui.btnOutline" (click)="openPersonality(personalityPanel)" data-testid="classes-personality">
+      <i class="pli-download" aria-hidden="true"></i> Extrair testes de personalidade
+    </button>
+  </div>
+
+  @if (notice()) {<div class="rounded-[7px] border border-teal/30 bg-teal-pale px-3.5 py-2.5 text-[12px] text-teal" role="status" data-testid="classes-notice">{{ notice() }}</div>}
+  @if (error()) {<div [class]="ui.formError" role="alert" data-testid="classes-error">{{ error() }}</div>}
+
+  @if (pending(); as rows) {
+    <section class="grid gap-2 rounded-[10px] border border-warn/40 bg-warn-bg/40 p-3" data-testid="classes-status-pending" aria-labelledby="pending-title">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="pending-title" class="m-0 text-[13px] font-semibold text-ink">Atualização de Situação dos Aprendizes</h3>
+        <button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[11px]'" (click)="closePending()">Fechar</button>
+      </div>
+      <p class="m-0 text-[12px] text-warn"><strong>Atenção:</strong> Encontramos aprendizes sem atualização de situação, possivelmente sem contrato. Verifique os registros abaixo.</p>
+      <div class="overflow-x-auto rounded-[8px] border border-line bg-card">
+        <table class="w-full border-collapse text-[12px]">
+          <thead class="bg-soft text-left text-[11px] text-ink-3"><tr><th class="px-2 py-1.5">#</th><th class="px-2 py-1.5">ID Turma</th><th class="px-2 py-1.5">Aprendiz</th><th class="px-2 py-1.5">ID Aprendiz</th><th class="px-2 py-1.5">Turma</th><th class="px-2 py-1.5">Folha</th><th class="px-2 py-1.5">Data da chamada</th></tr></thead>
+          <tbody>
+            @for (row of rows; track $index) {
+              <tr class="border-t border-line"><td class="px-2 py-1.5">{{ $index + 1 }}</td><td class="px-2 py-1.5">{{ row['classId'] ?? '-' }}</td><td class="px-2 py-1.5">{{ row['apprenticeName'] ?? '-' }}</td>
+                <td class="px-2 py-1.5">{{ row['apprenticeId'] ?? '-' }}</td><td class="px-2 py-1.5">{{ row['className'] ?? '-' }}</td><td class="px-2 py-1.5">{{ row['sheetId'] ?? '-' }}</td><td class="px-2 py-1.5">{{ brDate(row['attendanceDate']) }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <section [class]="ui.panel">
+    <div [class]="ui.cardHead"><div><div [class]="ui.cardTitle">{{ current().title }}</div><div [class]="ui.cardSub">{{ current().text }}</div></div></div>
+    <div [class]="ui.cardBody + ' grid gap-3'">
+      @if (tab() === 'apprentices') {
+        <div class="grid gap-3 md:grid-cols-[140px_140px_minmax(0,360px)_minmax(0,1fr)]" role="search" aria-label="Filtros dos aprendizes" data-testid="classes-evolute-filters">
+          <alg-input mode="floating-label" type="number" label="Porcentagem" placeholder="Padrão: 80%" [ngModel]="average()" (ngModelChange)="setFilter({ average: $event })" data-testid="classes-evolute-average" />
+          <alg-input mode="floating-label" type="number" label="Dias" placeholder="Padrão: 2 dias" [ngModel]="days()" (ngModelChange)="setFilter({ days: $event })" data-testid="classes-evolute-days" />
+          <alg-select-box mode="floating-label" label="Turma" placeholder="Selecionar Turma..." dropdown-parent="body" [filter]="true" [data]="allClasses()" field-value="id" field-text="text"
+                          [ngModel]="upcomingClass()" (ngModelChange)="setFilter({ upcomingClass: $event })" data-testid="classes-evolute-class" />
+          <input type="search" class="self-end rounded-[7px] border border-line bg-card px-3 py-2 text-[12px]" placeholder="Pesquisar" aria-label="Pesquisar aprendizes" [ngModel]="term()" (ngModelChange)="setTerm($event)" data-testid="classes-evolute-search" />
+        </div>
+        <div class="overflow-x-auto rounded-[8px] border border-line">
+          <table class="w-full border-collapse text-[12px]" data-testid="classes-evolute-table">
+            <thead class="bg-soft text-left text-[11px] text-ink-3"><tr><th class="px-2.5 py-2">Aprendiz</th><th class="px-2.5 py-2">Turma Atual</th><th class="px-2.5 py-2">Evoluir para</th><th class="px-2.5 py-2 text-center">Porcentagem Aulas</th></tr></thead>
+            <tbody>
+              @if (loadingUpcoming()) {
+                <tr><td colspan="4" class="px-2.5 py-4 text-center text-ink-3">Carregando…</td></tr>
+              } @else {
+                @for (row of upcomingRows(); track row['apprentice_id'] + '-' + row['class_id']) {
+                  <tr class="border-t border-line">
+                    <td class="px-2.5 py-2">
+                      <div class="flex items-center gap-2">
+                        <img src="assets/apprentice/picture-upload.png" alt="" class="size-8 rounded-full object-cover" />
+                        <div class="grid min-w-0 gap-0.5">
+                          <span class="truncate font-semibold capitalize text-ink" [title]="row['name']">{{ lower(row['name']) }}</span>
+                          <span class="text-[11px] text-ink-3"><i class="pli-id-card" aria-hidden="true"></i> {{ row['cpf'] || '___.___.___-__' }}</span>
+                          <span class="h-1 w-40 overflow-hidden rounded-full bg-chip" role="progressbar" [attr.aria-valuenow]="row['average']" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Aulas: ' + row['average'] + '%'"><span class="block h-full bg-teal" [style.width.%]="row['average']"></span></span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-2.5 py-2 font-semibold text-ink">{{ row['class_name'] }}{{ row['day_of_week'] ? ' - (' + row['day_of_week'] + ')' : '' }}</td>
+                    <td class="px-2.5 py-2">{{ row['evolute_to'] || '—' }}</td>
+                    <td class="px-2.5 py-2 text-center">{{ row['average'] }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="4" class="px-2.5 py-4 text-center text-ink-3">Nenhum aprendiz próximo de evoluir.</td></tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Ações das turmas">
+          @if (canCreate()) {
+            <button type="button" [class]="ui.btnOutline" (click)="openClone()" data-testid="classes-clone"><i class="pli-duplicate-layer" aria-hidden="true"></i> Duplicar Turmas</button>
+          }
+          @if (tab() === 'initiation' && canUpdate()) {
+            <button type="button" [class]="ui.btnOutline" title="Atualizar Situação Aprendizes" [disabled]="running() === 'status'" (click)="updateStatus()" data-testid="classes-update-status">
+              <i class="pli-reload-3" [class.animate-spin]="running() === 'status'" aria-hidden="true"></i> Atualizar Situação Aprendizes
+            </button>
+            <button type="button" [class]="ui.btnOutline" title="Evoluir Aprendizes" [disabled]="running() === 'evolute'" (click)="evolute()" data-testid="classes-evolute">
+              <i [class]="running() === 'evolute' ? 'pli-reload-3 animate-spin' : 'pli-find-user'" aria-hidden="true"></i> Evoluir Aprendizes
+            </button>
+          }
+        </div>
+        @switch (tab()) {
+          @case ('initiation') { <app-crud-table [config]="config" [extraParams]="tabs[0].params" /> }
+          @case ('formation') { <app-crud-table [config]="config" [extraParams]="tabs[1].params" /> }
+          @case ('fixed') { <app-crud-table [config]="config" [extraParams]="tabs[2].params" /> }
+        }
+      }
+    </div>
+  </section>
+</div>
+
+<ng-template #personalityPanel>
+  <section class="grid content-start gap-3 p-4" data-testid="classes-personality-panel">
+    <alg-select-box mode="floating-label" label="Turma" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="allClasses()" field-value="id" field-text="text"
+                    [(ngModel)]="personalityClass" data-testid="classes-personality-class" />
+    <p class="m-0 text-[11px] text-ink-3">Serão considerados aprendizes ativos, matriculados em andamento e testes com respostas.</p>
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <div class="flex justify-end gap-2">
+      <button type="button" [class]="ui.btnOutline" (click)="closePersonality()">Cancelar</button>
+      <button type="button" [class]="ui.btnPrimary" [disabled]="running() === 'personality' || !personalityClass" (click)="personalityZip()" data-testid="classes-personality-zip">
+        {{ running() === 'personality' ? 'Gerando...' : 'Baixar ZIP' }}
+      </button>
+    </div>
+  </section>
+</ng-template>

@@ -1,21 +1,13 @@
-import { inject } from '@angular/core';
-import { Route, Router } from '@angular/router';
+import { Route } from '@angular/router';
 import { permissionGuard } from '../auth/guards/auth.guard';
 import { PageData } from '../../shared/layouts/admin/layout.types';
-import {
-  ASSESSMENTS, CERTIFICATES, CLASS_GROUPS, CLASSIFICATIONS, COURSES, DOCUMENT_CATEGORIES, LESSONS, SCHOOLS, SUBJECTS,
-} from './crud.configs';
-import {
-  CANVAS, GAMES, KNOWLEDGE_TEST_DETAIL, KNOWLEDGE_TESTS, PERSONALITY_TESTS,
-  QUESTION_DETAIL, QUESTIONS, QUIZ_DETAIL, QUIZZES,
-} from './evaluations.configs';
-import { SELECTION_PROCESS_DETAIL, SELECTION_PROCESSES, SELECTION_REGIONS } from './selection.configs';
-import { FORMS, OCCURRENCES, WORKFLOWS } from './documents.configs';
-import { ABSENCES } from './classes.configs';
-import { REPORTS } from './reports.configs';
-import { SITE_FAQS, SITE_MENU, SITE_NEWS, SITE_PAGES, SITE_PARTNERS, SITE_SLIDERS, SITE_TESTIMONIALS } from './site.configs';
-import { CrudConfig, DetailConfig } from './crud.models';
-import { ADMISSION_PROCESS_DETAIL, ADMISSION_PROCESSES, CONTRACT_DETAIL, CONTRACTS, PARTNER_DETAIL, PARTNERS, SCHOOL_DETAIL } from './partners.configs';
+import { ASSESSMENTS, CLASSIFICATIONS, LESSONS, SCHOOLS, SUBJECTS } from './configs/crud.configs';
+import { CANVAS, GAMES, QUIZ_DETAIL, QUIZZES } from './configs/evaluations.configs';
+import { FORMS, OCCURRENCES, WORKFLOWS } from './configs/documents.configs';
+import { ABSENCES } from './configs/classes.configs';
+import { SCHOOL_DETAIL } from './configs/partners.configs';
+import { SITE_FAQS, SITE_MENU, SITE_NEWS, SITE_PAGES, SITE_PARTNERS, SITE_SLIDERS, SITE_TESTIMONIALS } from './configs/site.configs';
+import { CrudConfig, DetailConfig } from './models/crud.models';
 
 /** Rota de um cadastro genérico: a tela lê o `CrudConfig` do `data` da rota. */
 export function crudRoute(path: string, config: CrudConfig, subtitle: string): Route {
@@ -37,26 +29,11 @@ export function detailRoute(path: string, config: DetailConfig, title: string): 
   };
 }
 
+/** Telas genéricas que ainda não têm um módulo próprio. */
 export const CRUD_ROUTES: Route[] = [
   crudRoute('academico/classificacoes', CLASSIFICATIONS, 'Classificações das atividades socioeducativas'),
   crudRoute('academico/atividades', SUBJECTS, 'Atividades socioeducativas que compõem os cursos'),
-  crudRoute('academico/cursos', COURSES, 'Cursos, carga horária e certificado'),
-  crudRoute('academico/grupos-de-turmas', CLASS_GROUPS, 'Grupos que reúnem as turmas de um curso'),
   crudRoute('academico/temas', LESSONS, 'Temas das aulas'),
-  crudRoute('academico/certificados', CERTIFICATES, 'Modelos de certificado dos cursos'),
-  crudRoute('academico/questoes', QUESTIONS, 'Banco de questões das avaliações'),
-  detailRoute('academico/questoes/:id', QUESTION_DETAIL, 'Questão'),
-  crudRoute('academico/avaliacoes', KNOWLEDGE_TESTS, 'Testes de conhecimento aplicados nas turmas e nos processos seletivos'),
-  detailRoute('academico/avaliacoes/:id', KNOWLEDGE_TEST_DETAIL, 'Avaliação'),
-  {
-    path: 'academico/testes-de-personalidade',
-    canActivate: [permissionGuard],
-    data: { title: 'Teste de Personalidade', subtitle: 'Testes DISC, Big Five e MBTI, o banco de questões e as mensagens de cada faixa de pontuação', module: PERSONALITY_TESTS.module } satisfies PageData,
-    loadComponent: () => import('../personality/pages/personality-page/personality-page.component').then(m => m.PersonalityPageComponent),
-  },
-  // endereços antigos das abas
-  { path: 'academico/questoes-de-personalidade', redirectTo: () => inject(Router).createUrlTree(['/academico/testes-de-personalidade'], { queryParams: { aba: 'questoes' } }) },
-  { path: 'academico/tracos-de-personalidade', redirectTo: () => inject(Router).createUrlTree(['/academico/testes-de-personalidade'], { queryParams: { aba: 'mensagens' } }) },
   crudRoute('academico/jogos', GAMES, 'Jogos educativos'),
   crudRoute('academico/quizzes', QUIZZES, 'Quizzes das turmas e dos jogos'),
   detailRoute('academico/quizzes/:id', QUIZ_DETAIL, 'Quiz'),
@@ -64,36 +41,10 @@ export const CRUD_ROUTES: Route[] = [
   crudRoute('academico/avaliacoes-gerais', ASSESSMENTS, 'Avaliações gerais do módulo acadêmico'),
   crudRoute('escolas', SCHOOLS, 'Escolas dos aprendizes'),
   detailRoute('escolas/:id', SCHOOL_DETAIL, 'Escola'),
-  crudRoute('empresas', PARTNERS, 'Empresas parceiras e seus contatos, cobranças e ocorrências'),
-  detailRoute('empresas/:id', PARTNER_DETAIL, 'Empresa'),
-  {
-    ...crudRoute('contratos', CONTRACTS, 'Contratos de aprendizagem entre aprendizes e empresas'),
-    loadComponent: () => import('../contracts/pages/contracts-page/contracts-page.component').then(m => m.ContractsPageComponent),
-  },
-  detailRoute('contratos/:id', CONTRACT_DETAIL, 'Contrato'),
-  crudRoute('processos-de-admissao', ADMISSION_PROCESSES, 'Modelos de etapas da admissão'),
-  detailRoute('processos-de-admissao/:id', ADMISSION_PROCESS_DETAIL, 'Processo de admissão'),
-  crudRoute('arquivos/categorias', DOCUMENT_CATEGORIES, 'Categorias dos documentos e quem pode vê-los'),
-  crudRoute('processos-seletivos/lista', SELECTION_PROCESSES, 'Todos os processos seletivos'),
-  crudRoute('processos-seletivos/localizacoes', SELECTION_REGIONS, 'Bairros e faixas de CEP aceitos nas inscrições'),
-  detailRoute('processos-seletivos/:id', SELECTION_PROCESS_DETAIL, 'Processo seletivo'),
   crudRoute('faltas', ABSENCES, 'Faltas dos aprendizes em todas as turmas'),
   crudRoute('fluxos-de-trabalho', WORKFLOWS, 'Fluxos que acompanham e evoluem os aprendizes das turmas'),
   crudRoute('ocorrencias', OCCURRENCES, 'Ocorrências registradas sobre os aprendizes'),
   crudRoute('formularios', FORMS, 'Formulários e documentos enviados aos aprendizes'),
-  crudRoute('relatorios', REPORTS, 'Relatórios com filtros e exportação para planilha'),
-  {
-    path: 'relatorios/:id',
-    canActivate: [permissionGuard],
-    data: { title: 'Relatório', subtitle: 'Escolha as colunas e os filtros e baixe a planilha', module: 'reports' } satisfies PageData,
-    loadComponent: () => import('../reports/pages/report-runner/report-runner.component').then(m => m.ReportRunnerComponent),
-  },
-  {
-    path: 'auditoria',
-    canActivate: [permissionGuard],
-    data: { title: 'Auditoria', subtitle: 'Histórico de alterações, com o antes e o depois de cada campo', module: 'audit' } satisfies PageData,
-    loadComponent: () => import('../audit/pages/audit-page/audit-page.component').then(m => m.AuditPageComponent),
-  },
   crudRoute('site/sliders', SITE_SLIDERS, 'Slides da página inicial'),
   crudRoute('site/menu', SITE_MENU, 'Itens do menu do site'),
   crudRoute('site/faq', SITE_FAQS, 'Perguntas frequentes do site'),

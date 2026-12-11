@@ -3,14 +3,10 @@ import { Dialog } from '@angular/cdk/dialog';
 import { AsideService, EAsideCustomSize } from '@algures/components';
 import { ConfirmService } from '../../../shared/services/confirm.service';
 import { ApiResource } from '../../../shared/services/api-resource';
-import { InterviewFormComponent } from '../../interviews/interview-form/interview-form.component';
+import { InterviewFormComponent } from '../../interviews/components/interview-form/interview-form.component';
 import { askDecision } from '../components/subscriber-decision/subscriber-decision.dialog';
-
-/** Resultado de uma ação em lote da API (`steps/{step}/approve|disapprove|add|previous`). */
-export interface BatchResult { succeeded: number; failed: number; results: { number?: string; ok: boolean; message: string }[] }
-
-/** Etapa do processo como a lista de inscritos e o perfil a usam. */
-export interface ProcessStep { step_id: number; order: number; name: string }
+import { PublicId } from '../../../core/public-id';
+import { BatchResult, ProcessStep } from '../models/subscriber-actions.models';
 
 /**
  * Ações sobre as inscrições de um processo seletivo, iguais às do "Gerenciar inscrições" do admin antigo. Cada uma
@@ -23,7 +19,7 @@ export class SubscriberActions {
   private readonly aside = inject(AsideService);
   private readonly confirm = inject(ConfirmService);
 
-  async approve(processId: number, step: ProcessStep, numbers: string[], next: ProcessStep | null, done: () => void): Promise<string | null> {
+  async approve(processId: PublicId, step: ProcessStep, numbers: string[], next: ProcessStep | null, done: () => void): Promise<string | null> {
     const decision = await askDecision(this.dialog, { mode: 'approve', stepName: step.name, numbers, nextStep: next ? { id: next.step_id, name: next.name } : null });
     if (!decision) return null;
     const result = await this.api.create<BatchResult>(`selection-processes/${processId}/steps/${step.step_id}/approve`, { enrollments: numbers, note: decision.note, next_step_id: decision.next_step_id ?? null });
@@ -31,7 +27,7 @@ export class SubscriberActions {
     return summary(result, 'aprovada', 'aprovadas');
   }
 
-  async disapprove(processId: number, step: ProcessStep, numbers: string[], done: () => void): Promise<string | null> {
+  async disapprove(processId: PublicId, step: ProcessStep, numbers: string[], done: () => void): Promise<string | null> {
     const decision = await askDecision(this.dialog, { mode: 'disapprove', stepName: step.name, numbers });
     if (!decision) return null;
     const result = await this.api.create<BatchResult>(`selection-processes/${processId}/steps/${step.step_id}/disapprove`, {
@@ -46,7 +42,7 @@ export class SubscriberActions {
   }
 
   /** Agenda uma entrevista (a mesma para todas as inscrições escolhidas) na etapa. */
-  schedule(processId: number, step: ProcessStep | null, numbers: string[], done: () => void): void {
+  schedule(processId: PublicId, step: ProcessStep | null, numbers: string[], done: () => void): void {
     this.aside.open(InterviewFormComponent, {
       inputs: { schedule: { processId, stepId: step?.step_id ?? null, enrollments: numbers, subject: step ? `Entrevista - ${step.name}` : 'Entrevista' } },
       outputs: { saved: () => done() },
@@ -55,7 +51,7 @@ export class SubscriberActions {
     });
   }
 
-  async next(processId: number, next: ProcessStep, numbers: string[], done: () => void): Promise<string | null> {
+  async next(processId: PublicId, next: ProcessStep, numbers: string[], done: () => void): Promise<string | null> {
     const many = numbers.length > 1;
     if (!await this.confirm.ask({ title: 'Enviar para a próxima etapa', message: `Colocar ${many ? `as ${numbers.length} inscrições` : `a inscrição ${numbers[0]}`} na etapa "${next.name}"?`, confirmLabel: 'Enviar' })) return null;
     const result = await this.api.create<BatchResult>(`selection-processes/${processId}/steps/${next.step_id}/add`, { enrollments: numbers });
@@ -63,16 +59,23 @@ export class SubscriberActions {
     return summary(result, 'enviada para a próxima etapa', 'enviadas para a próxima etapa');
   }
 
-  async previous(processId: number, step: ProcessStep, number: string, done: () => void): Promise<string | null> {
-    if (!await this.confirm.ask({ title: 'Voltar para a etapa', message: `A inscrição ${number} volta para "${step.name}" como aguardando, e as etapas seguintes saem do histórico. Continuar?`, confirmLabel: 'Voltar etapa', danger: true })) return null;
-    const result = await this.api.create<BatchResult>(`selection-processes/${processId}/steps/${step.step_id}/previous`, { enrollments: [number] });
+  /** "Alterar etapa do candidato": escolhe para qual das etapas anteriores a inscrição volta. */
+  async previous(processId: PublicId, options: ProcessStep[], preselected: number, number: string, done: () => void): Promise<string | null> {
+    const chosen = await this.confirm.choose({
+      title: 'Alterar etapa do candidato',
+      message: `A inscrição ${number} volta para a etapa escolhida como aguardando, e as informações das etapas seguintes são apagadas.`,
+      confirmLabel: 'Voltar etapa', danger: true,
+      choices: { label: 'Escolha a etapa', value: String(preselected), options: options.map(step => ({ value: String(step.step_id), text: `${step.order}ª · ${step.name}` })) },
+    });
+    if (!chosen) return null;
+    const result = await this.api.create<BatchResult>(`selection-processes/${processId}/steps/${chosen}/previous`, { enrollments: [number] });
     done();
     return summary(result, 'voltou para a etapa', 'voltaram para a etapa');
   }
 
-  async apprentice(processId: number, number: string, name: string, done: () => void): Promise<{ message: string; id: number } | null> {
+  async apprentice(processId: PublicId, number: string, name: string, done: () => void): Promise<{ message: string; id: PublicId } | null> {
     if (!await this.confirm.ask({ title: 'Criar aprendiz', message: `Criar o cadastro de aprendiz de ${name} com os dados da inscrição ${number}?`, confirmLabel: 'Criar aprendiz' })) return null;
-    const result = await this.api.create<{ apprentice_id: number; ra: string | null; created: boolean }>(`selection-processes/${processId}/subscribers/${number}/apprentice`, {});
+    const result = await this.api.create<{ apprentice_id: PublicId; ra: string | null; created: boolean }>(`selection-processes/${processId}/subscribers/${number}/apprentice`, {});
     done();
     return { id: result.apprentice_id, message: result.created ? `Aprendiz criado${result.ra ? ` (RA ${result.ra})` : ''}.` : 'O candidato já tinha cadastro de aprendiz: inscrição ligada a ele.' };
   }

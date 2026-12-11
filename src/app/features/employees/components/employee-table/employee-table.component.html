@@ -1,0 +1,80 @@
+<grid-table
+  [table-key]="tableKey"
+  [preferences-endpoint]="preferencesUrl"
+
+  theme="primary"
+  appearance="grid"
+  header-style="board"
+  density="compact"
+  [row-accent]="true"
+
+  [remote]="remote()"
+  [columns]="columns()"
+  [per-page]="6"
+  [show-per-page]="true"
+  [per-page-options]="[6,15, 30, 60]"
+  [show-footer]="true"
+  copyright="Copyright © 2026 ASAM"
+  [emit-row-clicked]="false"
+  no-data-text="Nenhum funcionário encontrado."
+  (itemChanged)="changed.emit('Alteração salva.')" (statusChanged)="changed.emit('Situação alterada.')">
+  <nifty-grid-column column="employee">
+    <ng-template let-row>
+      <div [class]="ui.cellMedia">
+        @if (row.photo_thumb_url) {
+          <img [src]="row.photo_thumb_url" alt="" class="size-8 rounded-full object-cover shrink-0" loading="lazy" />
+        } @else {
+          <span [class]="ui.cellAvatar">{{ initials(row.name) }}</span>
+        }
+        <div [class]="ui.cellStack"><strong
+          [title]="row.name">{{ row.name }}</strong><small>{{ row.employee_number ? 'Matrícula ' + row.employee_number : '' }}</small>
+        </div>
+      </div>
+    </ng-template>
+  </nifty-grid-column>
+  @if (!editable()) {
+    <nifty-grid-column column="department">
+      <ng-template let-row><span [class]="ui.cellPad">{{ row.department_name || '—' }}</span></ng-template>
+    </nifty-grid-column>
+    <nifty-grid-column column="designation">
+      <ng-template let-row><span [class]="ui.cellPad">{{ row.designation_name || '—' }}</span></ng-template>
+    </nifty-grid-column>
+  }
+  <nifty-grid-column column="state">
+    <ng-template let-row>
+    <span [class]="ui.cellPad">
+      @if (row.deleted_at) {
+        <span [class]="tag('r')">Excluído</span>
+      } @else if (row.activated) {
+        <span [class]="tag('g')">Ativo</span>
+      } @else {
+        <span [class]="tag('n')">Inativo</span>
+      }
+    </span>
+    </ng-template>
+  </nifty-grid-column>
+  <nifty-grid-column column="actions">
+    <ng-template let-row>
+      <div [class]="ui.rowActions">
+        @if (row.deleted_at) {
+          @if (permissions().delete) {
+            <button type="button" [class]="ui.rowAction" title="Restaurar" aria-label="Restaurar"
+                    (click)="restore.emit(row)" [innerHTML]="icons.restore | safeHtml"></button>
+          }
+        } @else {
+          <button type="button" [class]="ui.rowAction" title="Crachá" aria-label="Crachá"
+                  [disabled]="printing() === row.id" (click)="badge.emit(row)" [attr.data-testid]="'badge-' + row.id"
+                  [innerHTML]="icons.badge | safeHtml"></button>
+          @if (permissions().update) {
+            <button type="button" [class]="ui.rowAction" title="Editar" aria-label="Editar" (click)="edit.emit(row)"
+                    [innerHTML]="icons.edit | safeHtml"></button>
+          }
+          @if (permissions().delete) {
+            <button type="button" [class]="ui.rowAction" title="Excluir" aria-label="Excluir" (click)="remove.emit(row)"
+                    [innerHTML]="icons.remove | safeHtml"></button>
+          }
+        }
+      </div>
+    </ng-template>
+  </nifty-grid-column>
+</grid-table>

@@ -237,3 +237,7 @@ alg-select-box.select-compact .fc-form-floating > .fc-form-label { height: 40px 
 
 /* @algures/grid-table 0.0.5: o "soft" usa padding vertical que corta células de duas linhas; corrigido na biblioteca (a publicar). */
 .ngt-root[data-ngt-appearance="soft"] .ngt-data-cell { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* Barra do grid-table: o lado direito ocupa só o necessário e os botões em lote, à esquerda, ficam numa linha. */
+.ngt-toolbar:has(> .ngt-toolbar__slot > .pcd-grid-toolbar) > .ngt-toolbar__slot { flex: 1 1 0; min-width: 0; }
+.ngt-toolbar:has(> .ngt-toolbar__slot > .pcd-grid-toolbar) > .ngt-toolbar__slot--right { flex: 0 0 auto; flex-wrap: nowrap; }

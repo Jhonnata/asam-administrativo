@@ -4,8 +4,8 @@ import { AsideService, EAsideCustomSize } from '@algures/components';
 import { ui } from '../../../../shared/ui/tw';
 import { AuthStore } from '../../../auth/states/auth.store';
 import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
-import { CrudConfig, CrudRow } from '../../../crud/crud.models';
-import { OVERVIEW_SHEETS, sheetName } from '../../overview/class-overview.configs';
+import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { OVERVIEW_SHEETS, sheetName } from '../../configs/class-overview.configs';
 import { AttendanceSheetFormComponent } from '../attendance-sheet-form/attendance-sheet-form.component';
 import { SheetAttendanceComponent } from '../sheet-attendance/sheet-attendance.component';
 import { ClassCarometroTabComponent } from '../class-carometro-tab/class-carometro-tab.component';
@@ -20,16 +20,7 @@ const today = () => { const now = new Date(); return `${now.getFullYear()}-${Str
   selector: 'app-class-sheets-tab',
   standalone: true,
   imports: [CrudTableComponent],
-  template: `
-    <div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
-      <div [class]="ui.segTabs" role="group" aria-label="Filtro">
-        <button type="button" [class]="ui.segTab" [attr.aria-pressed]="!showAll()" (click)="showAll.set(false)">A partir de hoje</button>
-        <button type="button" [class]="ui.segTab" [attr.aria-pressed]="showAll()" (click)="showAll.set(true)" data-testid="sheets-all">Mostrar Todas</button>
-      </div>
-      @if (canUpdate()) {<button type="button" [class]="ui.btnOutline" (click)="form(null)" data-testid="sheets-new">Gerar Lista de Presença</button>}
-    </div>
-    <app-crud-table [config]="config" [pathParams]="{ id: id() }" [extraParams]="params()" />
-  `,
+  templateUrl: './class-sheets-tab.component.html',
 })
 export class ClassSheetsTabComponent {
   readonly ui = ui;

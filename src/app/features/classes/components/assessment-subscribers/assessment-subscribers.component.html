@@ -1,0 +1,41 @@
+<div [class]="ui.asideBody" data-testid="assessment-subscribers">
+  @if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
+  @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+  @if (canWrite()) {
+    <div class="flex flex-wrap items-end gap-2">
+      <div class="min-w-64 flex-1">
+        <alg-select-box mode="floating-label" label="Adicionar aprendiz(es)" placeholder="Selecione..." dropdown-parent="body" [multiple]="true" [filter]="true"
+                        [data]="missing()" field-value="id" field-text="text" name="add" [(ngModel)]="toAdd" data-testid="assessment-add-select" />
+      </div>
+      <button type="button" [class]="ui.btnOutline" [disabled]="!toAdd.length" (click)="add()" data-testid="assessment-add">Adicionar</button>
+    </div>
+  }
+  <table class="w-full border-collapse text-[12.5px]">
+    <thead>
+      <tr class="text-left text-[10.5px] uppercase tracking-[.04em] text-ink-3">
+        <th class="py-2 pr-2">Aprendiz</th>
+        @if (kind() === 'knowledge') {<th class="w-28 py-2 text-center">Concluído</th><th class="w-24 py-2 text-center">Pontuação</th>}
+        @else {<th class="w-28 py-2 text-center">Nota (até {{ maxGrade() ?? '—' }})</th>}
+        <th class="w-10"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track key(row)) {
+        <tr class="border-t border-line">
+          <td class="py-2 pr-2"><div class="font-medium text-ink">{{ person(row)['name'] }}</div><div class="text-[11px] text-ink-3">{{ person(row)['cpf'] ?? '___.___.___-__' }}</div></td>
+          @if (kind() === 'knowledge') {
+            <td class="py-2 text-center">{{ row['finished'] ? 'Sim · ' + date(row['finished_at']) : 'Não' }}</td>
+            <td class="py-2 text-center font-semibold">{{ row['score'] ?? '—' }}</td>
+          } @else {
+            <td class="py-2 text-center">
+              <input type="number" min="0" step="0.1" class="h-8 w-20 rounded-md border border-line bg-surface px-2 text-center text-[12.5px] text-ink outline-none focus:border-unip"
+                     [disabled]="!canWrite()" [ngModel]="row['grade']" (change)="grade(row, $any($event.target).value)" [attr.data-testid]="'grade-' + person(row)['id']" />
+            </td>
+          }
+          <td class="py-2 text-right">@if (canWrite()) {<button type="button" [class]="ui.btnIcon" title="Remover" (click)="remove(row)" [attr.data-testid]="'assessment-remove-' + person(row)['id']"><i class="pli-trash" aria-hidden="true"></i></button>}</td>
+        </tr>
+      } @empty {<tr><td colspan="4" class="py-6 text-center text-ink-3">{{ loading() ? 'Carregando…' : 'Nenhum aprendiz nesta avaliação.' }}</td></tr>}
+    </tbody>
+  </table>
+</div>
+<div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Voltar</button></div>

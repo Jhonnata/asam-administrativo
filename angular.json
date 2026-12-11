@@ -38,6 +38,7 @@
             "styles": [
               "src/assets/icons/line-icons/premium-line-icons.min.css",
               "src/assets/icons/solid-icons/premium-solid-icons.min.css",
+              "src/assets/icons/line-pro/style.css",
               "src/styles.css"
             ]
           },

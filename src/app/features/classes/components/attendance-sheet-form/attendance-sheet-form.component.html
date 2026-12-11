@@ -1,0 +1,36 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" novalidate data-testid="sheet-form">
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <div class="flex flex-wrap gap-5 text-[12.5px] text-ink">
+      <label class="inline-flex items-center gap-2"><input type="checkbox" class="size-4 accent-unip" name="event" [(ngModel)]="event" [disabled]="!!record()" data-testid="sheet-event" /> É evento?</label>
+      <label class="inline-flex items-center gap-2"><input type="checkbox" class="size-4 accent-unip" name="stats" [(ngModel)]="countInStats" data-testid="sheet-stats" /> Contabiliza presença no curso</label>
+    </div>
+    @if (event) {
+      <div>
+        <label [class]="ui.fieldLabel" for="sheet-title">Nome do evento *</label>
+        <input id="sheet-title" class="h-9 w-full rounded-md border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-unip" name="title" [(ngModel)]="title" maxlength="255" data-testid="sheet-title" />
+      </div>
+      <div>
+        <alg-select-box mode="floating-label" label="Atividade Socioeducativa *" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [disabled]="!!record()"
+                        [data]="classrooms()" field-value="id" field-text="text" name="classroom" [(ngModel)]="classroomId" data-testid="sheet-classroom" />
+      </div>
+    } @else {
+      <div>
+        <alg-select-box mode="floating-label" label="Selecionar Tema *" placeholder="Selecione..." dropdown-parent="body" [filter]="true"
+                        [data]="lessons()" field-value="id" field-text="text" name="lesson" [(ngModel)]="lessonKey" data-testid="sheet-lesson" />
+      </div>
+    }
+    <label class="inline-flex items-center gap-2 text-[12.5px] text-ink">
+      <input type="checkbox" class="size-4 accent-unip" name="enroll" [(ngModel)]="enroll" data-testid="sheet-enroll" />
+      {{ record() ? 'Matrícula automática dos inscritos' : 'Matricular os inscritos da turma nesta lista' }}
+    </label>
+    <div>
+      <span [class]="ui.fieldLabel">Data *</span>
+      <alg-datepicker [value]="dateOf(date)" (valueChange)="date = dayOf($event)" placeholder="dd/mm/aaaa" modal-parent="body" data-testid="sheet-date" />
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="aside.close('custom')">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="sheet-save">{{ saving() ? 'Salvando…' : 'Continuar' }}</button>
+  </div>
+</form>

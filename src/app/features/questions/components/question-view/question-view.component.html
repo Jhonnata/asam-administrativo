@@ -1,0 +1,25 @@
+<div class="grid gap-4 p-4" data-testid="question-view">
+  @for (issue of issues(); track issue) {<div class="rounded-[8px] border border-warn/40 bg-warn-bg px-3 py-2 text-[12px] text-ink" role="status" data-testid="question-issue">{{ issue }}</div>}
+  @if (open()) {
+    <p class="m-0 rounded-[8px] border border-line bg-soft/60 px-3 py-2 text-[12px] text-ink-2">Questão aberta: o aprendiz responde com texto livre, sem alternativas.</p>
+  } @else {
+    <app-crud-table [config]="alternativesConfig" [pathParams]="{ id: questionId() }" (updated)="reload()" />
+  }
+  <section class="grid gap-3 rounded-[10px] border border-line p-4" data-testid="question-preview">
+    <h4 class="m-0 text-[11px] font-semibold uppercase tracking-[.045em] text-ink-3">Preview da questão</h4>
+    <h3 class="m-0 text-[15px] font-bold text-ink">{{ question()['name'] }}</h3>
+    <app-markdown-viewer [value]="description()" testId="preview-description" />
+    @if (open()) {
+      <app-markdown-editor height="200px" placeholder="Escreva sua resposta." testId="preview-answer" />
+    } @else {
+      <ul class="m-0 grid list-none gap-2 p-0">
+        @for (item of alternatives(); track item.id) {
+          <li class="flex items-start gap-3 rounded-[8px] border border-line px-3 py-2" [attr.data-testid]="'preview-alternative-' + item.id">
+            <input class="mt-1 size-4 shrink-0 accent-unip" [type]="question()['style'] === 'checkbox' ? 'checkbox' : 'radio'" name="preview-answer" [attr.aria-label]="'Alternativa ' + (item.order ?? '')">
+            <app-markdown-viewer class="min-w-0 flex-1" [value]="item.description" />
+          </li>
+        } @empty {<li class="text-[12px] text-ink-3">Nenhuma alternativa cadastrada.</li>}
+      </ul>
+    }
+  </section>
+</div>

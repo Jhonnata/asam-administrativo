@@ -1,0 +1,355 @@
+<div class="grid grid-cols-[230px_minmax(0,1fr)] gap-3.5 max-lg:grid-cols-1" data-testid="process-subscribers">
+  <aside [class]="ui.card + ' self-start p-2.5'" aria-label="Listas de inscritos">
+    <a [class]="ui.btnOutline + ' mb-2 w-full'" [routerLink]="['/processos-seletivos', processId()]"
+       data-testid="back-to-overview"><i class="psi-left-4" aria-hidden="true"></i> Voltar</a>
+    <a [class]="ui.btnOutline + ' mb-2 w-full'" [routerLink]="['/processos-seletivos', processId(), 'agenda']"><i
+      class="pli-calendar-4" aria-hidden="true"></i> Agenda | Entrevistas</a>
+    <p [class]="caption">Triagem</p>
+    <nav class="grid gap-0.5">
+      @for (item of genderViews(); track item.id) {
+        <button type="button" [class]="navClass(isAll(item.id))" (click)="choose({ kind: 'all', gender: item.id })"
+                [attr.data-testid]="'view-all-' + (item.id ?? 'todos')">
+          <span class="flex min-w-0 items-center gap-1.5"><i [class]="genderIcon(item.id)" aria-hidden="true"></i><span
+            class="truncate">{{ item.text.replace(' · ', ' - ') }} ({{ item.count }})</span></span>
+        </button>
+      }
+    </nav>
+    <p [class]="caption + ' mt-3'">Etapas da triagem</p>
+    @for (step of steps(); track step.step_id) {
+      <div class="mb-1.5 border-b border-line pb-1.5 last:border-b-0" [attr.data-testid]="'view-step-' + step.order">
+        <div class="flex items-center gap-1.5 px-2 py-1">
+          <span class="min-w-0 flex-1 truncate text-[11px] font-bold uppercase"
+                [class]="isCurrent(step) ? 'text-unip' : 'text-ink-3'" [title]="step.name">{{ step.order }}
+            ª · {{ step.name }}</span>
+          <a class="grid size-6 place-items-center rounded text-ink-3 hover:bg-soft hover:text-unip"
+             title="Agenda da etapa" [routerLink]="['/processos-seletivos', processId(), 'agenda']"
+             [queryParams]="{ etapa: step.step_id }">
+            <i class="pli-calendar-4 text-[14px]" aria-hidden="true"></i>
+          </a>
+        </div>
+        <button type="button" [class]="navClass(isStep('waiting', step))" (click)="choose({ kind: 'waiting', step })"
+                data-testid="view-waiting">
+          <span class="flex items-center gap-1.5"><i class="pli-find-user"
+                                                     aria-hidden="true"></i> Aguardando ({{ counts()[step.step_id]?.waiting ?? '..' }}
+            )</span>
+        </button>
+        <button type="button" [class]="navClass(isStep('approved', step))" (click)="choose({ kind: 'approved', step })"
+                data-testid="view-approved">
+          <span class="flex items-center gap-1.5"><i class="pli-checked-user"
+                                                     aria-hidden="true"></i> Selecionados ({{ counts()[step.step_id]?.approved ?? '..' }}
+            )</span>
+        </button>
+        @if (isCurrent(step)) {
+          <p class="m-0 px-2 pt-0.5 text-[10px] text-ink-3">* Etapa atual da triagem</p>
+        }
+      </div>
+    }
+  </aside>
+
+  <section [class]="ui.card">
+    <div [class]="ui.cardHead">
+      <div class="min-w-0">
+        <p class="m-0 text-[11px] text-ink-3">Triagem: {{ record()['name'] }}</p>
+        <h2 class="m-0 mt-0.5 text-[15px] font-bold text-ink" data-testid="subscribers-title">{{ title() }}</h2>
+        <p class="m-0 mt-0.5 text-[11px] uppercase tracking-[.03em] text-ink-3">{{ subtitle() }}</p>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div [class]="ui.formError + ' mx-[18px] mt-2'" role="alert">{{ error() }}</div>
+    }
+    @if (notice()) {
+      <div [class]="ui.notice + ' mx-[18px] mt-2 mb-0'" role="status" data-testid="subscribers-notice">{{ notice() }}
+      </div>
+    }
+
+    <div [class]="ui.cardBodyGrid + ' ' + rowHeight" data-testid="subscribers-table">
+      @for (key of [gridKey()]; track key) {
+        <grid-table
+
+
+          #grid
+          table-key="admin-selection-enrollments-v5"
+          comments-append-to="body"
+          [row-details]="comments()"
+          resizable-columns="true"
+          theme="brand"
+          header-style="board"
+          appearance="bordered"
+          // header-style="muted"
+          density="compact"
+          primary-key="number"
+          [data-source]="source"
+          [columns]="columns()"
+          [show-footer]="true" copyright="Copyright © 2026 ASAM"
+          [per-page]="7"
+          [show-per-page]="true"
+          [per-page-options]="[5,7,10, 25, 50, 100]"
+          [no-data-text]="emptyText()">
+
+          <div toolbar-left class="pcd-grid-toolbar flex flex-wrap items-center gap-2">
+            @if (view().kind === 'all') {
+              <alg-select-box class="w-56 select-compact" mode="floating-label" label="Quem ver" [allow-clear]="false"
+                              name="scope" [data]="scopes" field-value="id" field-text="text" [ngModel]="scope()"
+                              (ngModelChange)="setScope($event)" data-testid="subscribers-scope" />
+            }
+            @if (selectable()) {
+              <label class="flex items-center gap-1.5 text-[11.5px] text-ink-2"><input type="checkbox"
+                                                                                       class="size-3.5 accent-unip"
+                                                                                       [checked]="allChecked()"
+                                                                                       [indeterminate]="someChecked()"
+                                                                                       (change)="toggleAll()"
+                                                                                       data-testid="check-all" /> Marcar
+                todos ({{ selected().size }})</label>
+            }
+            @if (stepView(); as step) {
+              @if (open() && canDecide()) {
+                @if (view().kind === 'waiting') {
+                  <button type="button" [class]="ui.btnPrimary" [disabled]="!selected().size"
+                          (click)="scheduleSelected(step)" data-testid="bulk-schedule"><i class="pli-calendar-4"
+                                                                                          aria-hidden="true"></i>
+                    Agendar Entrevista | Etapa {{ step.order }}
+                  </button>
+                  <button type="button" [class]="ui.btnPrimary + ' bg-teal! border-teal!'" [disabled]="!selected().size"
+                          (click)="approveSelected(step)" data-testid="bulk-approve"><i class="pli-yes"
+                                                                                        aria-hidden="true"></i>
+                    Selecionar Candidato | Etapa {{ step.order }}
+                  </button>
+                } @else if (nextOf(step); as next) {
+                  <button type="button" [class]="ui.btnPrimary" [disabled]="!selected().size"
+                          (click)="nextSelected(next)" data-testid="bulk-next"><i class="pli-next"
+                                                                                  aria-hidden="true"></i> Enviar para
+                    Próxima Etapa
+                  </button>
+                }
+              }
+            }
+          </div>
+          <div toolbar-right class="pcd-grid-toolbar flex items-center gap-2">
+            <button type="button" [class]="ui.btnOutline" [disabled]="exporting()" (click)="export('xlsx')"
+                    data-testid="subscribers-xlsx"><i class="pli-file-excel"
+                                                      aria-hidden="true"></i> {{ exporting() === 'xlsx' ? 'Gerando…' : 'Excel' }}
+            </button>
+            <button type="button" [class]="ui.btnOutline" [disabled]="exporting()" (click)="export('pdf')"
+                    data-testid="subscribers-pdf"><i class="pli-file"
+                                                     aria-hidden="true"></i> {{ exporting() === 'pdf' ? 'Gerando…' : 'PDF' }}
+            </button>
+          </div>
+          <nifty-grid-column column="check">
+            <ng-template let-row>
+              <span class="flex justify-center"><input type="checkbox" class="size-3.5 accent-unip"
+                                                       [checked]="selected().has(row.number)"
+                                                       (change)="toggle(row.number)"
+                                                       [attr.aria-label]="'Escolher ' + row.applicant.name"
+                                                       data-testid="check-row" /></span>
+            </ng-template>
+          </nifty-grid-column>
+          <nifty-grid-column column="name">
+            <ng-template let-row>
+              <div class="flex min-w-0 flex-1 items-start gap-2 px-2 text-left"
+                   [attr.data-testid]="'subscriber-' + row.number">
+                <div class="flex min-w-0 flex-1 flex-col leading-[1.35]">
+                  <button type="button"
+                          class="max-w-full cursor-pointer truncate border-0 bg-transparent p-0 text-left font-[inherit] text-[12px] font-semibold text-ink hover:text-unip hover:underline"
+                          [title]="row.applicant.name" (click)="profile(row)"
+                          data-testid="row-name">{{ row.applicant.social_name || row.applicant.name }}
+                  </button>
+                  <small class="truncate text-[10.5px] text-ink-3"><i class="pli-identification-badge"
+                                                                      aria-hidden="true"></i> {{ row.applicant.email || '@sem_email' }}</small>
+                  <small class="truncate text-[10.5px] text-ink-3"><i class="pli-identification-badge"
+                                                                      aria-hidden="true"></i> {{ row.applicant.cpf || '___.___.___-__' }}</small>
+                </div>
+                <div class="flex shrink-0 gap-px">
+                  @if (row.interviews.opened.length) {
+                    <button type="button" [class]="badge + ' bg-[#a94fbf]'" title="Entrevistas Abertas"
+                            aria-label="Entrevistas Abertas" (click)="openInterviews(row, 'opened', interviewsPanel)" data-testid="row-interviews-open"><i
+                      class="pli-calendar-4" aria-hidden="true"></i></button>
+                  }
+                  @if (row.interviews.finished.length) {
+                    <button type="button" [class]="badge + ' bg-[#25b3a3]'" title="Entrevistas Finalizadas"
+                            aria-label="Entrevistas Finalizadas" (click)="openInterviews(row, 'finished', interviewsPanel)"
+                            data-testid="row-interviews-done"><i class="pli-calendar-4" aria-hidden="true"></i></button>
+                  }
+                  @for (test of row.knowledge_tests; track test.subscriber_uuid) {
+                    <button type="button"
+                            [class]="badge + ' w-auto! gap-1 border! border-line! bg-card px-1 text-ink-2!'"
+                            title="Teste de Conhecimento" (click)="profile(row)"><i class="pli-student-hat-2"
+                                                                                    aria-hidden="true"></i><small
+                      class="text-[9px]">{{ (test.score ?? 0).toFixed(1) }}pts</small></button>
+                  }
+                  @for (test of finishedPersonality(row); track test.uuid) {
+                    <button type="button"
+                            [class]="badge + (test.type === 'BigFive' ? ' bg-[#e0487f]' : ' bg-[#a94fbf]')"
+                            title="Teste de Personalidade" aria-label="Teste de Personalidade" (click)="profile(row)"><i
+                      class="pli-bookmark" aria-hidden="true"></i></button>
+                  }
+                </div>
+              </div>
+            </ng-template>
+          </nifty-grid-column>
+          <nifty-grid-column column="cpf">
+            <ng-template let-row>
+              <span class="flex w-full items-center justify-center gap-0.5 px-1 text-[11px] text-ink-2">
+                {{ row.applicant.cpf || '—' }}
+                @if (row.applicant.cpf) {<app-copy-button [value]="row.applicant.cpf" label="CPF" />}
+              </span>
+            </ng-template>
+          </nifty-grid-column>
+          <nifty-grid-column column="gender">
+            <ng-template let-row><span class="w-full px-1 text-center text-[10.5px] text-ink-2"
+                                       data-testid="cell-gender">{{ genderLabel(row.gender) }}</span></ng-template>
+          </nifty-grid-column>
+          <nifty-grid-column column="birthdate">
+            <ng-template let-row><span class="w-full px-1 text-center text-[11px] text-ink-2"
+                                       data-testid="cell-birthdate">{{ date(row.birthdate) }}</span></ng-template>
+          </nifty-grid-column>
+          <nifty-grid-column column="number">
+            <ng-template let-row>
+              <span class="flex w-full items-center justify-center gap-0.5 px-1 text-[11px] text-ink">
+                <strong>{{ row.number }}</strong>
+                <app-copy-button [value]="row.number" label="nº de inscrição" />
+              </span>
+            </ng-template>
+          </nifty-grid-column>
+          <nifty-grid-column column="enrolled_at">
+            <ng-template let-row><span
+              class="flex w-full flex-col items-center leading-tight text-ink-2"><span>{{ date(row.enrolled_at) }}</span><small
+              class="text-[10px] text-ink-3">{{ time(row.enrolled_at) }}</small></span></ng-template>
+          </nifty-grid-column>
+          <nifty-grid-column column="actions">
+            <ng-template let-row>
+              <div class="flex w-full items-center justify-center">
+                @if (view().kind === 'all') {
+                  <button type="button"
+                          [class]="ui.rowAction + (disapproved(row) ? ' text-bad!' : completed(row) ? ' text-ok!' : '')"
+                          title="Ver Informações" aria-label="Ver Informações" (click)="profile(row)"
+                          data-testid="row-info"><i
+                    [class]="disapproved(row) ? 'psi-close' : completed(row) ? 'psi-yes' : 'pli-information'"
+                    aria-hidden="true"></i></button>
+                } @else {
+                  <button type="button"
+                          [class]="ui.rowAction + (view().kind === 'waiting' && disapproved(row) ? ' text-bad!' : '')"
+                          title="Ver Informações" aria-label="Ver Informações" (click)="profile(row)"
+                          data-testid="row-info"><i
+                    [class]="view().kind === 'waiting' && disapproved(row) ? 'psi-close' : 'pli-information'"
+                    aria-hidden="true"></i></button>
+                }
+                @if (stepView(); as step) {
+                  @if (view().kind === 'waiting' && open() && canDecide()) {
+                    <button type="button" [class]="ui.rowAction" title="Agendar" aria-label="Agendar"
+                            (click)="scheduleOne(step, row)" data-testid="row-schedule"><i class="pli-calendar-4"
+                                                                                           aria-hidden="true"></i>
+                    </button>
+                    <button type="button" [class]="ui.rowAction" title="Aprovar" aria-label="Aprovar"
+                            (click)="approveOne(step, row)" data-testid="row-approve"><i class="pli-yes"
+                                                                                         aria-hidden="true"></i>
+                    </button>
+                    <button type="button" [class]="ui.rowAction" title="Reprovar" aria-label="Reprovar"
+                            (click)="disapproveOne(step, row)" data-testid="row-disapprove"><i class="pli-close"
+                                                                                               aria-hidden="true"></i>
+                    </button>
+                  }
+                }
+                @if (row.other_processes.length) {
+                  <button type="button" [class]="ui.rowAction" title="Ver Processos" aria-label="Ver Processos"
+                          (click)="openProcesses(row, processesPanel)" data-testid="row-processes"><i
+                    class="pli-student-hat-2" aria-hidden="true"></i></button>
+                }
+                @if (stepView(); as step) {
+                  @if (view().kind === 'approved') {
+                    @if (open() && canDecide() && !row.apprentice_id) {
+                      <button type="button" [class]="ui.rowAction" title="Etapa Anterior" aria-label="Etapa Anterior"
+                              (click)="previousOne(step, row)" data-testid="row-previous"><i class="pli-previous"
+                                                                                             aria-hidden="true"></i>
+                      </button>
+                    }
+                    @if (nextOf(step); as next) {
+                      @if (open() && canDecide()) {
+                        <button type="button" [class]="ui.rowAction" title="Próxima Etapa" aria-label="Próxima Etapa"
+                                (click)="nextOne(next, row)" data-testid="row-next"><i class="pli-next"
+                                                                                       aria-hidden="true"></i></button>
+                      }
+                    } @else {
+                      @if (open() && canDecide()) {
+                        <button type="button" [class]="ui.rowAction + (row.status === 'approved' ? ' text-teal!' : '')"
+                                title="Aprovar (envia e-mail)" aria-label="Aprovar (envia e-mail)"
+                                (click)="approveOne(step, row)" data-testid="row-approve"><i
+                          [class]="row.status === 'approved' ? 'psi-yes' : 'pli-yes'" aria-hidden="true"></i></button>
+                      }
+                      @if (row.apprentice_id) {
+                        <a [class]="ui.rowAction + ' text-teal!'" title="Ver Aprendiz" aria-label="Ver Aprendiz"
+                           [routerLink]="['/aprendizes', row.apprentice_id]" data-testid="row-apprentice-view"><i
+                          class="psi-add-user" aria-hidden="true"></i></a>
+                      } @else if (canDecide()) {
+                        <button type="button" [class]="ui.rowAction" title="Criar Aprendiz" aria-label="Criar Aprendiz"
+                                (click)="apprentice(row)" data-testid="row-apprentice"><i class="pli-add-user"
+                                                                                          aria-hidden="true"></i>
+                        </button>
+                      }
+                    }
+                  }
+                }
+                @if (view().kind !== 'approved' && whatsapp(row); as link) {
+                  <a [class]="ui.rowAction + ' hover:text-teal!'" title="WhatsApp" aria-label="WhatsApp" [href]="link"
+                     target="_blank" rel="noopener" data-testid="row-whatsapp">
+                    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"
+                         aria-hidden="true">
+                      <path d="M3 21l1.7-5A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4-1z" />
+                      <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 01-1.8-1.8l.8-1-1-2z" />
+                    </svg>
+                  </a>
+                }
+                @if (view().kind === 'all') {
+                  <button type="button" [class]="ui.rowAction" title="Visualizar" aria-label="Visualizar"
+                          (click)="openPerson(row, personPanel)" data-testid="row-view"><i class="pli-eye"
+                                                                                           aria-hidden="true"></i>
+                  </button>
+                }
+              </div>
+            </ng-template>
+          </nifty-grid-column>
+        </grid-table>
+      }
+    </div>
+  </section>
+</div>
+
+<ng-template #interviewsPanel>
+  <div data-testid="interviews-panel">
+    @if (interviewsOf(); as chosen) {
+      <app-subscriber-interviews [interviews]="chosen.row.interviews[chosen.kind]" [attended]="chosen.kind === 'finished'" [activities]="interviewActivities()" />
+    }
+  </div>
+</ng-template>
+
+<ng-template #personPanel>
+  <div class="p-4" data-testid="person-panel">
+    @if (person(); as details) {
+      <app-applicant-details [person]="details" />
+    } @else if (error()) {
+      <div [class]="ui.formError" role="alert">{{ error() }}</div>
+    } @else {
+      <div [class]="ui.empty">Carregando…</div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #processesPanel>
+  <ul class="m-0 grid list-none gap-2 p-4" data-testid="processes-panel">
+    @for (process of processesOf()?.other_processes ?? []; track process.id) {
+      <li class="flex gap-2.5 rounded-md border border-line p-3 text-[12px]">
+        <i [class]="process.status === 'approved' ? 'psi-yes text-ok' : 'pli-information text-ink-3'"
+           aria-hidden="true"></i>
+        <div class="grid gap-0.5">
+          <small class="text-[10.5px] uppercase text-ink-3">Processo seletivo</small>
+          <strong class="text-ink">{{ process.name }}</strong>
+          <span class="text-ink-2">Etapa: {{ process.step_name || '—' }}</span>
+          <span class="text-ink-2">Data do processo: {{ date(process.started_at) }}à {{ date(process.ended_at) }}</span>
+          @if (process.status === 'approved') {
+            <span class="text-ink-3">Selecionado em {{ date(process.approved_at) }}</span>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</ng-template>

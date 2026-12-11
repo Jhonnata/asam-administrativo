@@ -1,0 +1,33 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert" data-testid="personality-trait-error">{{ error() }}</div>}
+    <div>
+      <alg-select-box mode="floating-label" label="Tipo da Mensagem *" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="traits" field-value="id" field-text="text"
+                      name="trait" [(ngModel)]="trait" (ngModelChange)="clear('trait')" data-testid="field-trait" />
+      @if (errors()['trait']) {<div [class]="ui.fieldError">{{ errors()['trait'] }}</div>}
+    </div>
+    <div>
+      <span class="mb-1 block text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3">Pontuação <small class="normal-case tracking-normal text-unip">(mostra a mensagem quando estiver entre esses valores)</small></span>
+      <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2">
+        <div>
+          <alg-input mode="floating-label" label="Valor Mínimo *" name="min_score" inputmode="numeric" placeholder="Valor Mínimo" [(ngModel)]="min" (ngModelChange)="clear('min_score')" data-testid="field-min_score" />
+          @if (errors()['min_score']) {<div [class]="ui.fieldError">{{ errors()['min_score'] }}</div>}
+        </div>
+        <span class="pt-3 text-[12px] text-ink-3">Até</span>
+        <div>
+          <alg-input mode="floating-label" label="Valor Máximo *" name="max_score" inputmode="numeric" placeholder="Valor Máximo" [(ngModel)]="max" (ngModelChange)="clear('max_score')" data-testid="field-max_score" />
+          @if (errors()['max_score']) {<div [class]="ui.fieldError">{{ errors()['max_score'] }}</div>}
+        </div>
+      </div>
+    </div>
+    <div>
+      <app-floating-textarea label="Mensagem *" name="message" [rows]="7" [(ngModel)]="message" (ngModelChange)="clear('message')" data-testid="field-message" />
+      @if (errors()['message']) {<div [class]="ui.fieldError">{{ errors()['message'] }}</div>}
+    </div>
+    @if (record()) {<alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="activated" data-testid="field-activated" />}
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

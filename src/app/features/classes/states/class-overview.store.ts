@@ -3,13 +3,7 @@ import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { apiErrorMessage } from '../../../core/api-error';
 import { ApiResource } from '../../../shared/services/api-resource';
 import { ClassRecord } from '../models/class-overview.models';
-
-interface ClassOverviewState {
-  record: ClassRecord | null;
-  error: string | null;
-  /** Muda a cada recarga, para as abas refazerem as buscas depois de uma ação (ex.: transferir). */
-  version: number;
-}
+import { ClassOverviewState } from '../models/class-overview.models';
 
 /** Estado da página de overview da turma: o registro da turma (`GET classes/{id}`). */
 export const ClassOverviewStore = signalStore(

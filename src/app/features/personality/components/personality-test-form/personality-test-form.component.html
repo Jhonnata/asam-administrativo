@@ -1,0 +1,47 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert" data-testid="personality-test-error">{{ error() }}</div>}
+    <div [class]="record() ? 'grid gap-4' : 'grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-5 max-lg:grid-cols-1'">
+      <div class="grid gap-4">
+        <div>
+          <alg-input mode="floating-label" label="Título *" name="name" maxlength="255" autocomplete="off" placeholder="Ex.: Teste de Personalidade DISC"
+                     [(ngModel)]="name" (ngModelChange)="clear('name')" data-testid="field-name" />
+          @if (errors()['name']) {<div [class]="ui.fieldError">{{ errors()['name'] }}</div>}
+        </div>
+        <div>
+          <alg-select-box mode="floating-label" label="Tipo do Teste *" placeholder="Selecione..." dropdown-parent="body" [data]="types" field-value="id" field-text="text"
+                          name="type" [(ngModel)]="type" (ngModelChange)="changeType()" data-testid="field-type" />
+          @if (errors()['type']) {<div [class]="ui.fieldError">{{ errors()['type'] }}</div>}
+        </div>
+        <app-floating-textarea label="Descrição" name="description" [rows]="3" [(ngModel)]="description" data-testid="field-description" />
+        @if (record()) {
+          <alg-toggle-switch label="Publicado" name="published" [(ngModel)]="published" data-testid="field-published" />
+          <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="activated" data-testid="field-activated" />
+        }
+      </div>
+      @if (!record()) {
+        <section class="grid gap-3 rounded-[10px] border border-line p-3" data-testid="personality-test-questions">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="m-0 text-[12.5px] font-bold">Questões</h3>
+            <button type="button" [class]="ui.btnOutline + ' min-h-8 px-3 text-[11px]'" (click)="addQuestion()" data-testid="add-test-question"><i class="pli-add" aria-hidden="true"></i> Adicionar Questão</button>
+          </div>
+          @if (errors()['questions']) {<div [class]="ui.fieldError" data-testid="questions-error">{{ errors()['questions'] }}</div>}
+          <ol class="m-0 grid list-none gap-2 p-0">
+            @for (item of questions(); track item.key; let index = $index) {
+              <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2" [attr.data-testid]="'test-question-' + (index + 1)">
+                <span class="w-6 text-right text-[12px] text-ink-3">{{ index + 1 }} -</span>
+                <alg-select-box mode="floating-label" label="Questão" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="options()" field-value="id" field-text="text"
+                                [name]="'question' + item.key" [(ngModel)]="item.questionId" (ngModelChange)="clear('questions')" [attr.data-testid]="'test-question-select-' + (index + 1)" />
+                <button type="button" [class]="ui.rowAction" title="Remover questão" [attr.aria-label]="'Remover questão ' + (index + 1)" (click)="removeQuestion(index)"><i class="pli-trash" aria-hidden="true"></i></button>
+              </li>
+            } @empty {<li class="text-[12px] text-ink-3">Nenhuma questão adicionada.</li>}
+          </ol>
+        </section>
+      }
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : record() ? 'Salvar' : 'Salvar Teste' }}</button>
+  </div>
+</form>

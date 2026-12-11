@@ -11,20 +11,20 @@
                 [emit-row-clicked]="false" no-data-text="Nenhum aprendiz encontrado.">
       <nifty-grid-column column="cpf"><ng-template let-row><span class="px-2">{{ formatCpf(row.cpf) }}</span></ng-template></nifty-grid-column>
       <nifty-grid-column column="status"><ng-template let-row><span [class]="tag(row.cadastralOpen ? 'g' : 'n')">{{ row.cadastralOpen ? 'Aberta' : 'Fechada' }}</span></ng-template></nifty-grid-column>
-      <nifty-grid-column column="actions"><ng-template let-row><div class="flex justify-center gap-1.5"><button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[10.5px]'" (click)="toggle(row)">{{ row.cadastralOpen ? 'Fechar' : 'Abrir' }}</button><button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[10.5px]'" (click)="history(row)">Histórico</button></div></ng-template></nifty-grid-column>
+      <nifty-grid-column column="actions"><ng-template let-row><div class="flex justify-center gap-1.5"><button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[10.5px]'" (click)="toggle(row)">{{ row.cadastralOpen ? 'Fechar' : 'Abrir' }}</button><button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[10.5px]'" (click)="store.open(row)">Histórico</button></div></ng-template></nifty-grid-column>
     </grid-table>
   </div>
 </section>
 
-@if (selected()) {
-  <div class="fixed inset-0 z-[240] bg-slate-950/35" (click)="selected.set(null)">
+@if (store.selected()) {
+  <div class="fixed inset-0 z-[240] bg-slate-950/35" (click)="store.close()">
     <aside class="absolute inset-y-0 right-0 flex w-[min(620px,94vw)] flex-col border-l border-line bg-card shadow-2xl" (click)="$event.stopPropagation()">
-      <header class="flex items-start justify-between border-b border-line px-5 py-4"><div><p class="m-0 text-[10px] font-bold uppercase tracking-[.08em] text-unip">Atualização cadastral</p><h2 class="mt-1 mb-0 text-[16px] font-bold">Histórico de {{ selected()?.name }}</h2></div><button type="button" [class]="ui.btnIcon" (click)="selected.set(null)">×</button></header>
+      <header class="flex items-start justify-between border-b border-line px-5 py-4"><div><p class="m-0 text-[10px] font-bold uppercase tracking-[.08em] text-unip">Atualização cadastral</p><h2 class="mt-1 mb-0 text-[16px] font-bold">Histórico de {{ store.selected()?.name }}</h2></div><button type="button" [class]="ui.btnIcon" (click)="store.close()">×</button></header>
       <div class="flex-1 overflow-y-auto p-5">
-        @if (loadingHistory()) { <div [class]="ui.state"><span [class]="ui.spinner"></span>Carregando…</div> }
-        @else if (historyItems().length) {
+        @if (store.loadingHistory()) { <div [class]="ui.state"><span [class]="ui.spinner"></span>Carregando…</div> }
+        @else if (store.history().length) {
           <ol class="m-0 list-none space-y-2 p-0">
-            @for (item of historyItems(); track item.id ?? $index) {
+            @for (item of store.history(); track item.id ?? $index) {
               <li class="rounded-lg border border-line p-3"><div class="flex items-center justify-between gap-2"><span [class]="tag(historyTone(item.status))">{{ historyLabel(item.status) }}</span><small class="text-[10px] text-ink-3">{{ item.createdAt || '—' }}</small></div>@if (item.justification) { <p class="mt-2 mb-0 text-[11px] text-ink-2">{{ item.justification }}</p> } @if (item.status === 'PENDING') { <div class="mt-3 flex gap-2"><button type="button" [class]="ui.btnPrimary + ' min-h-7 px-2 text-[10.5px]'" (click)="decide(item, 'APPROVED')">Gravar alterações</button><button type="button" [class]="ui.btnOutline + ' min-h-7 px-2 text-[10.5px]'" (click)="decide(item, 'REJECTED')">Rejeitar</button></div> } @else if (item.status === 'APPROVED' || item.status === 'REJECTED') { <button type="button" [class]="ui.btnOutline + ' mt-3 min-h-7 px-2 text-[10.5px]'" (click)="decide(item, 'REOPENED')">Reabrir</button> }</li>
             }
           </ol>

@@ -1,0 +1,14 @@
+@if (event(); as ev) {
+  <span class="iv-card" [style.--iv-color]="ev.data?.color" [attr.data-testid]="'iv-' + ev.id">
+    <span class="iv-name"><svg class="iv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>{{ ev.title }}</span>
+    <span class="iv-line">@if (ev.data?.cpf) {<svg class="iv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h5M7 14h3"/></svg>{{ ev.data?.cpf }}<i class="iv-sep"></i>}<svg class="iv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/></svg><b>{{ ev.data?.time }}</b></span>
+    <span class="iv-line">@if (ev.data?.createdBy) {<span class="iv-by" title="Criado por"><svg class="iv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6 19c1-3 4-4 6-4s5 1 6 4"/></svg>{{ ev.data?.createdBy }}</span>}@if (ev.data?.updatedBy) {<span class="iv-by" title="Editado por"><svg class="iv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>{{ ev.data?.updatedBy }}</span>}</span>
+    @if (ev.data?.stepApproved) {<span class="iv-approved">Etapa aprovada</span>}
+  </span>
+} @else {
+  <span class="iv-card" style="--iv-color:#a83fb9">
+    <span class="iv-name">Nome pessoa</span>
+    <span class="iv-line">000.000.000-00</span>
+    <span class="iv-line"><b>--:--</b></span>
+  </span>
+}

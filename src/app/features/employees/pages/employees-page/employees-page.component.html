@@ -1,0 +1,20 @@
+@if (store.notice()) {<div [class]="ui.notice" role="status">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <app-status-filter [value]="store.status()" (valueChange)="store.setStatus($event)" [show-deleted]="store.permissions().delete" />
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="w-52"><alg-select-box label="Departamento" mode="floating-label" class="select-compact" name="department" [data]="store.departments()" field-value="id" field-text="name" [ngModel]="store.department()" (ngModelChange)="store.setDepartment($event)" [filter]="true" dropdown-parent="body" /></div>
+      <div class="w-52"><alg-select-box label="Profissão" mode="floating-label" class="select-compact" name="designation" [data]="store.designations()" field-value="id" field-text="name" [ngModel]="store.designation()" (ngModelChange)="store.setDesignation($event)" [filter]="true" dropdown-parent="body" /></div>
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.exporting()" (click)="store.export('xlsx')" data-testid="export-xlsx" title="Baixar em Excel com todos os registros do filtro">{{ store.exporting() === 'xlsx' ? 'Gerando…' : 'Excel' }}</button>
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.exporting()" (click)="store.export('pdf')" data-testid="export-pdf" title="Imprimir ou salvar em PDF com todos os registros do filtro">{{ store.exporting() === 'pdf' ? 'Gerando…' : 'PDF' }}</button>
+      @if (store.permissions().create) {
+        <button type="button" [class]="ui.btnPrimary" (click)="open(null)" data-testid="new"><span [innerHTML]="icons.plus | safeHtml"></span> Novo funcionário</button>
+      }
+    </div>
+  </div>
+  <div [class]="ui.cardBodyGrid">
+    <app-employee-table [columns]="store.columns()" [remote]="remote" [permissions]="store.permissions()" [editable]="store.editable()" [printing]="store.printing()"
+                        (edit)="open($event)" (remove)="remove($event)" (restore)="store.restore($event)" (badge)="store.badge($event)" (changed)="store.flash($event)" />
+  </div>
+</section>

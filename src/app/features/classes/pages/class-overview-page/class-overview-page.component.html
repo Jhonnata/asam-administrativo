@@ -2,9 +2,6 @@
   <a class="back" routerLink="/turmas">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6" /></svg>Voltar
   </a>
-  @if (store.record() && canUpdate()) {
-    <button type="button" [class]="ui.btnOutline" (click)="edit(store.record()!)" data-testid="detail-edit">Editar</button>
-  }
 </div>
 
 @if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}

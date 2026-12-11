@@ -16,15 +16,7 @@ export function statusParams(status: StatusFilter): Record<string, string> {
 @Component({
   selector: 'app-status-filter',
   standalone: true,
-  template: `
-    <div [class]="ui.tabs" role="group" aria-label="Situação">
-      @for (option of options; track option.value) {
-        @if (option.value !== 'deleted' || showDeleted()) {
-          <button type="button" [class]="ui.tab" [attr.aria-pressed]="value() === option.value" (click)="value.set(option.value)">{{ option.label }}</button>
-        }
-      }
-    </div>
-  `,
+  templateUrl: './status-filter.component.html',
 })
 export class StatusFilterComponent {
   readonly ui = ui;

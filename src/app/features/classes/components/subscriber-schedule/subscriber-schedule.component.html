@@ -1,0 +1,11 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="subscriber-schedule">
+  <div [class]="ui.asideBody">
+    @if (field() === 'class_time') {
+      <alg-input mode="floating-label" label="Informe o Horário" placeholder="ex.: 08:00" name="value" [(ngModel)]="value" data-testid="subscriber-schedule-input" />
+    } @else {
+      <alg-select-box mode="floating-label" label="Carga do contrato" dropdown-parent="body" [data]="workloads" field-value="id" field-text="text" name="value" [(ngModel)]="value" data-testid="subscriber-schedule-select" />
+    }
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+  </div>
+  <div [class]="ui.asideFooter"><button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="subscriber-schedule-save">{{ saving() ? 'Salvando…' : 'Salvar' }}</button></div>
+</form>

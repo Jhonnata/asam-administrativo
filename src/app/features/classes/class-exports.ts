@@ -1,10 +1,8 @@
-import { CrudRow } from '../crud/crud.models';
+import { CrudRow } from '../crud/models/crud.models';
 import { save, zip } from '../../shared/utils/table-export';
 import { PdfLine, textPdf } from '../../shared/utils/text-pdf';
 import { PublicId } from '../../core/public-id';
-
-type Row = Record<string, any>;
-type Get = <T>(path: string, params?: Record<string, string | number>) => Promise<T>;
+import { Row, Get } from './models/class-exports.models';
 
 const safeName = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'turma';
 const csvCell = (value: unknown) => `"${String(value ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;

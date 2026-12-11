@@ -1,0 +1,8 @@
+<button type="button"
+        class="inline-grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded border-0 bg-transparent p-0 font-[inherit] text-[11px] hover:bg-chip hover:text-unip"
+        [class]="copied() ? 'text-teal' : 'text-ink-3'"
+        [title]="copied() ? 'Copiado!' : 'Copiar ' + label()"
+        [attr.aria-label]="copied() ? label() + ' copiado' : 'Copiar ' + label()"
+        (click)="copy($event)" data-testid="copy-value">
+  <i [class]="copied() ? 'pli-yes' : 'pli-file-copy'" aria-hidden="true"></i>
+</button>

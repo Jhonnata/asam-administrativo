@@ -1,0 +1,52 @@
+@if (store.notice()) {<div [class]="ui.notice" role="status">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<div class="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-4 max-lg:grid-cols-1">
+  <app-user-picker [users]="store.users()" [search]="store.search()" [loading]="store.loadingUsers()" [selectedId]="store.selected()?.id ?? null"
+                   (searchChange)="store.setSearch($event)" (pick)="select($event)" />
+
+  <section aria-label="Permissões" class="min-w-0">
+    @if (store.selected(); as user) {
+      <div [class]="ui.card + ' mb-4'">
+        <div class="flex flex-wrap items-center gap-4 p-5 max-md:p-4">
+          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-unip-light text-[15px] font-bold text-unip">{{ initials(user.name || user.email) }}</span>
+          <div class="min-w-0 flex-1">
+            <h2 class="m-0 truncate text-[15px] font-bold text-ink">{{ user.name || user.email }}</h2>
+            <p class="m-0 mt-0.5 truncate text-[12px] text-ink-3">{{ user.email }} · {{ typeLabel(user.type) }}</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" [class]="ui.btnOutline" (click)="store.discard()" [disabled]="!store.pending() || store.saving()">Descartar</button>
+            @if (store.canUpdate()) {
+              <button type="button" [class]="ui.btnPrimary" (click)="store.save()" [disabled]="!store.pending() || store.saving() || store.isSelf()" data-testid="save-permissions">{{ store.saving() ? 'Salvando…' : 'Salvar permissões' }}</button>
+            }
+          </div>
+        </div>
+        <div class="border-t border-line px-5 py-4 max-md:px-4" data-testid="permission-summary">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div class="text-[13px] font-semibold text-ink">{{ store.summaryTitle() }}</div>
+              <div class="mt-0.5 text-[11.5px] text-ink-3">Acesso a {{ store.enabledModules() }} de {{ store.modules().length }} módulos · {{ store.total() }} {{ store.total() === 1 ? 'ação liberada' : 'ações liberadas' }}</div>
+            </div>
+            @if (store.pending()) {<span [class]="tag('a')">{{ store.pending() }} alteração(ões) por salvar</span>}
+          </div>
+          <div class="mt-3 h-1 overflow-hidden rounded-full bg-chip" role="progressbar" aria-label="Módulos liberados" [attr.aria-valuenow]="store.enabledModules()" aria-valuemin="0" [attr.aria-valuemax]="store.modules().length">
+            <div class="h-full rounded-full bg-unip transition-[width] duration-300" [style.width.%]="store.coverage()"></div>
+          </div>
+        </div>
+        @if (store.isSelf()) {<div [class]="ui.warning + ' mx-5 mb-4'">Você não pode alterar as próprias permissões.</div>}
+      </div>
+
+      <app-permission-matrix [modules]="store.visibleModules()" [actions]="store.actions()" [granted]="store.current()" [editable]="store.editable()"
+                             [filter]="store.filter()" [loading]="store.loadingMatrix()" (filterChange)="store.setFilter($event)" (toggled)="store.toggle($event)" />
+    } @else {
+      <div [class]="ui.card + ' grid min-h-[420px] place-items-center p-8 text-center'" data-testid="permissions-empty">
+        <div class="max-w-sm">
+          <span class="mx-auto grid size-16 place-items-center rounded-2xl bg-unip-light text-unip" aria-hidden="true">
+            <svg class="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M12 11a2 2 0 100-4 2 2 0 000 4zM8.5 15.5c.8-1.6 2-2.5 3.5-2.5s2.7.9 3.5 2.5"/></svg>
+          </span>
+          <h2 class="mt-4 mb-1 text-[15px] font-bold text-ink">Selecione um usuário</h2>
+          <p class="m-0 text-[12.5px] leading-relaxed text-ink-3">Escolha alguém na lista ao lado para ver os módulos que a pessoa pode usar e ajustar o que ela pode fazer em cada um.</p>
+        </div>
+      </div>
+    }
+  </section>
+</div>

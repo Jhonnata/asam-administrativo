@@ -1,0 +1,27 @@
+<div class="grid gap-3 p-4" data-testid="contract-vacations">
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" [class]="ui.btnOutline" (click)="badge(1)" [disabled]="store.printing()" data-testid="contract-badge"><i class="pli-identification-badge" aria-hidden="true"></i> Crachá avulso</button>
+    <button type="button" [class]="ui.btnOutline" (click)="badge(2)" [disabled]="store.printing()" data-testid="contract-badge-v2"><i class="pli-identification-badge" aria-hidden="true"></i> Crachá avulso V2</button>
+    @if (store.canCreate()) {<button type="button" [class]="ui.btnPrimary + ' ml-auto'" (click)="openForm(vacationPanel)" data-testid="vacation-open">Add Férias/Suspensão Contrato</button>}
+  </div>
+  @if (store.badgeError()) {<div [class]="ui.formError" role="alert">{{ store.badgeError() }}</div>}
+  @for (key of [store.version()]; track key) {
+    <app-crud-table [config]="config" [pathParams]="{ id: row()['id'] }" />
+  }
+</div>
+
+<ng-template #vacationPanel>
+    <form class="grid content-start gap-3 p-4" (ngSubmit)="add()" novalidate data-testid="vacation-form">
+      <div class="flex flex-wrap items-start gap-3">
+        <div class="min-w-36 flex-1"><alg-datepicker input-mode="floating-label" label="Data Início *" [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event)" modal-parent="body" data-testid="vacation-started_at" />
+          @if (store.errors()['started_at']) {<div [class]="ui.fieldError">{{ store.errors()['started_at'] }}</div>}</div>
+        <div class="min-w-36 flex-1"><alg-datepicker input-mode="floating-label" label="Data Término *" [value]="dateOf(endedAt)" (valueChange)="endedAt = dayOf($event)" modal-parent="body" data-testid="vacation-ended_at" />
+          @if (store.errors()['ended_at']) {<div [class]="ui.fieldError">{{ store.errors()['ended_at'] }}</div>}</div>
+        <div class="min-w-44 flex-1"><alg-select-box mode="floating-label" label="Tipo" dropdown-parent="body" [allow-clear]="false" [data]="types" field-value="id" field-text="text" name="type" [(ngModel)]="type" data-testid="vacation-type" /></div>
+      </div>
+      <label class="block"><span class="mb-1 block text-[10px] font-semibold uppercase tracking-[.05em] text-ink-3">Observações:</span>
+        <textarea class="min-h-20 w-full rounded-[7px] border border-line bg-card px-3 py-2 text-[12px] outline-none focus:border-unip" name="note" [(ngModel)]="note" data-testid="vacation-note"></textarea></label>
+      @if (store.error()) {<div [class]="ui.formError" role="alert" data-testid="vacation-error">{{ store.error() }}</div>}
+      <div class="flex justify-end"><button type="submit" [class]="ui.btnPrimary" [disabled]="store.saving()" data-testid="vacation-add">{{ store.saving() ? 'Salvando…' : 'Adicionar' }}</button></div>
+    </form>
+</ng-template>

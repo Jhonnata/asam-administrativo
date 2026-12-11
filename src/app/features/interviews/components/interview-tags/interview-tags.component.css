@@ -1,0 +1,15 @@
+@reference "../../../../../styles.css";
+
+:host { display: block; }
+
+.title { @apply mb-1.5 block text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3; }
+.title.filter { @apply mb-2 text-[13px] normal-case tracking-normal text-ink; }
+
+.tags { @apply flex flex-wrap items-center gap-2; }
+.tags.filter { @apply gap-1.5; }
+
+.tag { @apply h-6 w-10 cursor-pointer rounded-full border-2 border-transparent transition-transform hover:scale-110; }
+.filter .tag { @apply h-5 w-8; }
+.tag.selected { @apply ring-2 ring-unip ring-offset-2; }
+
+.name { @apply text-[11.5px] text-ink-3; }

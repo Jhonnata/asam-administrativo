@@ -21,29 +21,7 @@ export interface AutocompleteOption {
   standalone: true,
   imports: [FormsModule, InputComponent, CdkOverlayOrigin, CdkConnectedOverlay],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div cdkOverlayOrigin #origin="cdkOverlayOrigin" (keydown)="key($event)">
-      <alg-input mode="floating-label" [label]="label()" autocomplete="off" name="autocomplete" [ngModel]="text()" (ngModelChange)="typing($event)" (focusin)="reopen()" data-testid="autocomplete-input" />
-    </div>
-    <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open()" [cdkConnectedOverlayWidth]="origin.elementRef.nativeElement.offsetWidth"
-                 (overlayOutsideClick)="outside($event, origin.elementRef.nativeElement)" (detach)="open.set(false)">
-      <div class="mt-1 max-h-72 overflow-y-auto rounded-[8px] border border-line bg-card py-1 shadow-lg" role="listbox" data-testid="autocomplete-list">
-        @if (loading()) {
-          <div class="px-3 py-2 text-[12px] text-ink-3">Buscando…</div>
-        } @else {
-          @for (option of options(); track option.kind + '-' + option.id; let index = $index) {
-            <button type="button" role="option" class="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[12.5px] text-ink hover:bg-chip"
-                    [class.bg-chip]="active() === index" [attr.aria-selected]="active() === index" [attr.data-testid]="'option-' + option.kind + '-' + option.id" (mousedown)="$event.preventDefault()" (click)="choose(option)">
-              <span class="min-w-0 flex-1 truncate">{{ option.text }}@if (option.sub) { <span class="ml-1.5 text-[11px] text-ink-3">{{ option.sub }}</span> }</span>
-              @if (option.group) { <span class="shrink-0 rounded-[20px] bg-unip-light px-2 py-0.5 text-[10px] font-semibold text-unip">{{ option.group }}</span> }
-            </button>
-          } @empty {
-            <div class="px-3 py-2 text-[12px] text-ink-3">{{ term().length < minLength() ? 'Digite ' + minLength() + ' letras ou mais para pesquisar.' : 'Nenhum resultado.' }}</div>
-          }
-        }
-      </div>
-    </ng-template>
-  `,
+  templateUrl: './autocomplete.component.html',
 })
 export class AutocompleteComponent {
   readonly label = input('');
@@ -86,14 +64,26 @@ export class AutocompleteComponent {
     this.timer = setTimeout(() => void this.run(this.term()), 300);
   }
 
+  /** Limpa o campo para escolher o próximo, quando quem usa junta vários. */
+  reset(): void {
+    this.requests++;
+    this.value.set(null);
+    this.text.set('');
+    this.term.set('');
+    this.options.set([]);
+    this.loading.set(false);
+    this.open.set(false);
+  }
+
   reopen(): void {
     if (!this.value()) this.open.set(true);
   }
 
   choose(option: AutocompleteOption): void {
-    this.value.set(option);
     this.text.set(option.text);
     this.open.set(false);
+    /* Por último: quem junta vários limpa o campo assim que recebe a escolha. */
+    this.value.set(option);
   }
 
   key(event: KeyboardEvent): void {

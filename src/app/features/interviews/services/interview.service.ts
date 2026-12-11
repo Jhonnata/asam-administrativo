@@ -5,10 +5,8 @@ import { apiUrl } from '../../../core/api-url';
 import { ApiResource } from '../../../shared/services/api-resource';
 import { AutocompleteOption } from '../../../shared/components/autocomplete/autocomplete.component';
 import { Interview, InterviewHistoryEntry, InterviewPayload, InterviewReturn } from '../models/interview.models';
-
-type Params = Record<string, string | number | boolean>;
-
-export interface SelectOption { id: number; text: string }
+import { PublicId } from '../../../core/public-id';
+import { Params, PartnerOption, SelectOption } from '../models/interview.models';
 
 /** Todas as conversas do módulo de entrevistas com a API. */
 @Injectable({ providedIn: 'root' })
@@ -34,7 +32,7 @@ export class InterviewService {
   }
 
   /** A mesma entrevista para várias inscrições de um processo seletivo. */
-  createForProcess(processId: number, body: InterviewPayload): Promise<Interview> {
+  createForProcess(processId: PublicId, body: InterviewPayload): Promise<Interview> {
     return this.api.create<Interview>(`selection-processes/${processId}/interviews`, body);
   }
 
@@ -57,6 +55,15 @@ export class InterviewService {
 
   deactivate(id: string): Promise<Interview> {
     return this.update(id, { activated: false });
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.api.remove('interviews', id);
+  }
+
+  async partners(): Promise<PartnerOption[]> {
+    const rows = await this.api.all<{ id: PublicId; name: string; cnpj?: string }>('partners', {});
+    return rows.map(row => ({ id: row.id, text: row.cnpj ? `${row.name} - (${row.cnpj})` : row.name }));
   }
 
   /** Aprova a inscrição na etapa da entrevista e a coloca na seguinte. */
@@ -87,7 +94,7 @@ export class InterviewService {
     return rows.map(row => ({ id: row.id, text: row.name }));
   }
 
-  async processSteps(processId: number): Promise<SelectOption[]> {
+  async processSteps(processId: PublicId): Promise<SelectOption[]> {
     const info = await this.api.get<{ steps: { step_id: number; order: number; name: string }[] }>(`selection-processes/${processId}/overview`);
     return info.steps.map(step => ({ id: step.step_id, text: `${step.order}. ${step.name}` }));
   }

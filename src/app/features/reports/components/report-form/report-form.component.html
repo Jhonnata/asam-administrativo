@@ -1,0 +1,31 @@
+<section [class]="ui.card">
+  <div [class]="ui.cardHead"><div><h2 class="text-[16px] font-bold text-ink" data-testid="detail-title">{{ report()['name'] }}</h2>@if (report()['description']) {<div [class]="ui.cardSub" [innerHTML]="report()['description'] | safeHtml"></div>}</div></div>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5 px-[18px] pb-4">
+    @for (widget of widgets(); track $index) {
+      @switch (widget.type) {
+        @case ('datepicker-range') {
+          <alg-datepicker input-mode="floating-label" [label]="label(widget) + ' — de'" [value]="day(values()[widget.field1!])" (valueChange)="set(widget.field1!, stamp($event))" [clearable]="true" modal-parent="body" />
+          <alg-datepicker input-mode="floating-label" [label]="label(widget) + ' — até'" [value]="day(values()[widget.field2!])" (valueChange)="set(widget.field2!, stamp($event))" [clearable]="true" modal-parent="body" />
+        }
+        @case ('datepicker') {<alg-datepicker input-mode="floating-label" [label]="label(widget)" [value]="day(values()[widget.field!])" (valueChange)="set(widget.field!, stamp($event))" [clearable]="true" modal-parent="body" />}
+        @case ('switchery') {<label class="flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" [ngModel]="!!values()[widget.field!]" (ngModelChange)="set(widget.field!, $event ? '1' : '')" /> {{ label(widget) }}</label>}
+        @case ('select2') {
+          @if (widget.data?.length) {<alg-select-box mode="floating-label" [label]="label(widget)" [data]="widget.data!" field-value="id" field-text="text" dropdown-parent="body" [ngModel]="values()[widget.field!] ?? null" (ngModelChange)="set(widget.field!, $event)" />}
+          @else {<alg-input mode="floating-label" [label]="label(widget)" [name]="widget.field!" [ngModel]="values()[widget.field!]" (ngModelChange)="set(widget.field!, $event)" />}
+        }
+        @default {<alg-input mode="floating-label" [label]="label(widget)" [name]="widget.field!" [ngModel]="values()[widget.field!]" (ngModelChange)="set(widget.field!, $event)" />}
+      }
+    }
+  </div>
+  <div class="border-t border-line px-[18px] py-3.5">
+    <div [class]="ui.fieldLabel">Colunas da planilha</div>
+    <div class="mt-1 flex flex-wrap gap-x-5 gap-y-2" data-testid="report-columns">
+      @for (column of columns(); track column.key) {
+        <label class="flex items-center gap-1.5 text-[12.5px] text-ink"><input type="checkbox" [checked]="selected().includes(column.key)" (change)="columnToggle.emit(column.key)" /> {{ column.title }}</label>
+      }
+    </div>
+  </div>
+  <div class="flex justify-end border-t border-line px-[18px] py-3">
+    <button type="button" [class]="ui.btnPrimary" [disabled]="busy() || !canExport()" (click)="download.emit()" data-testid="export">{{ busy() ? 'Gerando…' : 'Baixar planilha' }}</button>
+  </div>
+</section>

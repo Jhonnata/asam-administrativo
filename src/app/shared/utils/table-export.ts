@@ -28,15 +28,9 @@ export function downloadXlsx(table: ExportTable): void {
 }
 
 export function printPdf(table: ExportTable): void {
-  const frame = document.createElement('iframe');
-  frame.setAttribute('aria-hidden', 'true');
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(frame);
-  const doc = frame.contentDocument!;
   const head = table.headers.map(text => `<th>${escapeHtml(text)}</th>`).join('');
   const body = table.rows.map(row => `<tr>${row.map(cell => `<td>${escapeHtml(text(cell))}</td>`).join('')}</tr>`).join('');
-  doc.open();
-  doc.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escapeHtml(table.title)}</title><style>
+  printHtml(table.title, `
     @page { size: A4 landscape; margin: 12mm; }
     body { font: 10px/1.35 Figtree, Arial, sans-serif; color: #1f2937; }
     h1 { font-size: 14px; margin: 0 0 2px; } p { margin: 0 0 10px; color: #6b7280; }
@@ -45,8 +39,19 @@ export function printPdf(table: ExportTable): void {
     th, td { padding: 4px 6px; border: 1px solid #d1d5db; vertical-align: top; }
     tr:nth-child(even) td { background: #f5f7fa; }
     thead { display: table-header-group; } tr { page-break-inside: avoid; }
-  </style></head><body><h1>${escapeHtml(table.title)}</h1><p>${table.rows.length} registro(s) · ${new Date().toLocaleString('pt-BR')}</p>
-  <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></body></html>`);
+  `, `<h1>${escapeHtml(table.title)}</h1><p>${table.rows.length} registro(s) · ${new Date().toLocaleString('pt-BR')}</p>
+  <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`);
+}
+
+/** Abre a impressão do navegador (de onde sai o PDF) com uma página montada à parte; `body` já vem escapado. */
+export function printHtml(title: string, styles: string, body: string): void {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument!;
+  doc.open();
+  doc.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${styles}</style></head><body>${body}</body></html>`);
   doc.close();
   const win = frame.contentWindow!;
   const cleanup = () => setTimeout(() => frame.remove(), 500);
@@ -73,7 +78,7 @@ export function save(blob: Blob, name: string): void {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 }
 

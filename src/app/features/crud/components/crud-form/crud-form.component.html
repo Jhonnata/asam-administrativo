@@ -1,0 +1,72 @@
+<form [class]="ui.aside" (ngSubmit)="save()" data-testid="crud-form">
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <div class="crud-form grid grid-cols-2 gap-x-4 gap-y-3.5 max-md:grid-cols-1">
+      @for (field of visible(); track field.key) {
+        <div [class]="wide(field) ? 'col-span-2 max-md:col-span-1' : ''">
+          @switch (field.type ?? 'text') {
+            @case ('switch') {
+              <alg-toggle-switch [label]="field.label" [name]="field.key" [ngModel]="values()[field.key]" (ngModelChange)="set(field.key, $event)" />
+            }
+            @case ('select') {
+              <alg-select-box mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [name]="field.key" [data]="choices()[field.key] ?? []" field-value="id" field-text="text" [filter]="(choices()[field.key] ?? []).length > 8"
+                              [allow-clear]="!field.required" dropdown-parent="body" [ngModel]="values()[field.key]" (ngModelChange)="set(field.key, $event)" (searchTermChange)="field.lookup && search(field, $event)" [attr.data-testid]="'field-' + field.key" />
+            }
+            @case ('textarea') {
+              @if (field.plain) {
+                <label><span [class]="caption">{{ field.label }}@if (field.required) { *}</span>
+                  <textarea [name]="field.key" [rows]="4" [attr.maxlength]="field.maxlength" [attr.placeholder]="field.placeholder" [ngModel]="values()[field.key]" (ngModelChange)="set(field.key, $event)" [attr.data-testid]="'field-' + field.key"></textarea></label>
+              } @else {
+                <span [class]="caption">{{ field.label }}@if (field.required) { *}</span>
+                <alg-rich-text [label]="field.label" [value]="asText(values()[field.key])" (valueChange)="set(field.key, $event)" [attr.data-testid]="'field-' + field.key" />
+              }
+            }
+            @case ('date') {
+              <alg-datepicker input-mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [value]="toDate(values()[field.key])" (valueChange)="set(field.key, fromDate($event))" [clearable]="!field.required" modal-parent="body" [attr.data-testid]="'field-' + field.key" />
+            }
+            @case ('datetime') {
+              <div class="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-2" [attr.data-testid]="'field-' + field.key">
+                <div class="min-w-0"><alg-datepicker input-mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [value]="toDate(values()[field.key])" (valueChange)="setDay(field.key, $event)" [clearable]="!field.required" modal-parent="body" [attr.data-testid]="'field-' + field.key + '-date'" /></div>
+                <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" [name]="field.key + '-time'" [ngModel]="timeOf(values()[field.key])" (ngModelChange)="setTime(field.key, $event)" [attr.data-testid]="'field-' + field.key + '-time'" />
+              </div>
+            }
+            @default {
+              <alg-input mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [name]="field.key" [type]="inputType(field)" [attr.maxlength]="field.maxlength" [attr.min]="field.min" [attr.max]="field.max" [placeholder]="field.placeholder ?? ''" autocomplete="off"
+                         [ngModel]="values()[field.key]" (ngModelChange)="type(field, $event)" [attr.data-testid]="'field-' + field.key" />
+            }
+          }
+          @if ((field.cep || field.fill) && cepState()[field.key]) {<div class="mt-1 text-[10.5px] text-ink-3" [attr.data-testid]="'cep-' + field.key">{{ cepState()[field.key] }}</div>}
+          @if (suggestions()[field.key]?.length) {
+            <div class="mt-1.5 overflow-hidden rounded-md border border-amber-300 bg-amber-50 text-[11.5px] dark:border-amber-700 dark:bg-amber-950/40" [attr.data-testid]="'suggest-' + field.key">
+              <div class="px-2.5 py-1.5 font-semibold text-amber-800 dark:text-amber-300">{{ field.suggest!.title }}</div>
+              @for (item of suggestions()[field.key]; track $index) {
+                <button type="button" class="block w-full border-t border-amber-200 px-2.5 py-1.5 text-left text-ink-2 hover:bg-amber-100 dark:border-amber-800 dark:hover:bg-amber-900/40" (click)="pickSuggestion(field, item.text)">
+                  {{ item.text }}@if (item.sub) {<span class="text-ink-3"> ({{ item.sub }})</span>}
+                </button>
+              }
+            </div>
+          }
+          @if (field.hint) {<div class="mt-1 text-[10.5px] text-ink-3"><span [innerHTML]="field.hint | safeHtml"></span></div>}
+          @if (errors()[field.key]) {<div [class]="ui.fieldError">{{ errors()[field.key] }}</div>}
+        </div>
+      }
+      @if (history().length) {
+        <section class="col-span-2 mt-2 max-md:col-span-1" data-testid="history">
+          <div [class]="caption">Histórico de alterações</div>
+          <ul class="m-0 max-h-56 list-none space-y-1.5 overflow-y-auto p-0">
+            @for (entry of history(); track entry.id) {
+              <li class="rounded-md border border-line bg-soft px-2.5 py-1.5 text-[11.5px] text-ink-2">
+                <div class="flex justify-between gap-2"><strong class="text-ink">{{ entry.author }}</strong><span class="text-ink-3">{{ entry.createdAt }}</span></div>
+                <div>{{ entry.text }}@if (entry.oldValue || entry.newValue) { : <span class="text-ink-3">{{ entry.oldValue || "—" }}</span> → <strong class="text-ink">{{ entry.newValue || "—" }}</strong> }</div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving() || !valid()" data-testid="save">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

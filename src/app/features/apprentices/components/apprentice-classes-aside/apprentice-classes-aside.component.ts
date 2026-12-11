@@ -1,17 +1,6 @@
 import { Component, input } from '@angular/core';
 import { tag } from '../../../../shared/ui/tw';
-
-interface ApprenticeClassItem {
-  id?: number | string;
-  name?: string;
-  period?: string;
-  shift?: string;
-  startDate?: string;
-  startedAt?: string;
-  status?: string;
-  statusName?: string;
-  activated?: number | string | boolean | null;
-}
+import { ApprenticeClassItem } from '../../models/apprentice-classes-aside.models';
 
 @Component({
   selector: 'app-apprentice-classes-aside',

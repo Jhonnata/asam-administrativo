@@ -1,0 +1,35 @@
+<div [class]="ui.aside" data-testid="crud-import">
+  <div [class]="ui.asideBody">
+    @if (hint()) {<p class="mb-3 text-[12px] text-ink-2">{{ hint() }}</p>}
+    <label (dragover)="$event.preventDefault()" (drop)="drop($event)" class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line bg-soft px-4 py-8 text-center hover:border-unip">
+      <span class="text-[13px] font-semibold text-ink">{{ file()?.name ?? (csv() ? 'Arraste o arquivo ou escolha a planilha (.xlsx ou .csv)' : 'Escolha a planilha (.xlsx)') }}</span>
+      <span class="text-[11px] text-ink-3">Clique para procurar no computador</span>
+      <input type="file" class="sr-only" [accept]="csv() ? '.xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'" (change)="choose($event)" data-testid="import-file" />
+    </label>
+    @if (error()) {<div [class]="ui.formError + ' mt-3'" role="alert">{{ error() }}</div>}
+    @if (result(); as result) {
+      <div class="mt-3 rounded-md border border-line p-3 text-[12px]" data-testid="import-result">
+        <div class="mb-2 font-semibold text-ink">{{ simulated() ? 'Simulação (nada foi gravado)' : 'Importação concluída' }}</div>
+        <div class="grid gap-2 text-center" [class.grid-cols-4]="result.restored === undefined" [class.grid-cols-5]="result.restored !== undefined">
+          <div><div class="text-[18px] font-semibold text-emerald-600">{{ result.inserted }}</div>Novos</div>
+          <div><div class="text-[18px] font-semibold text-unip">{{ result.updated }}</div>Atualizados</div>
+          @if (result.restored !== undefined) {<div><div class="text-[18px] font-semibold text-teal">{{ result.restored }}</div>Reativados</div>}
+          <div><div class="text-[18px] font-semibold text-ink-2">{{ result.unchanged }}</div>Sem mudança</div>
+          <div><div class="text-[18px] font-semibold text-red-600">{{ result.rejected.length }}</div>Recusados</div>
+        </div>
+        @if (result.rejected.length) {
+          <ul class="mt-3 max-h-64 list-none space-y-1 overflow-y-auto p-0">
+            @for (item of result.rejected; track $index) {
+              <li class="rounded bg-red-50 px-2 py-1 text-red-800 dark:bg-red-950/40 dark:text-red-300">{{ describe(item) }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
+  <div [class]="ui.asideFooter">
+    @if (!embedded()) {<button type="button" [class]="ui.btnOutline" (click)="close()">Fechar</button>}
+    <button type="button" [class]="ui.btnOutline" [disabled]="!file() || busy()" (click)="send(true)" data-testid="import-simulate">Simular</button>
+    <button type="button" [class]="ui.btnPrimary" [disabled]="!file() || busy()" (click)="send(false)" data-testid="import-send">{{ busy() ? 'Enviando…' : 'Importar' }}</button>
+  </div>
+</div>

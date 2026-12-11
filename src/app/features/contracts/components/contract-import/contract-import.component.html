@@ -1,0 +1,18 @@
+<section [class]="ui.card" data-testid="contracts-import">
+  <div [class]="ui.cardHead"><div><div [class]="ui.cardTitle">IMPORTAR DADOS</div></div></div>
+  <div [class]="ui.cardBody + ' grid gap-3'">
+    <div class="flex flex-wrap gap-2">
+      <button type="button" [class]="ui.btnOutline" [disabled]="running() === 'xlsx'" (click)="template.emit('xlsx')" data-testid="contracts-template-xlsx">Modelo XLSX</button>
+      <button type="button" [class]="ui.btnOutline" [disabled]="running() === 'csv'" (click)="template.emit('csv')" data-testid="contracts-template-csv">Modelo CSV</button>
+      @if (canUpdateClasses()) {
+        <button type="button" [class]="ui.btnOutline" [disabled]="running() === 'classes'" (click)="syncClasses.emit()" data-testid="contracts-sync-classes">
+          <i class="pli-reload-3" [class.animate-spin]="running() === 'classes'" aria-hidden="true"></i> Atualizar Situação Aprendizes
+        </button>
+        <button type="button" [class]="ui.btnOutline" [disabled]="running() === 'continuing'" (click)="concludeContinuing.emit()" data-testid="contracts-sync-continuing">
+          <i class="pli-reload-3" [class.animate-spin]="running() === 'continuing'" aria-hidden="true"></i> Atualizar Turma Continuada
+        </button>
+      }
+    </div>
+    <app-crud-import path="contracts/import" [csv]="true" [embedded]="true" [hint]="hint" />
+  </div>
+</section>

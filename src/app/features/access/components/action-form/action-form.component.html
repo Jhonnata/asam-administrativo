@@ -1,0 +1,19 @@
+<form [class]="ui.aside" (ngSubmit)="save()" data-testid="action-form">
+  <div [class]="ui.asideBody">
+    @if (view().error) {<div [class]="ui.formError" role="alert">{{ view().error }}</div>}
+    <div>
+      <alg-input label="Chave (ex.: print)" mode="floating-label" name="key" [(ngModel)]="key" maxlength="32" />
+      <div class="mt-1 text-[11px] text-ink-3">Minúsculas, números e sublinhado; começa com letra.</div>
+      @if (view().errors['key']) {<div [class]="ui.fieldError">{{ view().errors['key'] }}</div>}
+    </div>
+    <div>
+      <alg-input label="Nome" mode="floating-label" name="name" [(ngModel)]="name" maxlength="100" />
+      @if (view().errors['name']) {<div [class]="ui.fieldError">{{ view().errors['name'] }}</div>}
+    </div>
+    <alg-input label="Descrição" mode="floating-label" name="description" [(ngModel)]="description" maxlength="255" />
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="view().saving || !key.trim() || !name.trim()">{{ view().saving ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

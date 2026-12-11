@@ -1,0 +1,6 @@
+@if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
+@if (record(); as row) {
+  <app-process-subscribers [id]="id()" [record]="row" />
+} @else if (!error()) {
+  <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>
+}

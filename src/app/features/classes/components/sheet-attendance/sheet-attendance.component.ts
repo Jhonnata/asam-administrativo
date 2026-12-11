@@ -1,39 +1,34 @@
-import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
-import { apiUrl } from '../../../../core/api-url';
+import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output, signal, TemplateRef, ViewContainerRef } from '@angular/core';
+import { TemplateAside } from '../../../../shared/services/template-aside';
+import { Observable } from 'rxjs';
 import { GridTableComponent, IGridCellPersistRequest, IGridColumn, IGridStatusChangePayload, NGridColumn } from '../../../../shared/components/grid-table';
 import { FormsModule } from '@angular/forms';
 import { AsideService, EAsideCustomSize, SelectBox } from '@algures/components';
-import { apiErrorMessage } from '../../../../core/api-error';
 import { shortDate } from '../../../../core/format';
-import { ApiResource } from '../../../../shared/services/api-resource';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { tag, ui } from '../../../../shared/ui/tw';
 import { downloadXlsx, printPdf } from '../../../../shared/utils/table-export';
 import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudOption } from '../../../crud/crud.models';
 import { StatusCatalogs } from '../../../../shared/services/status-catalogs';
 import { SheetOccurrenceComponent } from '../sheet-occurrence/sheet-occurrence.component';
 import { PublicId } from '../../../../core/public-id';
-
-type Row = Record<string, any>;
-type Mark = 'present' | 'absent';
-
-
-/** Carga de 4 horas do contrato: o legado pintava a linha (`bg-workload`). */
-export const isFourHours = (value: unknown) => String(value ?? '').trim().toUpperCase().startsWith('4');
+import { isFourHours } from '../../class.utils';
+import { Row } from '../../models/sheet-attendance.models';
+import { SheetAttendanceStore } from '../../states/sheet-attendance.store';
 
 /**
  * Lista de presença de um encontro (`overview.asideAttendanceSheet` do legado): seleção, "Compareceu" para os
  * selecionados, adicionar aprendizes da turma, PDF e Excel, "Add Ocorrência", busca e paginação; por aprendiz a foto,
  * CPF, email, os selos Desligado / horário / carga do contrato, ocorrências e entrevistas do dia, remover da lista, a
  * empresa (turma de empresa), Presente e Ausente (com "todos" no cabeçalho), Justificativa e Observação.
+ *
+ * É aberto num painel lateral, por isso tem a própria store.
  */
 @Component({
   selector: 'app-sheet-attendance',
   standalone: true,
   imports: [FormsModule, SelectBox, GridTableComponent, NGridColumn],
+  providers: [SheetAttendanceStore],
   templateUrl: './sheet-attendance.component.html',
   styleUrl: './sheet-attendance.component.css',
 })
@@ -54,36 +49,32 @@ export class SheetAttendanceComponent implements OnInit {
   readonly onlyWithContract = input(false);
   readonly changed = output<void>();
   readonly aside = inject(AsideService);
-  private readonly api = inject(ApiResource);
+  private readonly store = inject(SheetAttendanceStore);
   private readonly auth = inject(AuthStore);
   private readonly confirm = inject(ConfirmService);
   private readonly changes = inject(ChangeDetectorRef);
-  private readonly http = inject(HttpClient);
   private readonly catalogs = inject(StatusCatalogs);
 
+  private readonly panels = inject(TemplateAside);
+  private readonly panelView = inject(ViewContainerRef);
+  private closePanel: (() => void) | null = null;
   toAdd: number[] = [];
-  readonly rows = signal<Row[]>([]);
-  readonly subscribers = signal<CrudOption[]>([]);
-  readonly loading = signal(true);
-  readonly busy = signal(false);
-  readonly notice = signal<string | null>(null);
-  readonly error = signal<string | null>(null);
-  readonly selected = signal<Set<number>>(new Set());
+  readonly rows = this.store.rows;
+  readonly loading = this.store.loading;
+  readonly busy = this.store.busy;
+  readonly notice = this.store.notice;
+  readonly error = this.store.error;
+  readonly selected = this.store.selected;
+  readonly missing = this.store.missing;
+  readonly totals = this.store.totals;
+  readonly allSelected = this.store.allSelected;
+  readonly gridRows = this.store.gridRows;
+  readonly toggle = this.store.toggle;
+  readonly toggleAll = this.store.toggleAll;
+  readonly load = this.store.load;
   readonly opened = signal<number | null>(null);
-  readonly adding = signal(false);
   readonly canWrite = computed(() => this.auth.can()('classes', 'update'));
 
-  readonly missing = computed(() => {
-    const inside = new Set(this.rows().map(row => row['apprentice']['id']));
-    return this.subscribers().filter(option => !inside.has(option.id));
-  });
-  readonly totals = computed(() => {
-    const rows = this.rows();
-    return { all: rows.length, present: rows.filter(row => row['present'] === true).length, absent: rows.filter(row => row['present'] === false).length };
-  });
-  readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every(row => this.selected().has(row['apprentice']['id'])));
-  /** Linhas da grade: o aprendiz achatado (`id`) e a presença em dois interruptores (Presente / Ausente). */
-  readonly gridRows = computed(() => this.rows().map(row => ({ ...row, id: row['apprentice']['id'], name: row['apprentice']['name'], is_present: row['present'] === true, is_absent: row['present'] === false })));
   /**
    * Colunas do grid-table. Presente e Ausente são `switcher` com `bulkUpdate`: o menu do cabeçalho grava nas linhas
    * visíveis ou em todos os aprendizes da lista (no servidor), recurso nativo da grade.
@@ -102,82 +93,51 @@ export class SheetAttendanceComponent implements OnInit {
   });
   readonly title = computed(() => ({ date: this.date(this.day()), name: this.name() }));
 
-  async ngOnInit(): Promise<void> {
-    await this.load();
-    try {
-      const subscribers = await this.api.get<Row[]>(`classes/${this.classId()}/subscribers`, { all: 1 });
-      this.subscribers.set(subscribers.map(row => ({ id: row['apprentice']['id'], text: `${row['apprentice']['name']}${row['apprentice']['cpf'] ? ' · ' + row['apprentice']['cpf'] : ''}` })));
-    } catch { /* a lista continua utilizável sem a busca de inscritos */ }
-    this.changes.markForCheck();
-  }
-
-  toggle(id: number): void {
-    this.selected.update(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-  }
-
-  toggleAll(): void {
-    const ids = this.rows().map(row => row['apprentice']['id'] as number);
-    const every = this.allSelected();
-    this.selected.update(current => { const next = new Set(current); for (const id of ids) { if (every) next.delete(id); else next.add(id); } return next; });
-  }
+  ngOnInit(): void { void this.store.init(this.sheetId(), this.classId()); }
 
   /** "Compareceu": presença para os selecionados, depois de confirmar (como o legado). */
   async attended(): Promise<void> {
     const ids = [...this.selected()];
-    if (!ids.length) { this.error.set('Você deve selecionar ao menos um aprendiz!'); return; }
+    if (!ids.length) { this.store.setError('Você deve selecionar ao menos um aprendiz!'); return; }
     if (!await this.confirm.ask({ title: 'Informar presença', message: `Realmente deseja informar a presença do(s) ${ids.length} aprendiz(es) selecionado(s)?`, confirmLabel: 'Continuar' })) return;
-    await this.write(() => this.api.patch(`attendance-sheets/${this.sheetId()}/subscribers`, { apprentice_ids: ids, present: true }), 'Presenças confirmadas.');
-    this.selected.set(new Set());
+    if (await this.store.mark(ids, true, 'Presenças confirmadas.')) this.changed.emit();
+    this.store.clearSelection();
   }
 
-  /**
-   * Gravação de uma célula: Presente / Ausente viram `present` (true, false ou null ao desligar) e os textos vão como
-   * estão. Depois de cada interruptor a lista é recarregada, porque ligar um desliga o outro.
-   */
+  /** Gravação de uma célula: Presente / Ausente viram `present` (true, false ou null ao desligar) e os textos vão como estão. */
   readonly persistCell = (request: IGridCellPersistRequest): Observable<unknown> => {
     const field = request.field;
     const body = field === 'is_present' ? { present: request.value ? true : null }
       : field === 'is_absent' ? { present: request.value ? false : null }
       : { [field]: String(request.value ?? '').trim() || null };
-    return this.http.patch(apiUrl(`attendance-sheets/${this.sheetId()}/subscribers/${request.rowId}`), body).pipe(tap({
-      next: () => { this.changed.emit(); if (field.startsWith('is_')) this.reloadSoon(); },
-      error: (error: unknown) => { this.error.set(apiErrorMessage(error)); this.changes.markForCheck(); },
-    }));
+    return this.store.persist(request.rowId, field, body, () => this.changed.emit());
   };
 
   /** "Gravar em todos" do cabeçalho com escopo servidor: um PATCH em lote para toda a lista. */
   async statusChanged(event: IGridStatusChangePayload): Promise<void> {
     if (event.scope !== 'server') return;
-    const field = event.column.field;
-    const present = field === 'is_present' ? (event.newStatus ? true : null) : (event.newStatus ? false : null);
+    const present = event.column.field === 'is_present' ? (event.newStatus ? true : null) : (event.newStatus ? false : null);
     const ids = this.rows().map(row => row['apprentice']['id']);
-    await this.write(() => this.api.patch(`attendance-sheets/${this.sheetId()}/subscribers`, { apprentice_ids: ids, present }),
-      present === null ? 'Marcações limpas.' : present ? 'Presença gravada para todos.' : 'Ausência gravada para todos.');
-  }
-
-  private reloadTimer: ReturnType<typeof setTimeout> | null = null;
-  private reloadSoon(): void {
-    if (this.reloadTimer) clearTimeout(this.reloadTimer);
-    this.reloadTimer = setTimeout(() => void this.load(), 400);
+    if (await this.store.mark(ids, present, present === null ? 'Marcações limpas.' : present ? 'Presença gravada para todos.' : 'Ausência gravada para todos.')) this.changed.emit();
   }
 
   async add(): Promise<void> {
-    const ids = [...this.toAdd];
-    if (!ids.length) return;
-    await this.write(() => this.api.create(`attendance-sheets/${this.sheetId()}/subscribers`, { apprentice_ids: ids }), 'Aprendiz(es) adicionado(s) à lista.');
+    if (!this.toAdd.length) return;
+    if (await this.store.add([...this.toAdd])) this.changed.emit();
     this.toAdd = [];
-    this.adding.set(false);
+    this.closePanel?.();
+    this.changes.markForCheck();
   }
 
   async remove(row: Row): Promise<void> {
     if (!await this.confirm.ask({ title: 'Remover da lista', message: `Remover ${row['apprentice']['name']} desta lista de presença?`, confirmLabel: 'Remover', danger: true })) return;
-    await this.write(() => this.api.remove(`attendance-sheets/${this.sheetId()}/subscribers`, row['apprentice']['id']), 'Aprendiz removido da lista.');
+    if (await this.store.remove(row['apprentice']['id'])) this.changed.emit();
   }
 
   occurrence(): void {
     this.aside.open(SheetOccurrenceComponent, {
       inputs: { sheetId: this.sheetId(), people: this.rows().map(row => ({ id: row['apprentice']['id'], text: row['apprentice']['name'] })), selected: [...this.selected()][0] ?? null },
-      outputs: { saved: () => { this.aside.closeByContentId(`sheet-occurrence-${this.sheetId()}`, 'custom'); this.notice.set('Ocorrência registrada.'); void this.load(); } },
+      outputs: { saved: () => { this.aside.closeByContentId(`sheet-occurrence-${this.sheetId()}`, 'custom'); this.store.setNotice('Ocorrência registrada.'); void this.store.load(); } },
       title: 'Adicionar ocorrência', target: 'custom', size: EAsideCustomSize.w40, id: `sheet-occurrence-${this.sheetId()}`,
     });
   }
@@ -212,32 +172,8 @@ export class SheetAttendanceComponent implements OnInit {
     return ((row['interviews'] as Row[] | undefined) ?? []).map(item => `${item['subject'] ?? 'Entrevista'} · ${item['partner'] ?? ''} · ${this.date(item['attendance_date'], true)}`).join('\n');
   }
 
-  async load(): Promise<void> {
-    this.loading.set(true);
-    try {
-      this.rows.set(await this.api.get<Row[]>(`attendance-sheets/${this.sheetId()}/subscribers`));
-    } catch (error: unknown) {
-      this.error.set(apiErrorMessage(error));
-    } finally {
-      this.loading.set(false);
-      this.changes.markForCheck();
-    }
-  }
-
-  private async write(action: () => Promise<unknown>, message: string): Promise<void> {
-    this.error.set(null);
-    this.notice.set(null);
-    this.busy.set(true);
-    try {
-      await action();
-      this.notice.set(message);
-      this.changed.emit();
-      await this.load();
-    } catch (error: unknown) {
-      this.error.set(apiErrorMessage(error));
-    } finally {
-      this.busy.set(false);
-      this.changes.markForCheck();
-    }
+  openAdd(panel: TemplateRef<unknown>): void {
+    this.toAdd = [];
+    this.closePanel = this.panels.open(panel, this.panelView, 'Adicionar aprendiz(es) à lista');
   }
 }

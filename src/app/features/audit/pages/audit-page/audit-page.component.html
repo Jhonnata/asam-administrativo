@@ -1,0 +1,56 @@
+<section [class]="ui.card" data-testid="audit-page">
+  <div [class]="ui.cardHead">
+    <div>
+      <h2 class="m-0 text-[15px] font-bold text-ink">Histórico de alterações por campo <small class="text-[11.5px] font-normal text-ink-3">(somente leitura)</small></h2>
+    </div>
+  </div>
+
+  <form class="grid grid-cols-12 gap-2 px-[18px] pt-3 max-md:grid-cols-2" (ngSubmit)="apply()" autocomplete="off" data-testid="audit-filters">
+    <div class="col-span-3 grid grid-cols-[minmax(0,1fr)_96px] gap-2 max-md:col-span-2">
+      <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="De (horário de Brasília)" [value]="day(form.from_day)" (valueChange)="form.from_day = formatDay($event)" modal-parent="body" data-testid="audit-from" /></div>
+      <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" name="from_time" [(ngModel)]="form.from_time" data-testid="audit-from-time" />
+    </div>
+    <div class="col-span-3 grid grid-cols-[minmax(0,1fr)_96px] gap-2 max-md:col-span-2">
+      <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Até (horário de Brasília)" [value]="day(form.to_day)" (valueChange)="form.to_day = formatDay($event)" modal-parent="body" data-testid="audit-to" /></div>
+      <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" name="to_time" [(ngModel)]="form.to_time" data-testid="audit-to-time" />
+    </div>
+    <alg-input class="col-span-3 max-md:col-span-1" mode="floating-label" label="Usuário (nome ou ID)" name="user" [(ngModel)]="form.user" data-testid="audit-user" />
+    <alg-input class="col-span-3 max-md:col-span-1" mode="floating-label" label="Módulo ou tabela (ex.: apprentice)" name="module" [(ngModel)]="form.module" data-testid="audit-module" />
+    <alg-input class="col-span-2 max-md:col-span-1" mode="floating-label" label="Registro (ID)" name="record" [(ngModel)]="form.record" data-testid="audit-record" />
+    <alg-select-box class="col-span-2 max-md:col-span-1" mode="floating-label" label="Ação" placeholder="Todas" name="action" [data]="actions" field-value="id" field-text="text" [(ngModel)]="form.action" data-testid="audit-action" />
+    <alg-input class="col-span-2 max-md:col-span-1" mode="floating-label" label="Campo (ex.: payroll)" name="field" [(ngModel)]="form.field" data-testid="audit-field" />
+    <alg-select-box class="col-span-2 max-md:col-span-1" mode="floating-label" label="Origem" placeholder="Todas" name="origin" [data]="origins" field-value="id" field-text="text" [(ngModel)]="form.origin" data-testid="audit-origin" />
+    <alg-input class="col-span-2 max-md:col-span-2" mode="floating-label" label="Busca (valor, usuário, campo…)" name="q" [(ngModel)]="form.q" data-testid="audit-q" />
+    <div class="col-span-2 flex items-start gap-2 max-md:col-span-2">
+      <button type="submit" [class]="ui.btnPrimary + ' h-[38px]'" data-testid="audit-apply">Filtrar</button>
+      <button type="button" [class]="ui.btnOutline + ' h-[38px]'" (click)="clear()" data-testid="audit-clear">Limpar</button>
+    </div>
+  </form>
+
+  @if (form.table) {
+    <div class="flex items-center gap-2 px-[18px] pt-2 text-[12px] text-ink-2" data-testid="audit-table-filter">
+      Tabela: <span [class]="tag('b')">{{ form.table }}</span>
+      <button type="button" class="border-0 bg-transparent p-0 text-[11.5px] text-unip hover:underline" (click)="form.table = ''; apply()">remover</button>
+    </div>
+  }
+  <p class="m-0 px-[18px] pt-2 text-[11.5px] text-ink-3">
+    Valores de senha, token, credenciais, chaves, CPF e documentos aparecem como <strong>MASCARADO</strong>. Eventos marcados como <em>legado</em> vieram do log antigo e não têm valor anterior/posterior.
+    A busca nos valores só vale com o período (De e Até) de até um ano.
+  </p>
+
+  @if (store.error()) {<div [class]="ui.formError + ' mx-[18px] mt-2'" role="alert" data-testid="audit-error">{{ store.error() }}</div>}
+
+  <div class="mt-2 overflow-x-auto px-3 pb-2">
+    <app-audit-table [lines]="store.lines()" [loading]="store.loading()" />
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-[18px] py-2.5 text-[12px] text-ink-2">
+    <span data-testid="audit-total">{{ store.total() }} evento(s)@if (store.loading()) { · carregando…}</span>
+    <div class="flex items-center gap-2">
+      <alg-select-box class="w-40 select-compact" [allow-clear]="false" [data]="perPageOptions" field-value="id" field-text="text" name="per-page" [ngModel]="store.perPage()" (ngModelChange)="store.setPerPage($event)" />
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.page() <= 1 || store.loading()" (click)="store.go(store.page() - 1)">Anterior</button>
+      <span>Página {{ store.page() }} de {{ store.lastPage() }}</span>
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.page() >= store.lastPage() || store.loading()" (click)="store.go(store.page() + 1)" data-testid="audit-next-page">Próxima</button>
+    </div>
+  </div>
+</section>

@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { Locator, Page, test as base, expect } from '@playwright/test';
 import { ME, MockApi } from './mock-api';
 
 /** Sessão já aberta (evita repetir o login em cada teste). */
@@ -17,5 +17,24 @@ export const test = base.extend<{ api: MockApi; loggedIn: void }>({
     await use();
   },
 });
+
+/**
+ * Escolhe a data no `alg-datepicker` (que não aceita digitação): abre o calendário do campo e
+ * anda pelos meses até o dia "dd/mm/aaaa".
+ */
+export async function pickDate(page: Page, field: Locator, day: string): Promise<void> {
+  await field.locator('input').click();
+  const [d, m, y] = day.split('/').map(Number);
+  const back = new Date(y, m - 1, d) < new Date();
+  for (let step = 0; step < 36; step++) {
+    const target = page.getByRole('button', { name: day, exact: true });
+    if (await target.count()) {
+      await target.first().click();
+      return;
+    }
+    await page.getByRole('button', { name: back ? 'anterior' : 'próximo', exact: true }).last().click();
+  }
+  throw new Error(`Data ${day} não encontrada no calendário.`);
+}
 
 export { expect };

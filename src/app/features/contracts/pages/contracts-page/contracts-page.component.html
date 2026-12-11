@@ -1,0 +1,33 @@
+<div class="grid gap-3">
+  <div class="inline-flex justify-self-start rounded-[8px] border border-line bg-soft p-0.5" role="tablist" aria-label="Contratos">
+    <button type="button" role="tab" [attr.aria-selected]="store.tab() === 'general'" [class]="tabClass('general')" (click)="store.setTab('general')" data-testid="contracts-tab-general"><i class="pli-folder-with-document" aria-hidden="true"></i> GERAL</button>
+    @if (store.canImport()) {
+      <button type="button" role="tab" [attr.aria-selected]="store.tab() === 'import'" [class]="tabClass('import')" (click)="store.setTab('import')" data-testid="contracts-tab-import"><i class="pli-upload-to-cloud" aria-hidden="true"></i> Importar Dados</button>
+    }
+  </div>
+
+  @if (store.notice()) {<div class="rounded-[7px] border border-teal/30 bg-teal-pale px-3.5 py-2.5 text-[12px] text-teal" role="status" data-testid="contracts-notice">{{ store.notice() }}</div>}
+  @if (store.error()) {<div [class]="ui.formError" role="alert" data-testid="contracts-error">{{ store.error() }}</div>}
+
+  @if (store.tab() === 'general') {
+    <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Ações de contratos">
+      <button type="button" [class]="ui.btnOutline" (click)="store.toggleFilters()" [attr.aria-expanded]="store.filtersOpen()" aria-controls="contracts-filter-panel"
+              [attr.aria-label]="store.activeCount() ? 'Filtros, ' + store.activeCount() + ' ativos' : 'Filtros'" data-testid="contracts-filters">
+        <i class="pli-filter-2" aria-hidden="true"></i> Filtros @if (store.activeCount()) {<span [class]="tag('b')" data-testid="contracts-filter-count">{{ store.activeCount() }}</span>}
+      </button>
+      @if (store.canUpdate()) {
+        <button type="button" [class]="ui.btnOutline" [disabled]="store.running() === 'contracts'" (click)="store.syncContracts()" data-testid="contracts-sync">
+          <i class="pli-reload-3" [class.animate-spin]="store.running() === 'contracts'" aria-hidden="true"></i> Atualizar contratos
+        </button>
+      }
+    </div>
+    @if (store.filtersOpen()) {
+      <app-contract-filters [filters]="store.filters()" [classes]="store.classes() ?? []" [periodIncomplete]="store.periodIncomplete()"
+                            (filterChange)="store.setFilter($event)" (preset)="store.preset($event)" (cleared)="store.clearFilters()" />
+    }
+    <app-crud-table [config]="config" [extraParams]="store.params()" />
+  } @else {
+    <app-contract-import [running]="store.running()" [canUpdateClasses]="store.canUpdateClasses()"
+                         (template)="store.template($event)" (syncClasses)="store.syncClasses()" (concludeContinuing)="store.concludeContinuing()" />
+  }
+</div>

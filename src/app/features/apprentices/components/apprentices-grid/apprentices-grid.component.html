@@ -4,7 +4,7 @@
             [row-accent]="true" [show-footer]="true" copyright="Copyright © 2026 ASAM" [show-per-page]="true"
             [show-search]="false" [show-reload]="false"
             [remote]="remote()" [columns]="columns" [per-page]="15"
-            [per-page-options]="[15, 30, 60]" [persist-cell]="persistCell"
+            [per-page-options]="[15, 30, 60]" [persist-cell]="persistCell()"
             [emit-row-clicked]="false" no-data-text="Nenhum aprendiz encontrado.">
   <div toolbar-left class="flex items-center gap-2 px-1 text-[11px] text-ink-3">
     <span class="font-semibold text-ink-2">Lista de aprendizes</span>
@@ -65,7 +65,7 @@
         @if (row.cellPhone) {
           <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Abrir WhatsApp" aria-label="Abrir WhatsApp do aprendiz" (click)="$event.stopPropagation(); openWhatsApp(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path d="M20 11.5a8 8 0 01-11.8 7L4 20l1.5-4A8 8 0 1120 11.5zM9 8c.5 3 2 4.5 5 5l1-1 2 1.5c-.5 2-2 2.5-3.5 2-3.5-1-6-3.5-7-7C6 7 6.5 5.5 8.5 5L10 7z"/></svg></button>
         }
-        <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Ficha completa" aria-label="Gerar a ficha completa do aprendiz" data-testid="apprentice-record" (click)="$event.stopPropagation(); printRecord(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 01-2-2v-5h18v5a2 2 0 01-2 2h-2M7 14h10v7H7z"/></svg></button>
+        <button type="button" [class]="ui.btnIcon + ' min-h-7 h-7 w-7'" title="Ficha completa" aria-label="Gerar a ficha completa do aprendiz" data-testid="apprentice-record" (click)="$event.stopPropagation(); printRecord.emit(row)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 01-2-2v-5h18v5a2 2 0 01-2 2h-2M7 14h10v7H7z"/></svg></button>
       </div>
     </ng-template>
   </nifty-grid-column>

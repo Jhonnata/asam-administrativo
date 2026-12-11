@@ -1,0 +1,24 @@
+<div class="flex flex-col gap-4 p-5 text-[12px]" data-testid="applicant-lookup">
+  <form class="flex flex-col gap-3" (ngSubmit)="search()">
+    <label><span [class]="label">E-mail</span><input [class]="field" type="email" name="email" placeholder="Email" [(ngModel)]="email" data-testid="lookup-email"></label>
+    <label><span [class]="label">CPF</span><input [class]="field" type="text" name="cpf" placeholder="ex.: 012.345.678-90" maxlength="14" [ngModel]="cpf" (ngModelChange)="cpf = maskCpf($event)" data-testid="lookup-cpf"></label>
+    <div class="flex justify-end"><button type="submit" [class]="ui.btnPrimary" [disabled]="searching()" data-testid="lookup-search">{{ searching() ? 'Pesquisando…' : 'Pesquisar' }}</button></div>
+  </form>
+  @if (message()) { <p class="m-0 rounded-lg bg-bad-bg p-3 text-[11px] text-bad" role="alert" data-testid="lookup-message">{{ message() }}</p> }
+  @if (found(); as person) {
+    <section class="rounded-[10px] border border-line p-4" data-testid="lookup-result">
+      <h3 class="m-0 text-[10px] font-bold uppercase tracking-[.08em] text-unip">Resultado Pesquisa</h3>
+      <strong class="mt-2 block text-[13px]">{{ person.name }}</strong>
+      <span class="block text-ink-3">CPF {{ formatCpf(person.cpf) }}</span>
+      <span class="block text-ink-3">{{ person.email || '—' }}</span>
+      <hr class="my-4 border-line">
+      <h4 class="m-0 mb-3 text-[11px] font-semibold">Dados para edição:</h4>
+      <form class="flex flex-col gap-3" (ngSubmit)="update(person)">
+        <label><span [class]="label">E-mail</span><input [class]="field" type="email" name="newEmail" placeholder="Email" [(ngModel)]="newEmail" data-testid="lookup-new-email"></label>
+        <label><span [class]="label">Senha</span><input [class]="field" type="password" name="password" autocomplete="new-password" [(ngModel)]="password" data-testid="lookup-password"><small class="mt-1 block text-ink-3">Deixe em branco para manter a senha atual. Mínimo de 8 caracteres.</small></label>
+        @if (updateMessage()) { <p [class]="'m-0 rounded-lg p-3 text-[11px] ' + (updated() ? 'bg-ok-bg text-ok' : 'bg-bad-bg text-bad')" role="status" data-testid="lookup-update-message">{{ updateMessage() }}</p> }
+        <div class="flex justify-end"><button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="lookup-update">{{ saving() ? 'Salvando…' : 'Alterar Candidato' }}</button></div>
+      </form>
+    </section>
+  }
+</div>

@@ -1,0 +1,176 @@
+@let s = current();
+<div [class]="ui.aside" data-testid="subscriber-profile">
+  <div [class]="ui.asideBody">
+    <section class="flex items-center gap-3">
+      <span [class]="ui.cellAvatar + ' size-12! text-[14px]!'">{{ initials(s.applicant.social_name || s.applicant.name) }}</span>
+      <div class="flex min-w-0 flex-col leading-tight">
+        <strong class="truncate text-[15px] text-ink">{{ s.applicant.social_name || s.applicant.name }}</strong>
+        @if (s.applicant.social_name) {<small class="text-[11px] text-ink-3">Nome civil: {{ s.applicant.name }}</small>}
+        <small class="text-[11.5px] text-ink-3">{{ s.applicant.email || 'sem e-mail' }} · {{ s.applicant.cpf || 'sem CPF' }}</small>
+      </div>
+      <span [class]="tag(status().tone) + ' ml-auto'">{{ status().label }}</span>
+    </section>
+
+    <section class="grid grid-cols-2 gap-2 rounded-lg border border-line p-3 text-[12px] max-md:grid-cols-1">
+      <div><span class="text-ink-3">Inscrição nº</span> <strong class="text-ink">{{ s.number }}</strong></div>
+      <div><span class="text-ink-3">Inscrito em</span> {{ date(s.enrolled_at, true) }}</div>
+      <div><span class="text-ink-3">Celular</span> {{ s.applicant.cell_phone || '—' }}
+        @if (whatsapp()) {<a class="ml-1 font-semibold text-teal hover:underline" [href]="whatsapp()" target="_blank" rel="noopener" data-testid="profile-whatsapp">WhatsApp</a>}
+      </div>
+      <div><span class="text-ink-3">Etapa atual</span> {{ s.current_step_name || '—' }}</div>
+      @if (s.approved_at) {<div><span class="text-ink-3">Selecionado em</span> {{ date(s.approved_at, true) }}</div>}
+      @if (s.apprentice_id) {<div><a class="font-semibold text-unip hover:underline" [routerLink]="['/aprendizes', s.apprentice_id]" (click)="close()">Ver cadastro de aprendiz</a></div>}
+    </section>
+
+    <section class="grid gap-2">
+      <div><button type="button" [class]="ui.btnOutline" (click)="togglePerson(s.applicant.id)" data-testid="profile-person">{{ person() ? 'Ocultar perfil do jovem' : 'Ver perfil do jovem' }}</button></div>
+      @if (person(); as details) {<app-applicant-details [person]="details" />}
+    </section>
+
+    <section class="grid gap-2.5">
+      <h3 [class]="caption">Dados da inscrição</h3>
+      <dl class="m-0 grid grid-cols-2 gap-2.5 text-[12px] max-md:grid-cols-1">
+        <div><dt class="text-[11px] text-ink-3">Gênero</dt><dd class="m-0 text-ink" data-testid="profile-gender">{{ genderLabel(current().gender) }}</dd></div>
+        <div><dt class="text-[11px] text-ink-3">Nascimento</dt><dd class="m-0 text-ink" data-testid="profile-birthdate">{{ date(current().birthdate) }}</dd></div>
+      </dl>
+    </section>
+
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    @if (notice()) {<div [class]="ui.notice + ' mb-0'" role="status">{{ notice() }}</div>}
+
+    <section class="grid gap-2">
+      <h3 [class]="caption">Etapas do processo</h3>
+      <ol class="m-0 grid list-none gap-2 p-0">
+        @for (step of s.steps; track step.step_id) {
+          <li class="rounded-lg border border-line p-3" [attr.data-testid]="'profile-step-' + step.order">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="grid size-6 place-items-center rounded-full text-[11px] font-bold" [class]="stepTone(step)">{{ step.approved ? '✓' : step.disapproved ? '✕' : step.order }}</span>
+              <strong class="text-[12.5px] uppercase text-ink">{{ step.name }}</strong>
+              @if (step.order === s.current_step && !step.approved && s.status === 'inProgress') {<span [class]="tag('b')">Atual</span>}
+              @if (!step.passed) {<span [class]="tag('n')">Não chegou</span>}
+            </div>
+            @if (step.entered_at) {<p class="m-0 mt-1 text-[11px] text-ink-3">Adicionado em {{ date(step.entered_at, true) }}</p>}
+            @if (step.approved) {
+              <p class="m-0 mt-1 text-[11.5px] text-ink-2">Selecionado por {{ step.approved_by || '—' }} em {{ date(step.approved_at, true) }}</p>
+              @if (step.note) {<div class="mt-0.5 text-[11.5px] text-ink-3"><strong>Obs.:</strong> <div class="[&_p]:m-0" [innerHTML]="step.note | safeHtml" data-testid="step-note"></div></div>}
+            }
+            @for (item of step.disapprovals ?? []; track $index) {
+              <div class="mt-1.5 rounded-md bg-bad-bg/60 px-2.5 py-1.5 text-[11.5px]">
+                <span [class]="tag('r')">Não selecionado</span> por {{ item.by || '—' }} em {{ date(item.at, true) }}
+                @if (item.note) {<div class="mt-0.5 text-ink-2"><strong>Obs.:</strong> <div class="[&_p]:m-0" [innerHTML]="item.note | safeHtml"></div></div>}
+              </div>
+            }
+            @if (canDecide() && step.passed && !step.approved && s.status === 'inProgress') {
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                <button type="button" [class]="ui.btnOutline" (click)="schedule(step)" data-testid="profile-schedule">Agendar</button>
+                <button type="button" [class]="ui.btnOutline" (click)="approve(step)" data-testid="profile-approve">Aprovar</button>
+                @if (!step.disapproved) {<button type="button" [class]="ui.btnOutline" (click)="disapprove(step)" data-testid="profile-disapprove">Não selecionar</button>}
+              </div>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="grid gap-2">
+      <h3 [class]="caption">Entrevistas</h3>
+      @for (group of interviewGroups(); track group.label) {
+        @for (item of group.items; track item.id) {
+          <div class="flex items-start gap-2 rounded-lg border border-line px-3 py-2 text-[12px]">
+            <span [class]="tag(group.tone)">{{ group.label }}</span>
+            <div class="min-w-0 flex-1">
+              <strong class="text-ink">{{ item.subject || 'Entrevista' }}</strong>
+              <div class="text-[11px] text-ink-3">{{ date(item.attendance_date, true) }} · {{ item.type || '—' }}@if (item.step_name) { · {{ item.step_name }}}@if (item.rescheduled) { · reagendada}</div>
+              @if (item.attendance_date_2) {
+                <div class="text-[11px] text-ink-3">Datas anteriores: {{ date(item.attendance_date_2, true) }}@if (item.attendance_date_3) {, {{ date(item.attendance_date_3, true) }}}</div>
+              }
+              @if (item.created_by || item.updated_by) {
+                <div class="text-[11px] text-ink-3">@if (item.created_by) {Criada por {{ item.created_by }}@if (item.created_at) { em {{ date(item.created_at, true) }}}}@if (item.updated_by) { · atualizada por {{ item.updated_by }}}</div>
+              }
+            </div>
+          </div>
+        }
+      }
+      @if (!s.interviews.opened.length && !s.interviews.finished.length) {<p class="m-0 text-[12px] text-ink-3">Nenhuma entrevista.</p>}
+    </section>
+
+    <section class="grid gap-2">
+      <h3 [class]="caption">Outros processos seletivos</h3>
+      @for (item of s.other_processes; track item.id) {
+        <a class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-[12px] no-underline hover:border-unip" [routerLink]="['/processos-seletivos', item.id]" (click)="close()">
+          <div class="min-w-0 flex-1">
+            <strong class="text-ink">{{ item.name }}</strong>
+            <div class="text-[11px] text-ink-3">{{ date(item.started_at) }} a {{ date(item.ended_at) }}@if (item.step_name) { · {{ item.step_name }}}</div>
+          </div>
+          <span [class]="tag(statusOf(item.status).tone)">{{ statusOf(item.status).label }}</span>
+        </a>
+      } @empty {<p class="m-0 text-[12px] text-ink-3">Nenhum outro processo.</p>}
+    </section>
+
+    @if (s.knowledge_tests.length) {
+      <section class="grid gap-2">
+        <h3 [class]="caption">Testes de conhecimento</h3>
+        @for (test of s.knowledge_tests; track test.subscriber_uuid) {
+          <div class="rounded-lg border border-line px-3 py-2 text-[12px]" [attr.data-testid]="'profile-knowledge-' + test.uuid">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="text-ink">{{ test.name }}</strong>
+              <span [class]="tag(test.finished ? 'g' : 'a')">{{ test.finished ? 'Concluído' : 'Em andamento' }}</span>
+              <span class="font-semibold text-unip">{{ (test.score ?? 0).toFixed(1) }} pts</span>
+              <button type="button" [class]="ui.btnLink + ' ml-auto'" (click)="toggleAnswers(test)" data-testid="profile-answers">{{ answers()[test.subscriber_uuid] ? 'Ocultar respostas' : 'Ver respostas' }}</button>
+            </div>
+            @if (answers()[test.subscriber_uuid]; as result) {
+              <ol class="mt-2 grid gap-1.5 pl-4">
+                @for (question of result.questions; track question.question_id) {
+                  <li class="text-[11.5px]">
+                    <span class="text-ink" [innerHTML]="question.name"></span>
+                    <span class="ml-1 font-semibold" [class]="question.score >= question.points ? 'text-teal' : question.score > 0 ? 'text-warn' : 'text-bad'">{{ question.score }}/{{ question.points }}</span>
+                    @for (answer of question.answers; track $index) {
+                      <div class="text-ink-3">↳ {{ answer.description || answer.text || '—' }}@if (answer.is_correct !== null) { ({{ answer.is_correct ? 'correta' : 'errada' }})}</div>
+                    } @empty {<div class="text-ink-3">↳ sem resposta</div>}
+                  </li>
+                }
+              </ol>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (s.personality_tests.length) {
+      <section class="grid gap-2">
+        <h3 [class]="caption">Testes de personalidade</h3>
+        @for (test of s.personality_tests; track test.uuid) {
+          <div class="rounded-lg border border-line px-3 py-2.5 text-[12px]" [attr.data-testid]="'profile-personality-' + test.type">
+            <div class="mb-2 flex flex-wrap items-center gap-2">
+              <strong class="text-ink">{{ test.name }}</strong><span [class]="tag('n')">{{ test.type }}</span>
+              @if (mbti(test); as kind) {<span [class]="tag('b')">{{ kind }}</span>}
+              <span class="ml-auto text-[11px] text-ink-3">{{ test.status === 'completed' ? 'Concluído' : 'Não concluído' }} · {{ date(test.updated_at) }}</span>
+            </div>
+            @for (bar of bars(test); track bar.label) {
+              <div class="mb-1.5 grid grid-cols-[130px_minmax(0,1fr)_56px] items-center gap-2 text-[11.5px]">
+                <span class="truncate text-ink-2" [title]="bar.label">{{ bar.label }}</span>
+                <span class="h-1.5 overflow-hidden rounded-full bg-chip"><span class="block h-full rounded-full bg-unip" [style.width.%]="bar.percent"></span></span>
+                <span class="text-right font-semibold text-ink">{{ bar.text }}</span>
+              </div>
+            } @empty {<p class="m-0 text-[11.5px] text-ink-3">Sem resultado ainda.</p>}
+            @if (texts(test); as items) {
+              @if (items.length) {
+                <div class="mt-2 flex flex-wrap items-start gap-2">
+                  <details class="min-w-0 flex-1" data-testid="personality-texts">
+                    <summary class="cursor-pointer text-[11.5px] font-semibold text-unip">Explicação dos perfis</summary>
+                    @for (item of items; track item.heading) {
+                      <h4 class="m-0 mt-2 text-[12px] font-semibold text-ink">{{ item.heading }}</h4>
+                      <p class="m-0 mt-0.5 whitespace-pre-line text-[11.5px] leading-relaxed text-ink-2">{{ item.description }}</p>
+                    }
+                  </details>
+                  <button type="button" [class]="ui.btnOutline" (click)="print(s.applicant.social_name || s.applicant.name, test)" data-testid="personality-pdf">Gerar PDF</button>
+                </div>
+              }
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+  <div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="close()">Fechar</button></div>
+</div>

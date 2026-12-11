@@ -1,4 +1,4 @@
-import { CrudOption } from '../crud/crud.models';
+import { CrudOption } from '../crud/models/crud.models';
 
 /** Estilos da questão com os nomes do admin antigo. Questão aberta não tem alternativas. */
 export const QUESTION_STYLES: CrudOption[] = [

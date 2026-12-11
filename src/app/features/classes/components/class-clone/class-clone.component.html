@@ -1,0 +1,16 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" novalidate data-testid="class-clone">
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert" data-testid="class-clone-error">{{ error() }}</div>}
+    <div>
+      <alg-select-box mode="floating-label" label="Selecionar Turmas *" placeholder="Procurar na base de dados" dropdown-parent="body" [multiple]="true" [filter]="true"
+                      [data]="options()" field-value="id" field-text="text" name="classes" [(ngModel)]="classIds" (ngModelChange)="problem.set(null)"
+                      (searchTermChange)="search($event)" data-testid="class-clone-classes" />
+      @if (problem()) {<div [class]="ui.fieldError">{{ problem() }}</div>}
+      <p class="mt-2 text-[11px] text-ink-3">Obs.: Esta opção duplica a(s) turma(s), com as mesmas "Atividade Socioeducativa", "Temas"...</p>
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="class-clone-save">{{ saving() ? 'Duplicando…' : 'Continuar' }}</button>
+  </div>
+</form>

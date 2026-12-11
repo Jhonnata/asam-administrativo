@@ -1,73 +1,25 @@
-import { Component, inject, input, OnInit, output, signal } from '@angular/core';
+import { PublicId } from '../../../../core/public-id';
+import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { apiErrorMessage, fieldErrors } from '../../../../core/api-error';
-import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/crud.models';
+import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
 import { dateOf, dayOf, WEEKDAYS } from '../../class-dates';
-
-interface Option { id: number; name: string }
+import { GroupClassFormStore } from '../../states/group-class-form.store';
 
 /**
  * "Cadastrar Turma" / "Atualizar Turma" do painel do grupo: nome (mín. 10 letras), empresa ou ambientação,
  * período (sem término para empresa/ambientação), vagas, média, dia da semana (empresa) e descrição; na
  * edição também o grupo. O grupo e o curso vêm do grupo aberto (`config.params.module_id`).
+ *
+ * É aberto pelo motor de cadastros (crud), por isso tem a própria store.
  */
 @Component({
   selector: 'app-group-class-form',
   standalone: true,
   imports: [FormsModule, InputComponent, SelectBox, ToggleSwitchComponent, AlguresDatepickerComponent],
-  template: `
-    <form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
-      <div [class]="ui.asideBody">
-        @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
-        <div>
-          <alg-input mode="floating-label" label="Nome *" name="name" maxlength="100" autocomplete="off" placeholder="Nome da Turma" [ngModel]="name" (ngModelChange)="name = upper($event); clearError('name')" data-testid="field-name" />
-          @if (errors()['name']) {<div [class]="ui.fieldError">{{ errors()['name'] }}</div>}
-        </div>
-        <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
-          <alg-toggle-switch label="Turma de Empresa?" name="company" [disabled]="ambiance" [ngModel]="company" (ngModelChange)="setCompany($event)" data-testid="field-only_with_contract" />
-          <alg-toggle-switch label="Turma de Ambientação?" name="ambiance" [disabled]="company" [ngModel]="ambiance" (ngModelChange)="setAmbiance($event)" data-testid="field-ambiance" />
-        </div>
-        <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
-          <div>
-            <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Início *" [value]="dateOf(startedAt)" (valueChange)="startedAt = dayOf($event); clearError('started_at')" modal-parent="body" data-testid="field-started_at" /></div>
-            @if (errors()['started_at']) {<div [class]="ui.fieldError">{{ errors()['started_at'] }}</div>}
-          </div>
-          <div>
-            @if (company || ambiance) {
-              <alg-input mode="floating-label" label="Data Término" name="endedLocked" [disabled]="true" placeholder="Sem término" ngModel="" />
-            } @else {
-              <div class="min-w-0"><alg-datepicker input-mode="floating-label" label="Data Término" [value]="dateOf(endedAt)" (valueChange)="endedAt = dayOf($event)" [clearable]="true" modal-parent="body" data-testid="field-ended_at" /></div>
-            }
-            @if (errors()['ended_at']) {<div [class]="ui.fieldError">{{ errors()['ended_at'] }}</div>}
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
-          <alg-input mode="floating-label" label="Nº de Vagas" name="places" inputmode="numeric" placeholder="Ex.: 30" [ngModel]="places" (ngModelChange)="places = digits($event)" data-testid="field-offered_places" />
-          <div>
-            <alg-input mode="floating-label" label="Média" name="grades" inputmode="decimal" placeholder="Ex.: 60.5" [ngModel]="grades" (ngModelChange)="grades = grade($event); clearError('minimum_grades')" data-testid="field-minimum_grades" />
-            @if (errors()['minimum_grades']) {<div [class]="ui.fieldError">{{ errors()['minimum_grades'] }}</div>}
-          </div>
-        </div>
-        @if (record()) {
-          <alg-select-box mode="floating-label" label="Grupo" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="groups()" field-value="id" field-text="name" name="module" [(ngModel)]="moduleId" data-testid="field-module_id" />
-        }
-        @if (record() ? !ambiance : company) {
-          <alg-select-box mode="floating-label" label="Dia da Semana" placeholder="Selecione..." dropdown-parent="body" [data]="weekdays" field-value="id" field-text="text" name="day" [(ngModel)]="day" data-testid="field-day_of_week" />
-        }
-        <label>
-          <span class="mb-1 block text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3">Descrição</span>
-          <textarea class="w-full rounded-[7px] border border-line bg-card px-3 py-2 text-[12px] outline-none focus:border-unip" name="description" rows="7" placeholder="Informe uma breve descrição." [(ngModel)]="description" data-testid="field-description"></textarea>
-        </label>
-      </div>
-      <div [class]="ui.asideFooter">
-        <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
-        <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : 'Continuar' }}</button>
-      </div>
-    </form>
-  `,
+  providers: [GroupClassFormStore],
+  templateUrl: './group-class-form.component.html',
 })
 export class GroupClassFormComponent implements OnInit {
   readonly ui = ui;
@@ -79,7 +31,7 @@ export class GroupClassFormComponent implements OnInit {
   readonly resource = input<string | null>(null);
   readonly saved = output<CrudRow>();
 
-  private readonly api = inject(ApiResource);
+  private readonly store = inject(GroupClassFormStore);
   private readonly aside = inject(AsideService);
 
   name = '';
@@ -91,15 +43,16 @@ export class GroupClassFormComponent implements OnInit {
   grades = '';
   day: string | null = null;
   description = '';
-  moduleId: number | null = null;
-  readonly groups = signal<Option[]>([]);
-  readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
-  readonly errors = signal<Record<string, string>>({});
+  moduleId: PublicId | null = null;
+  readonly groups = this.store.groups;
+  readonly saving = computed(() => this.store.form().saving);
+  readonly error = computed(() => this.store.form().error);
+  readonly errors = computed(() => this.store.form().errors);
+  readonly clearError = this.store.clearError;
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     const record = this.record();
-    this.moduleId = Number(this.config()?.params?.['module_id']) || null;
+    this.moduleId = (this.config()?.params?.['module_id'] as PublicId | undefined) || null;
     if (!record) return;
     this.name = String(record['name'] ?? '');
     this.company = record['only_with_contract'] === true;
@@ -110,8 +63,8 @@ export class GroupClassFormComponent implements OnInit {
     this.grades = record['minimum_grades'] !== null && record['minimum_grades'] !== undefined ? String(record['minimum_grades']) : '';
     this.day = (record['day_of_week'] as string | null) ?? null;
     this.description = String(record['description'] ?? '');
-    this.moduleId = (record['module_id'] as number | null) ?? this.moduleId;
-    this.groups.set(await this.api.all<Option>('class-groups').catch(() => []));
+    this.moduleId = (record['module_id'] as PublicId | null) ?? this.moduleId;
+    void this.store.loadGroups();
   }
 
   upper(value: string): string { return String(value ?? '').toLocaleUpperCase('pt-BR'); }
@@ -138,7 +91,7 @@ export class GroupClassFormComponent implements OnInit {
     if (this.name.trim().length < 10) problems['name'] = 'Você deve informar o nome da turma';
     if (!this.startedAt) problems['started_at'] = 'Informe da data de Início';
     if (this.endedAt && this.startedAt && this.endedAt < this.startedAt) problems['ended_at'] = 'O término não pode ser anterior ao início.';
-    this.errors.set(problems);
+    this.store.setErrors(problems);
     if (Object.keys(problems).length) return;
 
     const body: Record<string, unknown> = {
@@ -147,29 +100,10 @@ export class GroupClassFormComponent implements OnInit {
       offered_places: this.places ? Number(this.places) : null, minimum_grades: this.grades ? Number(this.grades) : null,
       day_of_week: this.ambiance ? null : this.day, description: this.description || null, module_id: this.moduleId,
     };
-    this.saving.set(true);
-    this.error.set(null);
-    try {
-      let result: CrudRow;
-      if (record) {
-        result = await this.api.update<CrudRow>('classes', record['id'] as number, body);
-      } else {
-        const group = await this.api.get<CrudRow>(`class-groups/${this.moduleId}`);
-        if (!group['course_id']) throw new Error('O grupo não tem curso: escolha o curso no grupo antes de cadastrar turmas.');
-        result = await this.api.create<CrudRow>('classes', { ...body, course_id: group['course_id'] });
-      }
-      this.saved.emit(result);
-      this.close();
-    } catch (error: unknown) {
-      this.errors.set(fieldErrors(error));
-      this.error.set(error instanceof Error && !('status' in error) ? error.message : apiErrorMessage(error));
-    } finally {
-      this.saving.set(false);
-    }
-  }
-
-  clearError(key: string): void {
-    if (this.errors()[key]) this.errors.update(({ [key]: _, ...rest }) => rest);
+    const result = await this.store.save(record ? String(record['id']) : null, this.moduleId, body);
+    if (!result) return;
+    this.saved.emit(result as CrudRow);
+    this.close();
   }
 
   close(): void { this.aside.close('custom'); }

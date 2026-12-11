@@ -1,4 +1,5 @@
 import type { EChartsOption } from 'echarts';
+import { ChartItem } from '../models/chart-options.models';
 
 /** Estilos e construtores de gráficos (mesmo padrão do dashprocess). */
 export const TT = { backgroundColor: '#1A202C', borderColor: 'transparent', textStyle: { color: '#F8FAFC', fontFamily: 'Inter', fontSize: 12 } };
@@ -11,8 +12,6 @@ export const GRID = { left: 8, right: 8, top: 32, bottom: 8, containLabel: true 
 
 export const fmtNum = (value: number | null | undefined) => Number(value || 0).toLocaleString('pt-BR');
 export const fmtPct = (value: number, digits = 0) => `${(Number(value || 0) * 100).toLocaleString('pt-BR', { maximumFractionDigits: digits })}%`;
-
-export interface ChartItem { name: string; value: number; color: string; }
 
 /** Rosca com o total no centro. */
 export function donutOption(items: ChartItem[], center = ''): EChartsOption {

@@ -3,8 +3,7 @@ import { AsideService } from '@algures/components';
 import { inject } from '@angular/core';
 import { initials, titleCase } from '../../../../core/format';
 import { ui } from '../../../../shared/ui/tw';
-
-type Row = Record<string, any>;
+import { Row } from '../../models/class-classrooms-aside.models';
 
 /** Atividades socioeducativas da turma com o educador de cada uma (a lista da lateral do overview do legado). */
 @Component({

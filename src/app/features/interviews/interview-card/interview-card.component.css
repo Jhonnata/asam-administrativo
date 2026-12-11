@@ -1,9 +1,0 @@
-:host { display: block; }
-.iv-card { display: block; width: 100%; padding: 3px 6px 4px; background: var(--color-card); border-left: 4px solid var(--iv-color, #1fa0ee); border-radius: 6px; box-shadow: 0 1px 3px rgb(20 30 50 / .16); color: var(--color-ink-2); overflow: hidden; line-height: 1.2; }
-.iv-name { display: flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 600; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
-.iv-line { display: flex; align-items: center; gap: 3px; font-size: 8.5px; color: var(--color-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.iv-line b { color: var(--color-ink-2); font-weight: 600; }
-.iv-by { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.iv-by + .iv-by { margin-left: 6px; }
-.iv-sep { width: 1px; height: 8px; margin: 0 2px; background: var(--color-line); flex: none; }
-.iv-icon { flex: none; width: 8px; height: 8px; opacity: .75; }

@@ -1,0 +1,58 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert" data-testid="knowledge-test-error">{{ error() }}</div>}
+    <div class="grid gap-4">
+      <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-3">
+        <div class="col-span-3">
+          <alg-input mode="floating-label" label="Título *" name="name" maxlength="100" autocomplete="off" placeholder="Ex.: TR1 - EXEMPLO TEST"
+                     [(ngModel)]="name" (ngModelChange)="clear('name')" data-testid="field-name" />
+          @if (errors()['name']) {<div [class]="ui.fieldError">{{ errors()['name'] }}</div>}
+        </div>
+        <div>
+          <alg-input mode="floating-label" label="Pontuação *" name="score" inputmode="decimal" autocomplete="off" placeholder="Ex.: 2,5"
+                     [(ngModel)]="score" (ngModelChange)="clear('score')" data-testid="field-score" />
+          @if (errors()['score']) {<div [class]="ui.fieldError">{{ errors()['score'] }}</div>}
+        </div>
+        <div>
+          <alg-input mode="floating-label" label="Tempo Limite" name="timeout" autocomplete="off" placeholder="00:05:00" maxlength="8"
+                     [(ngModel)]="timeout" (ngModelChange)="clear('timeout')" data-testid="field-timeout" />
+          @if (errors()['timeout']) {<div [class]="ui.fieldError">{{ errors()['timeout'] }}</div>}
+        </div>
+        <div class="pt-2"><alg-toggle-switch label="Publicado?" name="published" [(ngModel)]="published" data-testid="field-published" /></div>
+      </div>
+      <div class="grid gap-1">
+        <span class="text-[12px] font-semibold text-ink-2">Descrição *</span>
+        <alg-rich-text label="Descrição" placeholder="Descrição do teste" [value]="description" (valueChange)="description = $event; clear('description')" data-testid="field-description" />
+        @if (errors()['description']) {<div [class]="ui.fieldError">{{ errors()['description'] }}</div>}
+      </div>
+      @if (!record()) {
+        <section class="grid gap-3 rounded-[10px] border border-line p-3" data-testid="knowledge-test-questions">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="m-0 text-[12.5px] font-bold">Questões</h3>
+            <button type="button" [class]="ui.btnOutline + ' min-h-8 px-3 text-[11px]'" (click)="addQuestion()" data-testid="add-test-question"><i class="pli-add" aria-hidden="true"></i> Adicionar Questão</button>
+          </div>
+          @if (errors()['questions']) {<div [class]="ui.fieldError" data-testid="questions-error">{{ errors()['questions'] }}</div>}
+          <ol class="m-0 grid list-none gap-2 p-0">
+            @for (item of questions(); track item.key; let index = $index) {
+              <li class="grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-[8px] border border-line p-2" [attr.data-testid]="'test-question-' + (index + 1)">
+                <span class="row-span-2 self-start pt-3 text-right text-[12px] text-ink-3">{{ index + 1 }} -</span>
+                <div class="col-span-3 min-w-0"><alg-select-box mode="floating-label" label="Questão" placeholder="Selecione..." dropdown-parent="body" [filter]="true" [data]="options()" field-value="id" field-text="text"
+                                [name]="'question' + item.key" [(ngModel)]="item.questionId" (ngModelChange)="clear('questions')" [attr.data-testid]="'test-question-select-' + (index + 1)" /></div>
+                <button type="button" [class]="ui.rowAction" title="Remover questão" [attr.aria-label]="'Remover questão ' + (index + 1)" (click)="removeQuestion(index)"><i class="pli-trash" aria-hidden="true"></i></button>
+                <alg-input mode="floating-label" label="Pontuação" inputmode="decimal" placeholder="Ex.: 2,5" autocomplete="off" [name]="'score' + item.key"
+                           [(ngModel)]="item.score" (ngModelChange)="sumScores()" [attr.data-testid]="'test-question-score-' + (index + 1)" />
+                <alg-input mode="floating-label" label="Tempo Limite" placeholder="00:05:00" maxlength="8" autocomplete="off" [name]="'timeout' + item.key"
+                           [(ngModel)]="item.timeout" (ngModelChange)="clear('questions')" [attr.data-testid]="'test-question-timeout-' + (index + 1)" />
+                <div class="col-span-2"><alg-toggle-switch label="Publicar?" [name]="'published' + item.key" [(ngModel)]="item.published" [attr.data-testid]="'test-question-published-' + (index + 1)" /></div>
+              </li>
+            } @empty {<li class="text-[12px] text-ink-3">Nenhuma questão adicionada.</li>}
+          </ol>
+        </section>
+      }
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : record() ? 'Atualizar' : 'Cadastrar' }}</button>
+  </div>
+</form>

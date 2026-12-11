@@ -13,7 +13,7 @@ export const GRID_COMMENTS_ENDPOINT = 'grid/comments';
 export const GRID_ACTIVITIES_ENDPOINT = 'grid/activities';
 
 /** Primeira coluna das tabelas: o balão de comentários de cada linha. */
-export const COMMENT_COLUMN: IGridColumn = { columnDef: 'comments', field: 'comments', text: 'Comentários', type: 'comment', sticky: true, width: '50px' };
+export const COMMENT_COLUMN: IGridColumn = { columnDef: 'comments', field: 'comments', text: 'Comentários', type: 'comment', sticky: true, width: '40px' };
 
 /** Comentários da tabela, com o nome de quem está logado como autor. Chamar em contexto de injeção (campo do componente). */
 export function gridComments(storageKey: string): GridRowDetailsConfig {

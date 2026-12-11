@@ -1,16 +1,4 @@
-/**
- * Crachá do funcionário (frente e verso), como o do legado (`employee.badges.js`): os mesmos SVGs com curingas
- * (`{firstName}`, `{designation1}`…) e as mesmas regras de quebra e tamanho de fonte. O legado gerava com pdfmake e
- * sempre punha uma imagem genérica no lugar da foto; aqui entra a foto do funcionário (ou uma silhueta) e o PDF sai
- * pela impressão do navegador, em A4, com cada lado em 140,27 pt de largura como no original.
- */
-
-export interface BadgeEmployee {
-  name: string;
-  department_name: string | null;
-  designation_name: string | null;
-  photo_url: string | null;
-}
+import { BadgeEmployee } from './models/employee-badge.models';
 
 const SILHOUETTE = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85 97"><rect width="85" height="97" fill="#e5e9f0"/><circle cx="42.5" cy="36" r="17" fill="#b8c2d1"/><path d="M8 97c3-22 18-33 34.5-33S74 75 77 97z" fill="#b8c2d1"/></svg>')}`;
 

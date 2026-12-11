@@ -1,0 +1,30 @@
+@if (state(); as open) {
+  @let row = open.event.data!.row;
+  <div class="menu" role="menu" data-testid="event-menu" [style.left.px]="open.x" [style.top.px]="open.y"
+       (click)="$event.stopPropagation()" (contextmenu)="$event.preventDefault()">
+    <div class="title">{{ open.event.title }}</div>
+    <div class="separator"></div>
+
+    <!-- Entrevista da triagem -->
+    @if (canUpdate() && row.enrollment_number) {
+      <button type="button" role="menuitem" class="item" data-testid="menu-attended" [disabled]="row.attended" (click)="attend(false)">
+        {{ row.attended ? 'Presença já marcada' : 'Marcar presença' }}
+      </button>
+      <button type="button" role="menuitem" class="item" data-testid="menu-attended-next" [disabled]="row.step_approved" (click)="attend(true)">
+        Marcar presença (aprovar na etapa)
+      </button>
+      @if (row.attended && !row.step_approved) {
+        <button type="button" role="menuitem" class="item" data-testid="menu-next-step" (click)="nextStep()">Enviar para a próxima etapa</button>
+      }
+      <button type="button" role="menuitem" class="item danger" data-testid="menu-deactivate" (click)="deactivate()">Desativar entrevista</button>
+      <div class="separator"></div>
+    }
+
+    @if (canUpdate()) {
+      <button type="button" role="menuitem" class="item" data-testid="menu-positive" (click)="giveReturn('RP')">Retorno positivo</button>
+      <button type="button" role="menuitem" class="item" data-testid="menu-negative" (click)="giveReturn('RN')">Retorno negativo</button>
+      <button type="button" role="menuitem" class="item" data-testid="menu-email" (click)="sendEmail()">Enviar e-mail</button>
+    }
+    <button type="button" role="menuitem" class="item" data-testid="menu-whatsapp" (click)="whatsapp()">Abrir WhatsApp</button>
+  </div>
+}

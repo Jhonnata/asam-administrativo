@@ -1,0 +1,57 @@
+<form class="flex flex-col gap-3 p-5 text-[12px]" (ngSubmit)="save()" data-testid="relation-form">
+  @switch (kind()) {
+    @case ('contracts') {
+      <alg-select-box mode="floating-label" label="Empresa *" placeholder="Procure a empresa" dropdown-parent="body" [filter]="true" field-value="id" field-text="name" [data]="partners()" [(ngModel)]="v['partner_id']" name="partner" [disabled]="editing()" data-testid="relation-partner" />
+      <div class="grid grid-cols-2 gap-3"><alg-datepicker input-mode="floating-label" label="Data início *" [value]="dateOf(v['started_at'])" (valueChange)="v['started_at'] = dayOf($event)" modal-parent="body" /><alg-datepicker input-mode="floating-label" label="Data término" [value]="dateOf(v['ended_at'])" (valueChange)="v['ended_at'] = dayOf($event)" [clearable]="true" modal-parent="body" /></div>
+      <alg-select-box mode="floating-label" label="Status" dropdown-parent="body" field-value="id" field-text="text" [data]="contractStatus" [(ngModel)]="v['status']" name="status" data-testid="relation-status" />
+      <alg-select-box mode="floating-label" label="Departamento" dropdown-parent="body" field-value="id" field-text="text" [data]="departments" [(ngModel)]="v['department']" name="department" />
+      <label class="flex items-center gap-2"><alg-toggle-switch [(ngModel)]="v['payroll']" name="payroll" /> <span class="font-semibold text-ink-2">Folha ASAM?</span></label>
+      <alg-select-box mode="floating-label" label="Turma" placeholder="Selecione as turmas" dropdown-parent="body" [multiple]="true" [filter]="true" field-value="identifier" field-text="name" [data]="classes()" [(ngModel)]="v['classes']" name="classes" data-testid="relation-classes" />
+      <ng-container *ngTemplateOutlet="note; context: { key: 'note', label: 'Observações' }" />
+    }
+    @case ('schools') {
+      <alg-select-box mode="floating-label" label="Selecionar escola *" placeholder="Procure a escola" dropdown-parent="body" [filter]="true" field-value="id" field-text="name" [data]="schools()" [(ngModel)]="v['school_id']" name="school" [disabled]="editing()" data-testid="relation-school" />
+      <alg-select-box mode="floating-label" label="Escolaridade de referência *" dropdown-parent="body" [filter]="true" field-value="id" field-text="name" [data]="educations()" [(ngModel)]="v['education_id']" name="education" data-testid="relation-education" />
+      <div class="grid grid-cols-2 gap-3"><alg-datepicker input-mode="floating-label" label="Data início" [value]="dateOf(v['started_at'])" (valueChange)="v['started_at'] = dayOf($event)" [clearable]="true" modal-parent="body" /><alg-datepicker input-mode="floating-label" label="Data término" [value]="dateOf(v['ended_at'])" (valueChange)="v['ended_at'] = dayOf($event)" [clearable]="true" modal-parent="body" /></div>
+      <div class="grid grid-cols-3 gap-3"><alg-input mode="floating-label" label="Turma" [(ngModel)]="v['class']" name="class" /><alg-input mode="floating-label" label="Série" [(ngModel)]="v['grade']" name="grade" /><alg-input mode="floating-label" label="Ano" type="number" [(ngModel)]="v['year']" name="year" /></div>
+      <ng-container *ngTemplateOutlet="note; context: { key: 'note', label: 'Observações' }" />
+    }
+    @case ('contacts') {
+      <alg-input mode="floating-label" label="Nome *" [(ngModel)]="v['name']" name="name" data-testid="relation-name" />
+      <alg-input mode="floating-label" label="Parentesco" placeholder="Grau de parentesco" [(ngModel)]="v['kinship']" name="kinship" />
+      <alg-input mode="floating-label" label="E-mail" type="email" [(ngModel)]="v['email']" name="email" />
+      <div class="grid grid-cols-2 gap-3"><alg-input mode="floating-label" label="Telefone" [(ngModel)]="v['phone']" name="phone" /><alg-input mode="floating-label" label="Celular" [(ngModel)]="v['cell_phone']" name="cell" /></div>
+    }
+    @case ('activities') {
+      <alg-input mode="floating-label" label="Nome *" placeholder="Informe o nome da atividade" [(ngModel)]="v['name']" name="name" data-testid="relation-name" />
+      <alg-input mode="floating-label" label="Emitido por *" placeholder="Local onde realizou a atividade" [(ngModel)]="v['issuer']" name="issuer" data-testid="relation-issuer" />
+      <alg-select-box mode="floating-label" label="Categoria" dropdown-parent="body" field-value="id" field-text="text" [data]="categories" [(ngModel)]="v['category']" name="category" data-testid="relation-category" />
+      <div class="grid grid-cols-2 gap-3"><alg-datepicker input-mode="floating-label" label="Data início" [value]="dateOf(v['started_at'])" (valueChange)="v['started_at'] = dayOf($event)" [clearable]="true" modal-parent="body" /><alg-datepicker input-mode="floating-label" label="Data término" [value]="dateOf(v['ended_at'])" (valueChange)="v['ended_at'] = dayOf($event)" [clearable]="true" modal-parent="body" /></div>
+      <alg-input mode="floating-label" label="Duração *" placeholder="ex.: 1 ano e 2 meses" [(ngModel)]="v['duration']" name="duration" data-testid="relation-duration" />
+      <ng-container *ngTemplateOutlet="note; context: { key: 'description', label: 'Observações' }" />
+    }
+    @case ('occurrences') {
+      <alg-select-box mode="floating-label" label="Pendências *" placeholder="Selecione ou digite abaixo" dropdown-parent="body" [multiple]="true" [filter]="true" field-value="id" field-text="text" [data]="pendencyOptions()" [(ngModel)]="v['pendencies']" name="pendencies" data-testid="relation-pendencies" />
+      <div class="flex gap-2"><input class="h-8 min-w-0 flex-1 rounded-[7px] border border-line bg-card px-3 text-[11.5px] outline-none focus:border-unip" placeholder="Nova pendência" [(ngModel)]="pendencyDraft" name="pendencyDraft" (keydown.enter)="addPendency($event)" data-testid="relation-pendency-new"><button type="button" [class]="ui.btnOutline + ' min-h-8 px-2.5 text-[10.5px]'" (click)="addPendency()">Adicionar</button></div>
+      @if (!editing()) {
+        <div class="inline-flex self-start rounded-[8px] border border-line bg-soft p-0.5" role="tablist">
+          <button type="button" role="tab" [attr.aria-selected]="origin() === 'sheet'" [class]="'rounded-[6px] border-0 px-3 py-1 text-[11px] font-semibold cursor-pointer ' + (origin() === 'sheet' ? 'bg-card text-unip shadow-sm' : 'bg-transparent text-ink-3')" (click)="origin.set('sheet')">Lista de presença</button>
+          <button type="button" role="tab" [attr.aria-selected]="origin() === 'other'" [class]="'rounded-[6px] border-0 px-3 py-1 text-[11px] font-semibold cursor-pointer ' + (origin() === 'other' ? 'bg-card text-unip shadow-sm' : 'bg-transparent text-ink-3')" (click)="origin.set('other')">Outras opções</button>
+        </div>
+        @if (origin() === 'sheet') {
+          <alg-select-box mode="floating-label" label="Lista de presença" placeholder="Selecione a aula" dropdown-parent="body" [filter]="true" field-value="id" field-text="text" [data]="sheets()" [(ngModel)]="v['sheet_id']" name="sheet" data-testid="relation-sheet" />
+        } @else {
+          <alg-select-box mode="floating-label" label="Turma" dropdown-parent="body" [filter]="true" field-value="id" field-text="name" [data]="classes()" [ngModel]="v['class_id']" (ngModelChange)="classChanged($event)" name="classId" data-testid="relation-class" />
+          <alg-select-box mode="floating-label" label="Atividade socioeducativa" dropdown-parent="body" [filter]="true" field-value="id" field-text="subject_name" [data]="classrooms()" [(ngModel)]="v['classroom_id']" name="classroom" data-testid="relation-classroom" />
+        }
+      }
+      <ng-container *ngTemplateOutlet="note; context: { key: 'note', label: 'Observações' }" />
+    }
+  }
+  <ng-template #note let-key="key" let-label="label">
+    <label class="block"><span class="mb-1 block text-[10px] font-semibold uppercase tracking-[.05em] text-ink-3">{{ label }}</span>
+      <textarea class="min-h-24 w-full rounded-[7px] border border-line bg-card px-3 py-2 text-[12px] outline-none focus:border-unip" [(ngModel)]="v[key]" [name]="key" placeholder="Informe uma breve descrição."></textarea></label>
+  </ng-template>
+  @if (error()) { <p class="m-0 rounded-lg bg-bad-bg p-3 text-[11px] text-bad" role="alert" data-testid="relation-error">{{ error() }}</p> }
+  <div class="flex justify-end gap-2 pt-1"><button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="relation-save">{{ saving() ? 'Salvando…' : 'Salvar' }}</button></div>
+</form>

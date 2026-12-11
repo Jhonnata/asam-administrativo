@@ -1,0 +1,13 @@
+<button type="button" class="grid size-9 place-items-center rounded-[8px] border border-line bg-card text-ink-2 cursor-pointer hover:bg-soft hover:text-ink aria-expanded:bg-unip aria-expanded:text-white aria-expanded:border-unip [&_svg]:size-[18px]"
+        aria-haspopup="menu" [attr.aria-expanded]="open()" aria-label="Tema" title="Tema" data-testid="theme-menu" (click)="open.set(!open())"
+        [innerHTML]="current().icon | safeHtml"></button>
+@if (open()) {
+  <div role="menu" aria-label="Tema" class="absolute right-0 top-[calc(100%+6px)] z-[300] w-40 rounded-[10px] border border-line bg-card p-1.5 shadow-[0_10px_28px_rgba(15,23,42,.18)] animate-fade-in">
+    @for (option of options; track option.id) {
+      <button type="button" role="menuitemradio" [attr.aria-checked]="theme.preference() === option.id" (click)="choose(option.id)"
+              class="flex w-full items-center gap-2.5 rounded-[7px] border-0 bg-transparent px-2.5 py-2 text-left text-[12.5px] font-medium text-ink-2 cursor-pointer hover:bg-soft hover:text-ink aria-checked:bg-unip aria-checked:text-white [&_svg]:size-4 [&_svg]:shrink-0">
+        <span class="contents" [innerHTML]="option.icon | safeHtml"></span>{{ option.label }}
+      </button>
+    }
+  </div>
+}

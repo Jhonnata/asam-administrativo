@@ -1,0 +1,198 @@
+<form [class]="ui.aside" (ngSubmit)="save()" data-testid="selection-process-form">
+  <nav class="flex gap-0.5 overflow-x-auto border-b border-line bg-soft px-3" role="tablist" aria-label="Partes do cadastro">
+    @for (item of tabs; track item.key; let index = $index) {
+      <button type="button" role="tab" class="flex shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-left text-[12px] text-ink-2 hover:text-ink aria-selected:border-unip aria-selected:text-unip"
+              [attr.aria-selected]="tab() === item.key" (click)="tab.set(item.key)" [attr.data-testid]="'tab-' + item.key">
+        <span class="grid size-5 place-items-center rounded-full text-[10.5px] font-bold" [class]="tabErrors()[item.key] ? 'bg-bad text-white' : tab() === item.key ? 'bg-unip text-white' : 'bg-chip text-ink-2'">{{ index + 1 }}</span>
+        <span class="flex flex-col leading-tight"><strong class="font-semibold">{{ item.label }}</strong><small class="text-[10.5px] text-ink-3 max-md:hidden">{{ item.hint }}</small></span>
+      </button>
+    }
+  </nav>
+  <div [class]="ui.asideBody">
+    @if (notice()) {<div [class]="ui.notice + ' mb-0'" role="status">{{ notice() }}</div>}
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    @if (loading()) {<div [class]="ui.state"><span [class]="ui.spinner"></span>Carregando o processo…</div>}
+    @else {
+    @switch (tab()) {
+      @case ('basics') {
+        <div class="grid gap-3.5">
+          <div>
+            <alg-input mode="floating-label" label="Título *" name="name" maxlength="100" autocomplete="off" [ngModel]="v().name" (ngModelChange)="set('name', $event)" data-testid="field-name" />
+            @if (err('name')) {<div [class]="ui.fieldError">{{ err('name') }}</div>}
+          </div>
+          <div>
+            <span [class]="caption">Descrição *</span>
+            <alg-rich-text label="Descrição" [value]="v().description" (valueChange)="set('description', $event)" data-testid="field-description" />
+            @if (err('description')) {<div [class]="ui.fieldError">{{ err('description') }}</div>}
+          </div>
+        </div>
+      }
+      @case ('availability') {
+        <div class="grid gap-4">
+          <section>
+            <div [class]="caption">Período de inscrição</div>
+            <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+              <div><alg-datepicker input-mode="floating-label" label="Início *" [value]="toDate(v().started_at)" (valueChange)="set('started_at', fromDate($event))" [clearable]="false" modal-parent="body" data-testid="field-started_at" />
+                @if (err('started_at')) {<div [class]="ui.fieldError">{{ err('started_at') }}</div>}</div>
+              <div><alg-datepicker input-mode="floating-label" label="Término *" [value]="toDate(v().ended_at)" (valueChange)="set('ended_at', fromDate($event))" [clearable]="false" modal-parent="body" data-testid="field-ended_at" />
+                @if (err('ended_at')) {<div [class]="ui.fieldError">{{ err('ended_at') }}</div>}</div>
+            </div>
+          </section>
+
+          <section class="rounded-lg border border-line p-3.5" data-testid="birth-rule">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div [class]="caption + ' mb-0'">Público (nascimento) *</div>
+              <div class="flex overflow-hidden rounded-md border border-line text-[11.5px]" role="radiogroup" aria-label="Regra de nascimento">
+                <button type="button" role="radio" class="cursor-pointer px-2.5 py-1 aria-checked:bg-unip aria-checked:text-white disabled:cursor-default" [attr.aria-checked]="v().birth_mode === 'year'" [disabled]="enrolled()" (click)="birthMode('year')" data-testid="birth-year-mode">Ano</button>
+                <button type="button" role="radio" class="cursor-pointer border-l border-line px-2.5 py-1 aria-checked:bg-unip aria-checked:text-white disabled:cursor-default" [attr.aria-checked]="v().birth_mode === 'range'" [disabled]="enrolled()" (click)="birthMode('range')" data-testid="birth-range-mode">Intervalo</button>
+              </div>
+            </div>
+            @if (v().birth_mode === 'year') {
+              <alg-input mode="floating-label" label="Nascidos em (ano)" type="number" name="birth_year" min="1901" max="2155" [disabled]="enrolled()" [ngModel]="v().birth_year" (ngModelChange)="set('birth_year', $event)" data-testid="field-birth_year" />
+            } @else {
+              <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+                <alg-input mode="floating-label" label="Nascidos a partir de (mês)" type="month" name="first_birth_month" [disabled]="enrolled()" [ngModel]="v().first_birth_month" (ngModelChange)="set('first_birth_month', $event)" data-testid="field-first_birth_month" />
+                <alg-input mode="floating-label" label="Até (mês)" type="month" name="second_birth_month" [disabled]="enrolled()" [ngModel]="v().second_birth_month" (ngModelChange)="set('second_birth_month', $event)" data-testid="field-second_birth_month" />
+              </div>
+            }
+            <div [class]="ui.fieldHint">{{ enrolled() ? 'O processo já tem inscrições: a regra de nascimento não pode mudar.' : birthSummary() }}</div>
+            @for (key of ['birth_year', 'first_birth_month', 'second_birth_month']; track key) {@if (err(key)) {<div [class]="ui.fieldError">{{ err(key) }}</div>}}
+          </section>
+
+          <section class="grid grid-cols-[180px_minmax(0,1fr)] gap-3 max-md:grid-cols-1">
+            <alg-select-box mode="floating-label" label="Turno *" name="shift" [data]="shifts" field-value="id" field-text="text" [allow-clear]="false" dropdown-parent="body" [ngModel]="v().shift" (ngModelChange)="set('shift', $event)" data-testid="field-shift" />
+            <alg-input mode="floating-label" label="Duração (ex.: 2 anos)" name="length" maxlength="50" [ngModel]="v().length" (ngModelChange)="set('length', $event)" data-testid="field-length" />
+          </section>
+
+          <section data-testid="regions">
+            <alg-select-box mode="floating-label" label="Regiões permitidas (vazio = qualquer CEP)" name="allowed_region_ids" [data]="regionOptions()" field-value="id" field-text="text" [filter]="true" multiple dropdown-parent="body"
+                            [ngModel]="v().allowed_region_ids" (ngModelChange)="set('allowed_region_ids', $event ?? [])" data-testid="field-regions" />
+            @if (zones().length) {
+              <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-ink-2">
+                <span class="text-[11px] font-semibold text-ink-3">Selecionar zonas:</span>
+                @for (zone of zones(); track zone) {
+                  <label class="inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" class="accent-unip" [checked]="zoneChecked(zone)" (change)="toggleZone(zone, $any($event.target).checked)" [attr.data-testid]="'zone-' + zone" /> {{ zone }}</label>
+                }
+              </div>
+            }
+            <div [class]="ui.fieldHint">Os bairros e faixas de CEP ficam em "Localizações", na lista de processos.</div>
+          </section>
+
+          <section class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+            <div class="rounded-lg border border-line p-3.5" data-testid="places-mode">
+              <alg-toggle-switch label="Vagas ilimitadas" name="unlimited_places" [ngModel]="v().unlimited_places" (ngModelChange)="unlimited($event)" />
+              <div class="mt-1.5"><span [class]="tag(v().unlimited_places ? 'b' : 'n')">{{ v().unlimited_places ? 'Permite as inscrições até que o processo seja finalizado' : 'Número limitado de vagas' }}</span></div>
+            </div>
+            <div class="rounded-lg border border-line p-3.5" data-testid="private-mode">
+              <alg-toggle-switch label="Processo privado" name="private" [ngModel]="v().private" (ngModelChange)="set('private', $event)" data-testid="field-private" />
+              <div class="mt-1.5"><span [class]="tag(v().private ? 'a' : 'g')">{{ v().private ? 'Apenas inscrições pelo link' : 'Processo de triagem público' }}</span></div>
+            </div>
+          </section>
+          @if (v().private) {
+            <div class="rounded-lg border border-warn/30 bg-warn-bg p-3.5" data-testid="private-link">
+              <div class="text-[11px] font-semibold uppercase tracking-[.045em] text-warn">Link do processo privado</div>
+              @if (privateUrl()) {
+                <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                  <a class="min-w-0 break-all text-[12.5px] font-semibold text-unip hover:underline" [href]="privateUrl()" target="_blank" rel="noopener" data-testid="private-url">{{ privateUrl() }}</a>
+                  <button type="button" [class]="ui.btnOutline" (click)="copyLink()" data-testid="copy-private-url">{{ copied() ? 'Copiado!' : 'Copiar link' }}</button>
+                </div>
+                <div class="mt-1 text-[11px] text-ink-2">O processo não aparece na lista do site: só quem receber este link consegue se inscrever.@if (!(current() ?? record())?.['private']) { Salve para ativar.}</div>
+              } @else {
+                <div class="mt-1 text-[11.5px] text-ink-2">O link é gerado ao salvar e aparece aqui (o formulário continua aberto para você copiá-lo).</div>
+              }
+            </div>
+          }
+
+          @if (!v().unlimited_places) {
+            <section data-testid="places">
+              <div [class]="caption">Vagas disponíveis</div>
+              <div class="grid grid-cols-4 gap-3 max-md:grid-cols-2">
+                <alg-input mode="floating-label" label="Total de vagas" name="offered_places" [ngModel]="totalPlaces()" [disabled]="true" data-testid="field-offered_places" />
+                <alg-input mode="floating-label" label="Mulheres" type="number" min="0" name="female_places" [ngModel]="v().female_places" (ngModelChange)="set('female_places', num($event))" data-testid="field-female_places" />
+                <alg-input mode="floating-label" label="Homens" type="number" min="0" name="male_places" [ngModel]="v().male_places" (ngModelChange)="set('male_places', num($event))" data-testid="field-male_places" />
+                <alg-input mode="floating-label" label="LGBTQIA+" type="number" min="0" name="lgbt_places" [ngModel]="v().lgbt_places" (ngModelChange)="set('lgbt_places', num($event))" data-testid="field-lgbt_places" />
+              </div>
+              @if (err('male_places')) {<div [class]="ui.fieldError">{{ err('male_places') }}</div>}
+            </section>
+          }
+          @if (record()) {
+            <alg-toggle-switch label="Ativo" name="activated" [ngModel]="v().activated" (ngModelChange)="set('activated', $event)" />
+          }
+        </div>
+      }
+      @case ('admission') {
+        <div class="grid gap-3.5">
+          @if (enrolled()) {
+            <div [class]="ui.warning + ' mb-0'" data-testid="admission-locked"><span><strong>Atenção!</strong> O processo de triagem já tem inscritos: o processo de admissão não pode ser trocado. As demais informações são atualizadas normalmente.</span></div>
+          } @else if (record()) {
+            <div class="rounded-lg border border-line p-3.5">
+              <alg-toggle-switch label="Trocar o processo de admissão" name="replace_admission" [ngModel]="v().replace_admission" (ngModelChange)="set('replace_admission', $event)" data-testid="field-replace_admission" />
+              <div class="mt-1.5"><span [class]="tag(v().replace_admission ? 'r' : 'b')">{{ v().replace_admission ? 'Atenção: as etapas são copiadas de novo e o processo volta para a primeira etapa' : 'Mantém as etapas atuais do processo' }}</span></div>
+            </div>
+          }
+          <div class="flex items-start gap-2">
+            <alg-select-box class="min-w-0 flex-1" mode="floating-label" label="Processo de admissão *" name="admission_process_id" [data]="admissions()" field-value="id" field-text="name" [filter]="true" [allow-clear]="false" dropdown-parent="body"
+                            [disabled]="admissionLocked()" [ngModel]="v().admission_process_id" (ngModelChange)="set('admission_process_id', $event)" data-testid="field-admission_process_id" />
+            @if (!admissionLocked()) {<button type="button" [class]="ui.btnOutline + ' mt-1'" (click)="openAdmission(admissionPanel)" data-testid="new-admission">+ Admissão</button>}
+          </div>
+          @if (err('admission_process_id')) {<div [class]="ui.fieldError">{{ err('admission_process_id') }}</div>}
+
+          @if (selectedAdmission(); as admission) {
+            <section class="rounded-lg border border-line p-3.5" data-testid="admission-preview">
+              <div class="text-[13px] font-semibold text-ink">{{ admission.name }}</div>
+              @if (plain(admission.description)) {<p class="mt-1 text-[12px] text-ink-2">{{ plain(admission.description) }}</p>}
+              <div class="mt-2.5 text-[11px] font-semibold uppercase tracking-[.045em] text-ink-3">Etapas</div>
+              <ol class="mt-1.5 grid list-none gap-1.5 p-0">
+                @for (step of admission.steps ?? []; track step.step_id) {
+                  <li class="flex items-center gap-2 text-[12.5px] text-ink"><span class="grid size-5 place-items-center rounded-full bg-unip-light text-[10.5px] font-bold text-unip">{{ step.order }}</span>{{ step.name }}</li>
+                } @empty {<li class="text-[12px] text-ink-3">Sem etapas.</li>}
+              </ol>
+            </section>
+          }
+        </div>
+      }
+      @case ('texts') {
+        <div class="grid gap-3.5">
+          <div class="rounded-md border border-teal/30 bg-teal-pale px-3.5 py-2.5 text-[12px] text-teal"><strong>Atenção!</strong> O texto de inscrição é mostrado em tela e enviado por e-mail (o mesmo do cadastro) quando o candidato faz a inscrição.</div>
+          <div><span [class]="caption">Texto da inscrição *</span><alg-rich-text label="Texto da inscrição" [value]="v().signup_text" (valueChange)="set('signup_text', $event)" data-testid="field-signup_text" />@if (err('signup_text')) {<div [class]="ui.fieldError">{{ err('signup_text') }}</div>}</div>
+          <div class="rounded-md border border-teal/30 bg-teal-pale px-3.5 py-2.5 text-[12px] text-teal"><strong>Atenção!</strong> O texto de <strong>aprovação</strong> aparece apenas no e-mail que o candidato recebe quando participa de todas as etapas e é aprovado.</div>
+          <div><span [class]="caption">Texto de aprovação · masculino *</span><alg-rich-text label="Texto de aprovação masculino" [value]="v().approval_text_male" (valueChange)="set('approval_text_male', $event)" data-testid="field-approval_text_male" />@if (err('approval_text_male')) {<div [class]="ui.fieldError">{{ err('approval_text_male') }}</div>}</div>
+          <div><span [class]="caption">Texto de aprovação · feminino *</span><alg-rich-text label="Texto de aprovação feminino" [value]="v().approval_text_female" (valueChange)="set('approval_text_female', $event)" data-testid="field-approval_text_female" />@if (err('approval_text_female')) {<div [class]="ui.fieldError">{{ err('approval_text_female') }}</div>}</div>
+          <div><span [class]="caption">Texto de aprovação · LGBTQIA+</span><alg-rich-text label="Texto de aprovação LGBTQIA+" [value]="v().approval_text_lgbt" (valueChange)="set('approval_text_lgbt', $event)" data-testid="field-approval_text_lgbt" /></div>
+        </div>
+      }
+    }
+    }
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">{{ notice() ? 'Fechar' : 'Cancelar' }}</button>
+    @if (index() > 0) {<button type="button" [class]="ui.btnOutline" (click)="move(-1)" data-testid="previous">Voltar</button>}
+    @if (index() < tabs.length - 1) {<button type="button" [class]="ui.btnOutline" (click)="move(1)" data-testid="next">Próximo</button>}
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving() || loading()" data-testid="save">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>
+
+<ng-template #admissionPanel>
+            <section class="grid content-start gap-3 p-4" data-testid="admission-create">
+              <alg-input mode="floating-label" label="Título *" name="admission_name" maxlength="100" [(ngModel)]="newName" data-testid="admission-name" />
+              <label><span [class]="caption">Descrição</span><textarea name="admission_description" rows="3" maxlength="5000" class="w-full rounded-md border border-line bg-card px-2.5 py-2 text-[12.5px]" [(ngModel)]="newDescription"></textarea></label>
+              <div>
+                <div class="mb-1.5 flex items-center justify-between"><span [class]="caption + ' mb-0'">Etapas</span><button type="button" [class]="ui.btnLink" (click)="newSteps.update(steps => [...steps, { name: '', description: '' }])" data-testid="admission-add-step">+ Etapa</button></div>
+                <ol class="m-0 grid list-none gap-2 p-0">
+                  @for (step of newSteps(); track $index; let index = $index) {
+                    <li class="flex items-center gap-2">
+                      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-chip text-[11px] font-bold text-ink-2">{{ index + 1 }}</span>
+                      <div class="grid flex-1 gap-1.5">
+                        <alg-input mode="floating-label" [label]="'Etapa ' + (index + 1)" [name]="'admission_step_' + index" [ngModel]="step.name" (ngModelChange)="editStep(index, 'name', $event)" [attr.data-testid]="'admission-step-' + index" />
+                        <textarea [name]="'admission_step_description_' + index" rows="2" maxlength="20000" [attr.aria-label]="'Descrição da etapa ' + (index + 1)" placeholder="Descrição da etapa" class="w-full rounded-md border border-line bg-card px-2.5 py-1.5 text-[12px]"
+                                  [ngModel]="step.description" (ngModelChange)="editStep(index, 'description', $event)" [attr.data-testid]="'admission-step-description-' + index"></textarea>
+                      </div>
+                      <button type="button" [class]="ui.rowAction" title="Remover etapa" aria-label="Remover etapa" (click)="newSteps.update(steps => steps.filter((_, i) => i !== index))">✕</button>
+                    </li>
+                  }
+                </ol>
+              </div>
+              @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+              <div class="flex justify-end"><button type="button" [class]="ui.btnPrimary" [disabled]="savingAdmission() || !canCreateAdmission()" (click)="createAdmission()" data-testid="admission-save">{{ savingAdmission() ? 'Criando…' : 'Criar e usar' }}</button></div>
+            </section>
+</ng-template>

@@ -109,8 +109,10 @@ test.describe('agenda: painel lateral e cartões', () => {
     await expect.poll(() => api.last('GET', 'interviews')?.query.get('tag')).toBe('danger');
     await page.getByTestId('filter-search').locator('input').fill('beatriz');
     await expect.poll(() => api.last('GET', 'interviews')?.query.get('q')).toBe('beatriz');
+    /* "Criado por mim" já começa ligado; desligar tira o filtro. */
+    expect(api.last('GET', 'interviews')?.query.get('mine')).toBe('true');
     await page.getByTestId('filter-mine').click();
-    await expect.poll(() => api.last('GET', 'interviews')?.query.get('mine')).toBe('true');
+    await expect.poll(() => api.last('GET', 'interviews')?.query.get('mine')).toBeNull();
   });
 
   test('o menu fica recolhido na agenda e volta ao sair', async ({ page }) => {
@@ -122,7 +124,7 @@ test.describe('agenda: painel lateral e cartões', () => {
 
   test('clicar em um dia abre o novo agendamento com a data', async ({ page }) => {
     await page.goto('/entrevistas');
-    await page.locator('asam-calendar [data-testid^="day-"]').nth(10).click({ position: { x: 20, y: 100 } });
+    await page.getByTestId(`day-${today(0).slice(0, 10)}`).click({ position: { x: 20, y: 100 } });
     await expect(page.getByText('Novo agendamento').first()).toBeVisible();
     await expect(page.getByTestId('interview-form').getByTestId('field-attendance_date-time').locator('input')).toHaveValue('08:00');
   });
@@ -187,10 +189,72 @@ test.describe('asam-calendar: visões, arrastar e "mais +N"', () => {
     await expect(page.getByTestId('autocomplete-list')).toContainText('Candidato');
     expect(api.last('GET', 'applicants')?.query.get('q')).toBe('mar');
     await page.getByTestId('option-applicant-31').click();
-    await expect(person.locator('input')).toHaveValue('MARIA CANDIDATA');
+    await expect(page.getByTestId('chosen-people')).toContainText('MARIA CANDIDATA');
+    await expect(person.locator('input')).toHaveValue('');
+    /* Com um candidato escolhido, a lista só oferece candidatos. */
     await person.locator('input').fill('carla');
-    await expect(page.getByTestId('autocomplete-list')).toContainText('CARLA APRENDIZ');
-    await expect(page.getByTestId('autocomplete-list')).toContainText('Aprendiz');
+    await expect(page.getByTestId('autocomplete-list')).not.toContainText('CARLA APRENDIZ');
+  });
+
+  test('grava o novo agendamento com a pessoa, a cópia e os avisos marcados', async ({ page, api }) => {
+    await page.goto('/entrevistas');
+    await page.getByTestId(`day-${key(0)}`).click({ position: { x: 30, y: 100 } });
+    const form = page.getByTestId('interview-form');
+    await form.getByTestId('field-person').locator('input').fill('mar');
+    await page.getByTestId('option-applicant-31').click();
+    await form.getByTestId('field-cc').locator('input').fill('chefe@exemplo.test; rh@exemplo.test');
+    await form.getByTestId('field-subject').locator('input').fill('Conversa');
+    await form.getByTestId('field-description').getByTestId('rich-text-area').click();
+    await page.keyboard.type('Levar documentos');
+    await form.getByTestId('save').click();
+    await expect.poll(() => api.last('POST', 'interviews')?.body).toMatchObject({
+      applicant_ids: ['31'], cc: ['chefe@exemplo.test', 'rh@exemplo.test'], show_to_apprentice: true, show_in_record: true, send_email: true,
+    });
+  });
+
+  test('e-mail avulso: valida o endereço e envia a lista', async ({ page, api }) => {
+    await page.goto('/entrevistas');
+    await page.getByTestId(`day-${key(0)}`).click({ position: { x: 30, y: 100 } });
+    const form = page.getByTestId('interview-form');
+    await form.getByTestId('field-recipient-mode').getByTestId('segment-email').click();
+    await form.getByTestId('field-emails').locator('input').fill('errado');
+    await expect(form).toContainText('E-mail inválido: errado');
+    await form.getByTestId('field-emails').locator('input').fill('um@exemplo.test;dois@exemplo.test');
+    await form.getByTestId('field-subject').locator('input').fill('Conversa');
+    await form.getByTestId('field-description').getByTestId('rich-text-area').click();
+    await page.keyboard.type('Oi');
+    await form.getByTestId('save').click();
+    await expect.poll(() => api.last('POST', 'interviews')?.body).toMatchObject({ emails: ['um@exemplo.test', 'dois@exemplo.test'] });
+  });
+
+  test('não agenda em dia anterior a hoje', async ({ page }) => {
+    await page.goto('/entrevistas');
+    await expect(page.getByTestId(`day-${key(0)}`)).toBeVisible();
+    test.skip(!(await page.getByTestId(`day-${key(-1)}`).count()), 'ontem não está no mês à vista');
+    await page.getByTestId(`day-${key(-1)}`).click({ position: { x: 30, y: 100 } });
+    await expect(page.getByText('Você não pode criar uma agenda para um dia anterior a hoje.')).toBeVisible();
+    await expect(page.getByTestId('interview-form')).toHaveCount(0);
+  });
+
+  test('excluir pede confirmação e apaga pela API', async ({ page, api }) => {
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click();
+    await page.getByTestId('interview-form').getByTestId('delete').click();
+    await page.getByTestId('confirm-accept').click();
+    await expect.poll(() => api.last('DELETE', 'interviews/1')).toBeTruthy();
+  });
+
+  test('mudar a data na edição marca como reagendada e respeita "Avisar por e-mail"', async ({ page, api }) => {
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click();
+    const form = page.getByTestId('interview-form');
+    await form.getByTestId('field-attendance_date-time').locator('input').fill('16:30');
+    await form.getByTestId('field-attendance_date-time').locator('input').press('Tab');
+    await form.getByTestId('toggle-send_email').locator('label').first().click();
+    await form.getByTestId('save').click();
+    await expect.poll(() => api.last('PATCH', 'interviews/1')?.body).toMatchObject({ rescheduled: true });
+    const body = api.last('PATCH', 'interviews/1')?.body as Record<string, unknown>;
+    expect(body['notify']).toBe(body['send_email']);
   });
 
   test('muitos no mesmo horário: os cartões mantêm a largura e o dia rola na horizontal', async ({ page, api }) => {
@@ -212,6 +276,17 @@ test.describe('asam-calendar: visões, arrastar e "mais +N"', () => {
     await page.getByTestId(`more-${key(0)}`).click();
     await expect(page.getByTestId('day-list')).toContainText('4 entrevista(s) neste dia.');
     await expect(page.getByTestId('list-3')).toBeVisible();
+  });
+
+  test('na lista do dia o botão direito abre o mesmo menu do calendário', async ({ page, api }) => {
+    const base = api.resources['interviews'][0];
+    api.resources['interviews'].push({ ...base, id: 2 }, { ...base, id: 3 }, { ...base, id: 4 });
+    await page.goto('/entrevistas');
+    await page.getByTestId(`more-${key(0)}`).click();
+    await page.getByTestId('list-3').click({ button: 'right' });
+    await page.getByTestId('event-menu').getByTestId('menu-positive').click();
+    await expect.poll(() => api.last('PATCH', 'interviews/3')?.body).toMatchObject({ info_status: 'RP' });
+    await expect(page.getByTestId('day-list')).toBeVisible();
   });
 
   test('a lista do dia filtra por nome, CPF e e-mail', async ({ page, api }) => {
@@ -263,6 +338,31 @@ test.describe('agenda da triagem (Triagem › Agenda)', () => {
     await expect.poll(() => api.last('GET', 'interviews')?.query.get('step_id')).toBe('10');
     expect(api.last('GET', 'interviews')?.query.get('selection_process_id')).toBe('1');
     await expect(page.getByTestId('iv-1')).toBeVisible();
+  });
+
+  test('não cria pela agenda, esconde os reprovados e volta ao processo', async ({ page, api }) => {
+    await page.goto('/processos-seletivos/1/agenda');
+    await expect(page.getByTestId('iv-1')).toBeVisible();
+    await expect(page.getByTestId('drag-new')).toHaveCount(0);
+    expect(api.last('GET', 'interviews')?.query.get('disapproved')).toBe('false');
+    expect(api.last('GET', 'interviews')?.query.get('mine')).toBeNull();
+    await page.getByTestId('filter-disapproved').click();
+    await expect.poll(() => api.last('GET', 'interviews')?.query.get('disapproved')).toBeNull();
+    await page.getByTestId('back-to-process').click();
+    await expect(page).toHaveURL(/processos-seletivos\/1$/);
+    await page.getByTestId('open-agenda').click();
+    await expect(page).toHaveURL(/processos-seletivos\/1\/agenda$/);
+  });
+
+  test('a edição de uma entrevista da triagem mostra a inscrição e envia para a próxima etapa', async ({ page, api }) => {
+    Object.assign(api.resources['interviews'][0], { enrollment_number: '2026-0001', step_id: 10, next_step_id: 11, step_approved: false });
+    await page.goto('/processos-seletivos/1/agenda');
+    await page.getByTestId('iv-1').click();
+    const form = page.getByTestId('interview-form');
+    await expect(form.getByTestId('interview-enrollment')).toContainText('2026-0001');
+    await form.getByTestId('toggle-next-step').locator('label').first().click();
+    await form.getByTestId('save').click();
+    await expect.poll(() => api.last('POST', 'interviews/1/next-step')?.body).toMatchObject({ step_id: 10, next_step_id: 11 });
   });
 
   test('a agenda geral continua sem escolher processo', async ({ page }) => {
@@ -391,6 +491,8 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
   });
 
   test('botão direito: o WhatsApp abre com o telefone e a mensagem', async ({ page, context }) => {
+    /* O teste não sai para a internet: só interessa o endereço aberto. */
+    await context.route('https://web.whatsapp.com/**', route => route.fulfill({ body: '' }));
     await page.goto('/entrevistas');
     await page.getByTestId('iv-1').click({ button: 'right' });
     const popup = context.waitForEvent('page');
@@ -405,7 +507,7 @@ test.describe('agendamento pela triagem', () => {
   test.beforeEach(async ({ loggedIn }) => { void loggedIn; });
 
   test('agenda a mesma entrevista para as inscrições escolhidas na etapa', async ({ page, api }) => {
-    await page.goto('/processos-seletivos/1');
+    await page.goto('/processos-seletivos/1/inscricoes');
     await page.getByTestId('view-step-2').getByTestId('view-waiting').click();
     await page.getByTestId('check-all').check();
     await page.getByTestId('bulk-schedule').click();

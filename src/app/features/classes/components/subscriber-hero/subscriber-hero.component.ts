@@ -6,8 +6,8 @@ import { shortDate } from '../../../../core/format';
 import { initials } from '../../../../core/format';
 import { tag } from '../../../../shared/ui/tw';
 import { CardKind, ClassCard } from '../../models/class-card.models';
-
-interface Neighbour { id: number; name: string; cpf: string }
+import { PublicId } from '../../../../core/public-id';
+import { Neighbour } from '../../models/subscriber-hero.models';
 
 const ENROLLMENT: Record<string, { label: string; tone: string }> = {
   concluded: { label: 'Concluído', tone: 'g' }, inProgress: { label: 'Em andamento', tone: 'b' }, incomplete: { label: 'Incompleto', tone: 'r' },
@@ -31,7 +31,7 @@ export class SubscriberHeroComponent {
   readonly subscribers = input<Neighbour[]>([]);
   readonly previous = input<Neighbour | null>(null);
   readonly next = input<Neighbour | null>(null);
-  readonly pick = output<number>();
+  readonly pick = output<PublicId>();
 
   readonly tag = tag;
   readonly initials = initials;

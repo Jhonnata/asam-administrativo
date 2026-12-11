@@ -18,7 +18,7 @@
           <div class="col-span-2 max-md:col-span-1"><alg-input mode="floating-label" label="Nome completo *" formControlName="name" autocomplete="name" /></div>
           <div><alg-input mode="floating-label" label="Nome social" formControlName="socialName" /></div><div><alg-input mode="floating-label" label="Matrícula (RA)" formControlName="ra" /></div>
           <div><alg-input mode="floating-label" label="CPF *" formControlName="cpf" inputmode="numeric" /></div><div><alg-input mode="floating-label" label="E-mail *" type="email" formControlName="email" autocomplete="email" /></div>
-          <div><alg-input mode="floating-label" label="Data de nascimento *" type="date" formControlName="birthdate" /></div>
+          <div><alg-datepicker input-mode="floating-label" label="Data de nascimento *" [value]="dateOf(form.controls.birthdate.value)" (valueChange)="form.controls.birthdate.setValue(dayOf($event)); form.controls.birthdate.markAsDirty()" modal-parent="body" /></div>
           <div class="field"><alg-select-box mode="floating-label" label="Estado civil" formControlName="maritalStatus" dropdown-parent="body" field-value="id" field-text="name" [data]="maritalStatuses()" data-testid="apprentice-marital" /></div>
           <div class="field"><alg-select-box mode="floating-label" label="Cor / Raça" formControlName="race" dropdown-parent="body" field-value="id" field-text="text" [data]="races" data-testid="apprentice-race" /></div>
           <div class="field"><alg-select-box mode="floating-label" label="Gênero *" formControlName="gender" dropdown-parent="body" field-value="id" field-text="text" [data]="genders" data-testid="apprentice-gender" /></div>
@@ -34,7 +34,7 @@
 
       <section class="form-card"><header class="form-card__header"><h2>Documentos</h2><p>Documentos de identificação e trabalho.</p></header><div class="form-card__body"><div class="form-grid">
         <div><alg-input mode="floating-label" label="CTPS" formControlName="ctps" /></div><div><alg-input mode="floating-label" label="Título de eleitor" formControlName="voterTitle" /></div><div><alg-input mode="floating-label" label="Reservista" formControlName="reservist" /></div>
-        <div><alg-input mode="floating-label" label="RG" formControlName="rg" /></div><div><alg-input mode="floating-label" label="Órgão emissor" formControlName="rgIssuer" /></div><div><alg-input mode="floating-label" label="UF do RG" maxlength="2" formControlName="rgState" /></div><div><alg-input mode="floating-label" label="Emissão do RG" type="date" formControlName="rgIssueDate" /></div>
+        <div><alg-input mode="floating-label" label="RG" formControlName="rg" /></div><div><alg-input mode="floating-label" label="Órgão emissor" formControlName="rgIssuer" /></div><div><alg-input mode="floating-label" label="UF do RG" maxlength="2" formControlName="rgState" /></div><div><alg-datepicker input-mode="floating-label" label="Emissão do RG" [value]="dateOf(form.controls.rgIssueDate.value)" (valueChange)="form.controls.rgIssueDate.setValue(dayOf($event)); form.controls.rgIssueDate.markAsDirty()" [clearable]="true" modal-parent="body" /></div>
       </div></div></section>
 
       <section class="form-card"><header class="form-card__header"><h2>Filiação</h2></header><div class="form-card__body"><div class="form-grid">

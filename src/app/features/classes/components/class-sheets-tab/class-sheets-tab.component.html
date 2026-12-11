@@ -1,0 +1,8 @@
+<div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
+  <div [class]="ui.segTabs" role="group" aria-label="Filtro">
+    <button type="button" [class]="ui.segTab" [attr.aria-pressed]="!showAll()" (click)="showAll.set(false)">A partir de hoje</button>
+    <button type="button" [class]="ui.segTab" [attr.aria-pressed]="showAll()" (click)="showAll.set(true)" data-testid="sheets-all">Mostrar Todas</button>
+  </div>
+  @if (canUpdate()) {<button type="button" [class]="ui.btnOutline" (click)="form(null)" data-testid="sheets-new">Gerar Lista de Presença</button>}
+</div>
+<app-crud-table [config]="config" [pathParams]="{ id: id() }" [extraParams]="params()" />

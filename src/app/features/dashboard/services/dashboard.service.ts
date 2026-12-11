@@ -4,8 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { apiUrl } from '../../../core/api-url';
 import { Metric } from '../models/dashboard.metrics';
 import { DashboardStats } from '../models/dashboard.models';
-
-type Totals = Record<string, number>;
+import { Totals } from '../models/dashboard.models';
 
 /** De onde vem cada indicador e como a resposta vira o que o painel usa. */
 const SOURCES: { [M in Metric]: { path: string; read: (t: Totals) => NonNullable<DashboardStats[M]> } } = {

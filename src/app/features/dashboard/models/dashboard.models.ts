@@ -5,3 +5,5 @@ export interface DashboardStats {
   interview: { totalInterviews?: number; totalWaiting?: number } | null;
   process: { totalProcess?: number; totalOpenedProcess?: number; totalInProgressProcess?: number; totalFinishedProcess?: number } | null;
 }
+
+export type Totals = Record<string, number>;

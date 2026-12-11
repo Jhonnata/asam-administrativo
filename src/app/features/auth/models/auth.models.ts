@@ -1,3 +1,4 @@
+import { PublicId } from '../../../core/public-id';
 export interface LoginCredentials {
   email: string;
   password: string;
@@ -14,8 +15,8 @@ export interface ApiUser {
   name: string | null;
   email: string;
   type: 'employee' | 'partner' | 'dev';
-  employee_id: number | null;
-  partner_id: number | null;
+  employee_id: PublicId | null;
+  partner_id: PublicId | null;
   activated: boolean;
   deleted_at: string | null;
   legacy_profiles?: LegacyProfile[];
@@ -52,3 +53,12 @@ export interface ApiNavItem {
 
 /** Módulo → ações permitidas. */
 export type PermissionMap = Record<string, string[]>;
+
+export interface AuthState {
+  session: StoredSession | null;
+  navigation: ApiNavItem[];
+  permissions: PermissionMap;
+  accessLoaded: boolean;
+  loading: boolean;
+  error: string | null;
+}

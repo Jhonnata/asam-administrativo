@@ -1,0 +1,25 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="step-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (view().error) {<div [class]="ui.formError" role="alert">{{ view().error }}</div>}
+    @if (step()) {<div [class]="ui.notice + ' mb-0'">Título, ícone e descrição mudam a etapa em todos os processos que a usam; o passo vale só para este.</div>}
+    <div>
+      <alg-input mode="floating-label" label="Título da etapa *" name="name" maxlength="50" autocomplete="off" [(ngModel)]="name" data-testid="step-name" />
+      @if (view().errors['name']) {<div [class]="ui.fieldError">{{ view().errors['name'] }}</div>}
+    </div>
+    <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2.5">
+      <alg-input mode="floating-label" label="Ícone" name="icon" maxlength="50" autocomplete="off" [(ngModel)]="icon" data-testid="step-icon" />
+      <div>
+        <alg-input mode="floating-label" label="Passo (ordem) *" type="number" min="1" max="100" name="order" [(ngModel)]="order" data-testid="step-order" />
+        @if (view().errors['order']) {<div [class]="ui.fieldError">{{ view().errors['order'] }}</div>}
+      </div>
+    </div>
+    <div>
+      <span class="mb-1 block text-[11px] font-semibold uppercase tracking-[.04em] text-ink-3">Descrição da etapa</span>
+      <alg-rich-text label="Descrição da etapa" placeholder="Essa descrição aparecerá no e-mail recebido." [value]="description" (valueChange)="description = $event" data-testid="step-description" />
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="view().saving" data-testid="step-save">{{ view().saving ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

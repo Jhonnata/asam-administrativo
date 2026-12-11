@@ -1,52 +1,36 @@
-import { ChangeDetectorRef, Component, computed, inject, input, signal, viewChild } from '@angular/core';
-import { QueryValue } from '../../../../core/v2-table';
+import { Component, computed, inject, input, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AsideService, EAsideCustomSize } from '@algures/components';
-import { apiErrorMessage } from '../../../../core/api-error';
-import { ApiResource } from '../../../../shared/services/api-resource';
 import { ui } from '../../../../shared/ui/tw';
-import { save } from '../../../../shared/utils/table-export';
-import { PdfLine, textPdf } from '../../../../shared/utils/text-pdf';
 import { ApprenticeRelationFormComponent } from '../../../apprentices/components/apprentice-relation-form/apprentice-relation-form.component';
 import { AuthStore } from '../../../auth/states/auth.store';
 import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
-import { CrudConfig, CrudRow } from '../../../crud/crud.models';
+import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
 import { CertificateIssueComponent } from '../certificate-issue/certificate-issue.component';
-import { OVERVIEW_SUBSCRIBERS, subscriberContractDetail } from '../../overview/class-overview.configs';
+import { OVERVIEW_SUBSCRIBERS, subscriberContractDetail } from '../../configs/class-overview.configs';
 import { AttendanceSheetFormComponent } from '../attendance-sheet-form/attendance-sheet-form.component';
 import { SubscriberLessonsComponent } from '../subscriber-lessons/subscriber-lessons.component';
 import { SubscriberClassroomsComponent } from '../subscriber-classrooms/subscriber-classrooms.component';
 import { SubscriberScheduleComponent } from '../subscriber-schedule/subscriber-schedule.component';
-import { CrudBadge } from '../../../crud/crud.models';
+import { CrudBadge } from '../../../crud/models/crud.models';
 import { StatusCatalogs } from '../../../../shared/services/status-catalogs';
-
-type Row = Record<string, any>;
+import { PublicId } from '../../../../core/public-id';
+import { ClassSubscribersTabStore } from '../../states/class-subscribers-tab.store';
 
 /**
  * Aba "Matriculados" do overview (`tb-subscribers`): aprendiz (foto, CPF e frequência), sexo, turma(s), contrato,
  * email, horário (ambientação), carga do contrato (turma de empresa) e status editáveis na linha, com Temas,
  * Criar Ocorrência, Boletim, Desempenho, Gerar Certificado e Remover. "Mostrar Concluídos", Matricular Aprendiz,
  * Gerar Lista de Presença e Gerar Crachás na barra.
+ *
+ * É uma aba montada pela tela da turma, por isso tem a própria store.
  */
 @Component({
   selector: 'app-class-subscribers-tab',
   standalone: true,
   imports: [CrudTableComponent],
-  template: `
-    @if (notice()) {<div [class]="ui.notice + ' mx-3 mt-3'" role="status">{{ notice() }}</div>}
-    @if (error()) {<div [class]="ui.warning + ' mx-3 mt-3'" role="alert">{{ error() }}</div>}
-    <div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3" data-testid="subscribers-toolbar">
-      <div [class]="ui.segTabs" role="group" aria-label="Filtro">
-        <button type="button" [class]="ui.segTab" [attr.aria-pressed]="!showConcluded()" (click)="showConcluded.set(false)">Em andamento</button>
-        <button type="button" [class]="ui.segTab" [attr.aria-pressed]="showConcluded()" (click)="showConcluded.set(true)" data-testid="subscribers-concluded">Mostrar Concluídos</button>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        @if (canUpdate()) {<button type="button" [class]="ui.btnOutline" (click)="newSheet()" data-testid="subscribers-sheet">Gerar Lista de Presença</button>}
-        <button type="button" [class]="ui.btnOutline" [disabled]="badging()" (click)="badges()" data-testid="subscribers-badges">{{ badging() ? 'Gerando…' : 'Gerar Crachás' }}</button>
-      </div>
-    </div>
-    <app-crud-table [config]="config()" [pathParams]="{ id: id() }" [extraParams]="params()" />
-  `,
+  providers: [ClassSubscribersTabStore],
+  templateUrl: './class-subscribers-tab.component.html',
 })
 export class ClassSubscribersTabComponent {
   readonly ui = ui;
@@ -55,16 +39,16 @@ export class ClassSubscribersTabComponent {
   private readonly table = viewChild(CrudTableComponent);
   private readonly aside = inject(AsideService);
   private readonly router = inject(Router);
-  private readonly api = inject(ApiResource);
+  private readonly store = inject(ClassSubscribersTabStore);
   private readonly auth = inject(AuthStore);
-  private readonly changes = inject(ChangeDetectorRef);
   private readonly catalogs = inject(StatusCatalogs);
 
-  readonly showConcluded = signal(false);
-  readonly params = computed<Record<string, QueryValue>>(() => (this.showConcluded() ? { include_concluded: 1 } : {} as Record<string, QueryValue>));
-  readonly notice = signal<string | null>(null);
-  readonly error = signal<string | null>(null);
-  readonly badging = signal(false);
+  readonly showConcluded = this.store.showConcluded;
+  readonly params = this.store.params;
+  readonly notice = this.store.notice;
+  readonly error = this.store.error;
+  readonly badging = this.store.badging;
+  readonly setShowConcluded = this.store.setShowConcluded;
   readonly canUpdate = computed(() => this.auth.can()('classes', 'update'));
 
   readonly config = computed<CrudConfig>(() => {
@@ -102,7 +86,7 @@ export class ClassSubscribersTabComponent {
     return false;
   }
 
-  private apprentice(row: CrudRow): { id: number; name: string } { return { id: Number(row['apprentice']?.id), name: String(row['apprentice']?.name ?? '') }; }
+  private apprentice(row: CrudRow): { id: PublicId; name: string } { return { id: String(row['apprentice']?.id ?? ''), name: String(row['apprentice']?.name ?? '') }; }
 
   lessons(row: CrudRow): false {
     const { id, name } = this.apprentice(row);
@@ -119,7 +103,7 @@ export class ClassSubscribersTabComponent {
     const { id, name } = this.apprentice(row);
     this.aside.open(SubscriberScheduleComponent, {
       inputs: { classId: this.id(), apprenticeId: id, field, current: row[field] ?? null },
-      outputs: { saved: () => { this.aside.closeByContentId(`schedule-${id}`, 'custom'); this.notice.set(field === 'class_time' ? 'Horário salvo.' : 'Carga do contrato salva.'); this.table()?.reload(); this.changes.markForCheck(); } },
+      outputs: { saved: () => { this.aside.closeByContentId(`schedule-${id}`, 'custom'); this.store.setNotice(field === 'class_time' ? 'Horário salvo.' : 'Carga do contrato salva.'); this.table()?.reload(); } },
       title: `${field === 'class_time' ? 'Horário' : 'Carga do contrato'} · ${name}`, target: 'custom', size: EAsideCustomSize.w30, id: `schedule-${id}`,
     });
   }
@@ -147,37 +131,10 @@ export class ClassSubscribersTabComponent {
   newSheet(): void {
     this.aside.open(AttendanceSheetFormComponent, {
       inputs: { classId: this.id() },
-      outputs: { changed: () => { this.notice.set('Lista de presença gerada.'); this.changes.markForCheck(); } },
+      outputs: { changed: () => this.store.setNotice('Lista de presença gerada.') },
       title: 'Gerar lista de presença', target: 'custom', size: EAsideCustomSize.w40, id: `class-${this.id()}-sheet`,
     });
   }
 
-  /** "Gerar Crachás" (`createNameTags`): um crachá por página com o nome (primeiro e último), o CPF e a turma. */
-  async badges(): Promise<void> {
-    this.badging.set(true);
-    this.error.set(null);
-    this.notice.set(null);
-    try {
-      const rows = await this.api.get<Row[]>(`classes/${this.id()}/subscribers`, { all: 1 });
-      if (!rows.length) throw new Error('Nenhum aprendiz matriculado nesta turma.');
-      const className = String(this.record()?.['name'] ?? '');
-      const pages: PdfLine[][] = rows.map(row => {
-        const parts = String(row['apprentice']?.name ?? '').trim().split(/\s+/);
-        const short = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1]}` : parts[0];
-        return [
-          { text: short, size: 30, bold: true, gap: 160 },
-          { text: String(row['apprentice']?.name ?? ''), size: 13, gap: 12 },
-          { text: `CPF: ${row['apprentice']?.cpf ?? '***.***.***-**'}`, size: 12, gap: 8 },
-          { text: className, size: 12, color: '#25476a', gap: 8 },
-        ];
-      });
-      save(new Blob([textPdf(pages)], { type: 'application/pdf' }), `crachas-${this.id()}.pdf`);
-      this.notice.set(`${rows.length} crachá(s) gerado(s).`);
-    } catch (error: unknown) {
-      this.error.set(apiErrorMessage(error));
-    } finally {
-      this.badging.set(false);
-      this.changes.markForCheck();
-    }
-  }
+  badges(): void { void this.store.generateBadges(this.id(), String(this.record()?.['name'] ?? '')); }
 }

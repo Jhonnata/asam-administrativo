@@ -1,0 +1,35 @@
+<div class="stack">
+  <alg-pill-select label="Para quem" [data]="modes" [value]="value().mode" (valueChange)="set('mode', $event ?? 'people')"
+                   data-testid="field-recipient-mode" />
+
+  @if (value().mode === 'people') {
+    <div>
+      <app-autocomplete label="Candidatos ou aprendizes *" [search]="filtered()" (valueChange)="add($event)" data-testid="field-person" />
+      <div class="hint">Digite o nome (ou o CPF) e escolha na lista. Dá para escolher vários.</div>
+      @if (value().people.length) {
+        <ul class="chips" data-testid="chosen-people">
+          @for (person of value().people; track person.id) {
+            <li class="chip">
+              <span class="truncate">{{ person.text }}</span>
+              <span class="kind">{{ person.group }}</span>
+              <button type="button" class="remove" [attr.aria-label]="'Tirar ' + person.text" (click)="remove(person)">×</button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  } @else {
+    <div>
+      <alg-input mode="floating-label" label="E-mails *" name="emails" autocomplete="off" [ngModel]="value().emails"
+                 (ngModelChange)="set('emails', $event)" data-testid="field-emails" />
+      <div class="hint">Separe com ponto e vírgula. Cada e-mail gera um agendamento.</div>
+      @if (emailProblem()) {<div [class]="ui.fieldError">{{ emailProblem() }}</div>}
+    </div>
+  }
+
+  <div>
+    <alg-input mode="floating-label" label="Cópia (CC)" name="cc" autocomplete="off" [ngModel]="value().cc"
+               (ngModelChange)="set('cc', $event)" data-testid="field-cc" />
+    @if (copyProblem()) {<div [class]="ui.fieldError">{{ copyProblem() }}</div>}
+  </div>
+</div>

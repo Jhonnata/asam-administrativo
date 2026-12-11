@@ -1,0 +1,38 @@
+<form [class]="ui.aside" (ngSubmit)="save()" data-testid="employee-form">
+  <div [class]="ui.asideBody">
+    @if (view().error) {<div [class]="ui.formError" role="alert">{{ view().error }}</div>}
+    @if (record(); as employee) {
+      <div class="flex items-center gap-3.5">
+        @if (view().photo) {<img [src]="view().photo" alt="Foto de {{ employee.name }}" class="size-16 rounded-full object-cover border border-line" />}
+        @else {<span [class]="ui.cellAvatar + ' size-16! text-[18px]!'">{{ initials(employee.name) }}</span>}
+        <div class="flex flex-col gap-1.5">
+          <label [class]="ui.btnOutline + ' w-fit'">
+            {{ view().uploading ? 'Enviando…' : 'Trocar foto' }}
+            <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" (change)="choose($event)" [disabled]="view().uploading" data-testid="photo-file" />
+          </label>
+          <span class="text-[11px] text-ink-3">JPG, PNG ou WebP. Você recorta antes de enviar.</span>
+        </div>
+      </div>
+      @if (pending(); as file) {
+        <app-photo-crop [file]="file" (cropped)="upload($event)" (cancelled)="pending.set(null)" />
+      }
+    }
+    <div>
+      <alg-input label="Nome" mode="floating-label" name="name" [(ngModel)]="name" maxlength="200" data-testid="field-name" />
+      @if (view().errors['name']) {<div [class]="ui.fieldError">{{ view().errors['name'] }}</div>}
+    </div>
+    <div>
+      <alg-select-box label="Departamento" mode="floating-label" name="department" [data]="departments()" field-value="id" field-text="name" [(ngModel)]="departmentId" [filter]="true" dropdown-parent="body" data-testid="field-department" />
+      @if (view().errors['department_id']) {<div [class]="ui.fieldError">{{ view().errors['department_id'] }}</div>}
+    </div>
+    <div>
+      <alg-select-box label="Profissão" mode="floating-label" name="designation" [data]="designations()" field-value="id" field-text="name" [(ngModel)]="designationId" [filter]="true" dropdown-parent="body" data-testid="field-designation" />
+      @if (view().errors['designation_id']) {<div [class]="ui.fieldError">{{ view().errors['designation_id'] }}</div>}
+    </div>
+    <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="activated" />
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="view().saving || !name.trim() || !departmentId || !designationId" data-testid="save">{{ view().saving ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@algures/components": "^0.2.4",
-    "@algures/grid-table": "^0.0.5",
+    "@algures/grid-table": "^0.0.8",
     "@angular/animations": "^22.3.0",
     "@angular/cdk": "^22.3.0",
     "@angular/common": "^22.3.0",

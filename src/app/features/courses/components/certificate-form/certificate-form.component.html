@@ -1,0 +1,41 @@
+<form class="flex min-h-full flex-col" (ngSubmit)="save()" data-testid="crud-form" novalidate>
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <div>
+      <alg-input mode="floating-label" label="Certificado *" name="name" maxlength="50" autocomplete="off" placeholder="ex.: Modelo 1" [(ngModel)]="name" (ngModelChange)="clearError('name')" data-testid="field-name" />
+      @if (errors()['name']) {<div [class]="ui.fieldError">{{ errors()['name'] }}</div>}
+    </div>
+    <alg-select-box mode="floating-label" label="Alinhamento" placeholder="Selecione" dropdown-parent="body" [data]="positions" field-value="id" field-text="text" name="position" [(ngModel)]="position" data-testid="field-position" />
+    <label>
+      <span class="mb-1 block text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3">Texto *</span>
+      <textarea class="w-full rounded-[7px] border border-line bg-card px-3 py-2 text-[12px] outline-none focus:border-unip" name="template" rows="7" placeholder="Informe o texto." [(ngModel)]="template" (ngModelChange)="clearError('template')" data-testid="field-template"></textarea>
+      @if (errors()['template']) {<div [class]="ui.fieldError">{{ errors()['template'] }}</div>}
+    </label>
+    <div class="rounded-[10px] border border-line bg-soft/50 p-3 text-[11px] text-ink-2" data-testid="certificate-wildcards">
+      <strong>Curingas:</strong>
+      <ul class="m-0 mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 pl-4 max-md:grid-cols-1">
+        @for (item of wildcards; track item[1]) {<li><strong>{{ item[0] }}:</strong> {{ item[1] }}</li>}
+      </ul>
+    </div>
+    <div>
+      <p class="m-0 mb-2 text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3">Template</p>
+      <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-line p-4 text-center hover:border-unip"
+             (dragover)="$event.preventDefault()" (drop)="drop($event)" data-testid="certificate-dropzone">
+        @if (preview()) {<img class="max-h-40 max-w-full rounded border border-line object-contain" [src]="preview()" alt="Imagem do certificado" data-testid="certificate-preview">}
+        <span class="text-[12px] font-semibold">Arraste o arquivo para fazer upload</span>
+        <span class="text-[11px] text-ink-3">ou clique aqui para escolher manualmente</span>
+        <input class="hidden" type="file" accept=".png,.jpg,.jpeg" (change)="pick($event)" data-testid="certificate-file">
+      </label>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <small class="text-[11px] font-semibold text-ink-3">Escolha uma imagem png/jpeg/jpg com tamanho máximo de 2MB.</small>
+        @if (record()?.['image_url'] && !file) {<button type="button" [class]="ui.btnLink + ' text-bad'" [disabled]="saving()" (click)="removeImage()" data-testid="certificate-remove-image">Remover imagem</button>}
+      </div>
+      @if (errors()['image']) {<div [class]="ui.fieldError">{{ errors()['image'] }}</div>}
+    </div>
+    @if (record()) {<alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="activated" data-testid="field-activated" />}
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()" data-testid="save">{{ saving() ? 'Salvando…' : (record() ? 'Editar Certificado' : 'Criar Certificado') }}</button>
+  </div>
+</form>

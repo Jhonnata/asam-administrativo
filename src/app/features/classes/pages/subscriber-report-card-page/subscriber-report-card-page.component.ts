@@ -12,6 +12,7 @@ import { SubjectTableComponent } from '../../components/subject-table/subject-ta
 import { SubscriberHeroComponent } from '../../components/subscriber-hero/subscriber-hero.component';
 import { percent, performanceTone, reportCardPdf, score } from '../../models/class-card.models';
 import { ClassCardStore } from '../../states/class-card.store';
+import { PublicId } from '../../../../core/public-id';
 
 /** Boletim do aprendiz na turma (`/turmas/:id/aprendizes/:apprentice/boletim`), em cartões ou em tabelas. */
 @Component({
@@ -33,7 +34,7 @@ export class SubscriberReportCardPageComponent {
   private readonly router = inject(Router);
 
   readonly classId = toSignal(this.route.paramMap.pipe(map(params => params.get('id') ?? '')), { initialValue: '' });
-  readonly apprenticeId = toSignal(this.route.paramMap.pipe(map(params => Number(params.get('apprentice')))), { initialValue: 0 });
+  readonly apprenticeId = toSignal(this.route.paramMap.pipe(map(params => params.get('apprentice') ?? '')), { initialValue: '' });
   readonly views = [{ id: 'cards', text: 'Cartões' }, { id: 'table', text: 'Tabelas' }];
   readonly view = signal<'cards' | 'table'>('cards');
   readonly tone = computed(() => performanceTone(this.store.card()?.general.performance ?? 0));
@@ -46,7 +47,7 @@ export class SubscriberReportCardPageComponent {
     });
   }
 
-  choose(apprenticeId: number): void {
+  choose(apprenticeId: PublicId): void {
     void this.router.navigate(['/turmas', this.classId(), 'aprendizes', apprenticeId, 'boletim']);
   }
 

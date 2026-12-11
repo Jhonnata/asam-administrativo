@@ -1,0 +1,49 @@
+<form [class]="ui.aside" (ngSubmit)="save()" data-testid="user-form">
+  <div [class]="ui.asideBody">
+    @if (view().error) {<div [class]="ui.formError" role="alert">{{ view().error }}</div>}
+    @if (self()) {<div [class]="ui.warning">Na própria conta só mudam nome e e-mail. A senha se troca no seu perfil.</div>}
+    <div>
+      <alg-input label="Nome" mode="floating-label" name="name" [(ngModel)]="name" maxlength="100" required data-testid="field-name" />
+      @if (view().errors['name']) {<div [class]="ui.fieldError">{{ view().errors['name'] }}</div>}
+    </div>
+    <div>
+      <alg-input label="E-mail" mode="floating-label" type="email" name="email" [(ngModel)]="email" maxlength="200" required autocomplete="off" data-testid="field-email" />
+      @if (view().errors['email']) {<div [class]="ui.fieldError">{{ view().errors['email'] }}</div>}
+    </div>
+    @if (!self()) {
+      <div>
+        <alg-input [label]="record() ? 'Nova senha (deixe vazio para manter)' : 'Senha'" mode="floating-label" type="password" name="password" [(ngModel)]="password" autocomplete="new-password" data-testid="field-password" />
+        <div class="mt-1 text-[11px] text-ink-3">Mínimo de 8 caracteres, com letra e número.</div>
+        @if (view().errors['password']) {<div [class]="ui.fieldError">{{ view().errors['password'] }}</div>}
+      </div>
+      @if (password) {
+        <div>
+          <alg-input label="Confirme a senha" mode="floating-label" type="password" name="confirm" [(ngModel)]="confirm" autocomplete="new-password" data-testid="field-confirm" />
+          @if (confirm && confirm !== password) {<div [class]="ui.fieldError">As senhas não conferem.</div>}
+        </div>
+      }
+      <div>
+        <alg-select-box label="Perfil" mode="floating-label" name="profile" [data]="view().profiles" field-value="id" field-text="text" [(ngModel)]="profile" [allow-clear]="false" dropdown-parent="body" data-testid="field-profile" />
+        @if (view().errors['legacy_profile']) {<div [class]="ui.fieldError">{{ view().errors['legacy_profile'] }}</div>}
+      </div>
+      <div>
+        <alg-select-box label="Ações do perfil (telas antigas)" mode="floating-label" name="flags" [data]="flagOptions" field-value="id" field-text="text" [(ngModel)]="flags" multiple dropdown-parent="body" />
+        @if (view().errors['legacy_flags']) {<div [class]="ui.fieldError">{{ view().errors['legacy_flags'] }}</div>}
+      </div>
+      <div>
+        <alg-select-box label="Funcionário vinculado" mode="floating-label" name="employee" [data]="view().employees" field-value="id" field-text="text" [(ngModel)]="employeeId" [filter]="true" dropdown-parent="body" />
+        @if (view().errors['employee_id']) {<div [class]="ui.fieldError">{{ view().errors['employee_id'] }}</div>}
+      </div>
+      <div>
+        <alg-select-box label="Empresa vinculada (usuário de empresa)" mode="floating-label" name="partner" [data]="view().partners" field-value="id" field-text="text" [(ngModel)]="partnerId" [filter]="true" dropdown-parent="body" data-testid="field-partner" />
+        <div class="mt-1 text-[11px] text-ink-3">Só matrizes, como no legado: o usuário vê a empresa e as filiais.</div>
+        @if (view().errors['partner_id']) {<div [class]="ui.fieldError">{{ view().errors['partner_id'] }}</div>}
+      </div>
+      <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="activated" />
+    }
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="view().saving || !valid()" data-testid="save">{{ view().saving ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

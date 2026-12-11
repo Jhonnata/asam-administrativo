@@ -1,0 +1,18 @@
+@if (store.notice()) {<div [class]="ui.notice" role="status">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <app-status-filter [value]="store.status()" (valueChange)="store.setStatus($event)" [show-deleted]="store.permissions().delete" />
+    <div class="flex gap-2 ml-auto">
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.exporting()" (click)="store.export('xlsx')" data-testid="export-xlsx" title="Baixar em Excel com todos os registros do filtro">{{ store.exporting() === 'xlsx' ? 'Gerando…' : 'Excel' }}</button>
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.exporting()" (click)="store.export('pdf')" data-testid="export-pdf" title="Imprimir ou salvar em PDF com todos os registros do filtro">{{ store.exporting() === 'pdf' ? 'Gerando…' : 'PDF' }}</button>
+      @if (store.permissions().create) {
+        <button type="button" [class]="ui.btnPrimary" (click)="open(null)" data-testid="new"><span [innerHTML]="icons.plus | safeHtml"></span> Novo {{ store.config().singular }}</button>
+      }
+    </div>
+  </div>
+  <div [class]="ui.cardBodyGrid">
+    <app-lookup-table [config]="store.config()" [columns]="store.columns()" [remote]="remote()" [permissions]="store.permissions()"
+                      (edit)="open($event)" (remove)="remove($event)" (restore)="store.restore($event)" (changed)="store.flash($event)" />
+  </div>
+</section>

@@ -1,0 +1,62 @@
+<table class="w-full border-collapse text-[12px]" data-testid="menu-table">
+  <thead>
+    <tr class="text-ink-3 text-[10.5px] uppercase tracking-[.04em] text-left">
+      <th class="font-semibold py-2 pr-3">Item</th><th class="font-semibold py-2 pr-3">Link</th>
+      <th class="font-semibold py-2 pr-3">Quem vê</th><th class="font-semibold py-2 pr-3 w-16">Ordem</th>
+      <th class="font-semibold py-2 pr-3 w-24">Situação</th><th class="w-28"></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.item.id) {
+      <tr class="border-t border-line hover:bg-soft" [attr.data-testid]="'menu-row-' + row.item.id">
+        <td class="py-2 pr-3">
+          <div class="flex items-center gap-2" [style.padding-left.px]="row.depth * 22">
+            @if (row.isGroup) {
+              <span [class]="tag('b')">Grupo</span>
+              <span class="font-semibold text-ink">{{ row.item.title }}</span>
+              <span class="text-[10.5px] text-ink-3">{{ row.children }} {{ row.children === 1 ? 'item' : 'itens' }}</span>
+            } @else {
+              <span class="text-ink">{{ row.item.title }}</span>
+            }
+          </div>
+        </td>
+        <td class="py-2 pr-3">
+          @if (row.item.link) {
+            <div class="font-mono text-[11px] text-ink-2">{{ row.item.link }}</div>
+            @if (row.route) {
+              <a class="text-[11px] text-unip hover:underline" [routerLink]="row.route">Tela nova: {{ row.screenTitle ?? row.route }}</a>
+            } @else {
+              <div class="text-[11px] text-ink-3">Ainda não migrado</div>
+            }
+          } @else {<span class="text-ink-3">—</span>}
+        </td>
+        <td class="py-2 pr-3">
+          @if (row.isGroup) {<span class="text-[11px] text-ink-3">Quem vê algum item</span>}
+          @else if (row.item.module_key) {<span [class]="tag('g')" [title]="'Quem tem ver em ' + row.item.module_key">{{ row.item.module_name }}</span>}
+          @else {<span [class]="tag('a')" title="Sem módulo, o link não aparece para ninguém">Sem módulo</span>}
+        </td>
+        <td class="py-2 pr-3 text-ink-3">{{ row.item.order ?? '—' }}</td>
+        <td class="py-2 pr-3">
+          @if (row.item.deleted_at) {<span [class]="tag('r')">Excluído</span>}
+          @else if (row.item.activated) {<span [class]="tag('g')">Ativo</span>}
+          @else {<span [class]="tag('n')">Inativo</span>}
+        </td>
+        <td class="py-2 text-right whitespace-nowrap">
+          @if (row.item.deleted_at) {
+            @if (permissions().delete) {<button type="button" [class]="ui.rowAction" title="Restaurar" [attr.aria-label]="'Restaurar ' + row.item.title" (click)="restore.emit(row.item)" [innerHTML]="icons.restore | safeHtml" [attr.data-testid]="'restore-' + row.item.id"></button>}
+          } @else {
+            @if (row.isGroup && permissions().create) {<button type="button" [class]="ui.rowAction" title="Novo item neste grupo" [attr.aria-label]="'Novo item em ' + row.item.title" (click)="add.emit(row.item.id)" [innerHTML]="icons.plus | safeHtml" [attr.data-testid]="'add-' + row.item.id"></button>}
+            @if (permissions().update) {<button type="button" [class]="ui.rowAction" title="Editar" [attr.aria-label]="'Editar ' + row.item.title" (click)="edit.emit(row.item)" [innerHTML]="icons.edit | safeHtml" [attr.data-testid]="'edit-' + row.item.id"></button>}
+            @if (permissions().delete) {<button type="button" [class]="ui.rowAction" title="Excluir" [attr.aria-label]="'Excluir ' + row.item.title" (click)="remove.emit(row)" [innerHTML]="icons.remove | safeHtml" [attr.data-testid]="'remove-' + row.item.id"></button>}
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+  <tfoot>
+    <tr class="border-t border-line text-[10.5px] text-ink-3">
+      <td colspan="4" class="pt-2.5">{{ rows().length }} {{ rows().length === 1 ? 'item' : 'itens' }} · {{ withoutModule() }} link(s) sem módulo</td>
+      <td colspan="2" class="pt-2.5 text-right">Copyright © 2026 ASAM</td>
+    </tr>
+  </tfoot>
+</table>

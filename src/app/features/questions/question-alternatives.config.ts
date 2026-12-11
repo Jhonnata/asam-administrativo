@@ -1,4 +1,4 @@
-import { CrudConfig } from '../crud/crud.models';
+import { CrudConfig } from '../crud/models/crud.models';
 
 /** Alternativas da questão, como a tabela do aside do legado: texto formatado, ordem e correta na célula. */
 export const QUESTION_ALTERNATIVES: CrudConfig = {

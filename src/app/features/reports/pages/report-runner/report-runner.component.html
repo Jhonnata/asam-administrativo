@@ -1,0 +1,7 @@
+<a class="mb-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip" routerLink="/relatorios">← Voltar para relatórios</a>
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+@if (store.report(); as report) {
+  <app-report-form [report]="report" [widgets]="store.widgets()" [columns]="store.columns()" [values]="store.values()" [selected]="store.selected()"
+                   [busy]="store.busy()" [canExport]="store.canExport()"
+                   (valueChange)="store.setValue($event)" (columnToggle)="store.toggleColumn($event)" (download)="store.download()" />
+} @else if (!store.error()) {<div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>}

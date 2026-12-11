@@ -1,0 +1,20 @@
+@if (store.notice()) {<div [class]="ui.notice" role="status">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <div><div [class]="ui.cardTitle">Módulos</div><div [class]="ui.cardSub">{{ store.modules().length }} módulos · {{ store.inactive() }} inativo(s)</div></div>
+    @if (store.canCreate()) {
+      <div class="flex gap-2">
+        <button type="button" [class]="ui.btnOutline" (click)="newAction()">Nova ação</button>
+        <button type="button" [class]="ui.btnPrimary" (click)="open(null)" data-testid="new"><span [innerHTML]="icons.plus | safeHtml"></span> Novo módulo</button>
+      </div>
+    }
+  </div>
+  <div [class]="ui.cardBody + ' overflow-x-auto'">
+    @if (store.loading()) {
+      <div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando módulos…</div>
+    } @else {
+      <app-modules-table [modules]="store.modules()" [actions]="store.actions()" [canUpdate]="store.canUpdate()" (edit)="open($event)" />
+    }
+  </div>
+</section>
