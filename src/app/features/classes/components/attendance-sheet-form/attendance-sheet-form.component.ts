@@ -60,7 +60,7 @@ export class AttendanceSheetFormComponent implements OnInit {
   }
 
   async save(): Promise<void> {
-    const [classroom, lesson] = (this.lessonKey ?? '').split(':').map(Number);
+    const [classroom, lesson] = (this.lessonKey ?? '').split(':');
     if (!this.date) { this.store.setError('Informe a data do encontro.'); return; }
     if (this.event && (!this.title.trim() || !this.classroomId)) { this.store.setError('Informe o nome do evento e a atividade socioeducativa.'); return; }
     if (!this.event && !lesson) { this.store.setError('Selecione o tema.'); return; }

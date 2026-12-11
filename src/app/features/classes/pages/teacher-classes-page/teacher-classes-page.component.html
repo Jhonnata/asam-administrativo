@@ -7,9 +7,10 @@
       <button type="button" [class]="ui.tab" [attr.aria-pressed]="tab() === item.id" (click)="select(item.id)">{{ item.label }}</button>
     }
   </nav>
+  @if (store.error()) {<div [class]="ui.warning + ' mx-3 mt-3'" role="alert">{{ store.error() }}</div>}
   <div [class]="ui.cardBodyGrid">
     @for (current of [tab()]; track current) {
-      <app-class-table [table-key]="'admin-teacher-' + current + '-v1'" [remote]="remotes[current]" [no-data-text]="emptyText(current)" />
+      <app-class-table [table-key]="'admin-teacher-' + current + '-v2'" [remote]="remotes[current]" [no-data-text]="emptyText(current)" [exporting]="store.exporting()" (export)="export($event)" />
     }
   </div>
 </section>

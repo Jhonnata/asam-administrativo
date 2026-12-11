@@ -32,10 +32,19 @@ export class ClassAssessmentsTabComponent {
 
   readonly showAll = signal(false);
   readonly params = computed<Record<string, QueryValue>>(() => (this.showAll() ? {} as Record<string, QueryValue> : { from: today() }));
-  readonly canUpdate = computed(() => this.auth.can()('classes', 'update'));
+  readonly canUpdate = this.auth.canManageClasses;
+  readonly canLaunch = this.auth.canLaunchClasses;
 
-  readonly knowledge: CrudConfig = { ...OVERVIEW_KNOWLEDGE, rowActions: [{ label: 'Aprendizes', icon: 'eye', run: row => this.subscribers('knowledge', row) }] };
-  readonly exams: CrudConfig = { ...OVERVIEW_EXAMS, rowActions: [{ label: 'Notas', icon: 'eye', run: row => this.subscribers('exam', row) }] };
+  readonly knowledge = computed<CrudConfig>(() => ({
+    ...OVERVIEW_KNOWLEDGE,
+    allow: this.auth.isTeacher() ? { update: false, delete: false } : undefined,
+    rowActions: [{ label: 'Aprendizes', icon: 'eye', run: row => this.subscribers('knowledge', row) }],
+  }));
+  readonly exams = computed<CrudConfig>(() => ({
+    ...OVERVIEW_EXAMS,
+    allow: { update: this.canLaunch() },
+    rowActions: [{ label: 'Notas', icon: 'eye', run: row => this.subscribers('exam', row) }],
+  }));
 
   private reload(): void { for (const table of this.tables()) table.reload(); }
 

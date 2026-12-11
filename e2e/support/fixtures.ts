@@ -33,6 +33,8 @@ export async function pickDate(page: Page, field: Locator, day: string): Promise
       return;
     }
     await page.getByRole('button', { name: back ? 'anterior' : 'próximo', exact: true }).last().click();
+    // o calendário redesenha depois do clique; sem a espera, pulava o mês procurado
+    await page.waitForTimeout(150);
   }
   throw new Error(`Data ${day} não encontrada no calendário.`);
 }

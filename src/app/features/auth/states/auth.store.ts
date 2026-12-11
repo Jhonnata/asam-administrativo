@@ -58,6 +58,17 @@ export const AuthStore = signalStore(
       return (module: string, action = 'view') => (map[module] ?? []).includes(action);
     }),
   })),
+  withComputed(({ rules, can }) => {
+    /** Professor como a API entende: perfil PFR sem um perfil privilegiado (ADM, DEV). */
+    const isTeacher = computed(() => rules().includes('PFR') && !rules().some(rule => rule === 'ADM' || rule === 'DEV'));
+    return {
+      isTeacher,
+      /** Turma, matrículas, certificados e testes aplicados: o professor só consulta. */
+      canManageClasses: computed(() => !isTeacher() && can()('classes', 'update')),
+      /** Presença e notas: a equipe precisa de "alterar"; o professor, de "cadastrar" (só nas salas dele). */
+      canLaunchClasses: computed(() => can()('classes', isTeacher() ? 'create' : 'update')),
+    };
+  }),
   withMethods((store, api = inject(AuthService)) => {
     let renewing: Promise<string | null> | null = null;
 

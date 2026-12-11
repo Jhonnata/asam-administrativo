@@ -172,6 +172,8 @@ export interface CrudConfig {
   idKey?: string;
   /** Só leitura: sem novo, editar ou excluir. */
   readOnly?: boolean;
+  /** Troca a permissão do módulo nesta tela (ex.: o professor lança presença sem ter "alterar" em turmas). */
+  allow?: Partial<Record<'create' | 'update' | 'delete', boolean>>;
   /** Visual da grade: `soft` = painel arredondado, cabeçalho claro em caixa alta e só divisórias horizontais. */
   appearance?: 'soft';
   /** Sem botão Novo (o cadastro nasce em outra tela). */

@@ -40,9 +40,9 @@
 
   <nav class="actions" aria-label="Ações da turma">
     <button type="button" [class]="action" (click)="occurrences()" data-testid="overview-occurrences"><i class="pli-notepad-2" aria-hidden="true"></i>Ocorrências</button>
-    <button type="button" [class]="action" (click)="absences()" data-testid="overview-absences"><i class="pli-calendar-4" aria-hidden="true"></i>Faltas</button>
+    @if (!isTeacher()) {<button type="button" [class]="action" (click)="absences()" data-testid="overview-absences"><i class="pli-calendar-4" aria-hidden="true"></i>Faltas</button>}
     @if (canUpdate()) {<button type="button" [class]="action" (click)="transfer()" data-testid="overview-transfer"><i class="pli-left-right" aria-hidden="true"></i>Transferir Aprendiz(es)</button>}
-    <button type="button" [class]="action" [disabled]="running() === 'resumes'" (click)="resumes()" data-testid="overview-resumes"><i class="pli-file-zip" aria-hidden="true"></i>{{ running() === 'resumes' ? 'Gerando…' : 'Currículos em ZIP' }}</button>
+    @if (!isTeacher()) {<button type="button" [class]="action" [disabled]="running() === 'resumes'" (click)="resumes()" data-testid="overview-resumes"><i class="pli-file-zip" aria-hidden="true"></i>{{ running() === 'resumes' ? 'Gerando…' : 'Currículos em ZIP' }}</button>}
     @if (canPersonality()) {<button type="button" [class]="action" (click)="personality()" data-testid="overview-personality"><i class="pli-heart-2" aria-hidden="true"></i>Testes de Personalidade</button>}
   </nav>
 </section>

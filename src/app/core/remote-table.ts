@@ -24,21 +24,13 @@ export function remoteTable(
   };
 }
 
-const CLASS_STATUS: Record<string, { label: string; tone: string }> = {
-  inProgress: { label: 'Em andamento', tone: 'g' },
-  opened: { label: 'Aberta', tone: 'b' },
-  waiting: { label: 'Aguardando', tone: 'a' },
-  finished: { label: 'Finalizada', tone: 'n' },
-};
-
-export function classStatus(status: unknown): { label: string; tone: string } {
-  return CLASS_STATUS[String(status)] ?? { label: String(status ?? '—'), tone: 'n' };
-}
 
 export const CLASS_COLUMNS: IGridColumn[] = [
   COMMENT_COLUMN,
   { columnDef: 'class', field: 'name', text: 'Turma', type: 'text', sort: true, sticky: true, minWidth: 320 },
-  { columnDef: 'status', field: 'status', text: 'Situação', type: 'text', width: '150px', maxWidth: 170, align: 'center' },
+  { columnDef: 'identifier', field: 'identifier', text: 'Identificador', type: 'text', width: '140px', align: 'center' },
+  { columnDef: 'course', field: 'courseName', text: 'Curso', type: 'text', minWidth: 280 },
+  { columnDef: 'actions', field: 'id', text: 'Ações', type: 'text', width: '90px', align: 'center', resizable: false },
 ];
 
 /** Tabelas de turmas: tema padrão e compactas, mesmo que haja preferência salva. */

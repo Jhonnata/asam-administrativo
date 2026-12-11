@@ -48,8 +48,9 @@ export class ClassOverviewPanelComponent {
   readonly error = this.store.error;
   readonly running = this.store.running;
   readonly split = this.store.split;
-  readonly canUpdate = computed(() => this.auth.can()('classes', 'update'));
-  readonly canPersonality = computed(() => this.auth.can()('personality-tests', 'view'));
+  readonly isTeacher = this.auth.isTeacher;
+  readonly canUpdate = this.auth.canManageClasses;
+  readonly canPersonality = computed(() => !this.auth.isTeacher() && this.auth.can()('personality-tests', 'view'));
   readonly percent = computed(() => classPeriodPercent(this.record()['started_at'], this.record()['ended_at']));
   readonly classrooms = computed<Row[]>(() => (this.record()['classrooms'] as Row[] | undefined) ?? []);
 

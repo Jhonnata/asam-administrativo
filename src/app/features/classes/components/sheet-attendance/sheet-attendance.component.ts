@@ -73,7 +73,7 @@ export class SheetAttendanceComponent implements OnInit {
   readonly toggleAll = this.store.toggleAll;
   readonly load = this.store.load;
   readonly opened = signal<number | null>(null);
-  readonly canWrite = computed(() => this.auth.can()('classes', 'update'));
+  readonly canWrite = this.auth.canLaunchClasses;
 
   /**
    * Colunas do grid-table. Presente e Ausente são `switcher` com `bulkUpdate`: o menu do cabeçalho grava nas linhas

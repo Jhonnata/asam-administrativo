@@ -29,7 +29,7 @@ export const ClassGroupFormStore = signalStore(
       async loadOptions(): Promise<void> {
         const [courses, educators, lessons] = await Promise.all([
           all('courses', { active: 1 }),
-          all('employees', { active: 1, designation_id: 4 }),
+          all('employees', { active: 1, teachers: 1 }),
           all('lessons', { active: 1 }),
         ]);
         patchState(store, { courses, educators, lessons });

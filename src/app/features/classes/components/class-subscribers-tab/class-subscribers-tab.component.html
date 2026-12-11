@@ -6,8 +6,8 @@
     <button type="button" [class]="ui.segTab" [attr.aria-pressed]="showConcluded()" (click)="setShowConcluded(true)" data-testid="subscribers-concluded">Mostrar Concluídos</button>
   </div>
   <div class="flex flex-wrap gap-2">
-    @if (canUpdate()) {<button type="button" [class]="ui.btnOutline" (click)="newSheet()" data-testid="subscribers-sheet">Gerar Lista de Presença</button>}
-    <button type="button" [class]="ui.btnOutline" [disabled]="badging()" (click)="badges()" data-testid="subscribers-badges">{{ badging() ? 'Gerando…' : 'Gerar Crachás' }}</button>
+    @if (canLaunch()) {<button type="button" [class]="ui.btnOutline" (click)="newSheet()" data-testid="subscribers-sheet">Gerar Lista de Presença</button>}
+    @if (!isTeacher()) {<button type="button" [class]="ui.btnOutline" [disabled]="badging()" (click)="badges()" data-testid="subscribers-badges">{{ badging() ? 'Gerando…' : 'Gerar Crachás' }}</button>}
   </div>
 </div>
 <app-crud-table [config]="config()" [pathParams]="{ id: id() }" [extraParams]="params()" />

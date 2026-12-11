@@ -77,7 +77,7 @@ export class CrudTableComponent {
   readonly filterValues = this.store.filterValues;
   readonly filterOptions = this.store.filterOptions;
 
-  readonly can = (action: string) => this.auth.can()(this.config().module, action);
+  readonly can = (action: string) => this.config().allow?.[action as 'create'] ?? this.auth.can()(this.config().module, action);
   readonly canCreate = computed(() => !this.config().readOnly && !this.config().noCreate && this.can('create'));
   /** Colunas de campo com editor rico mostram o texto, não o HTML (como o legado, que renderizava a descrição). */
   private readonly richKeys = computed(() => new Set(this.config().fields.filter(field => field.type === 'textarea' && !field.plain).map(field => field.key)));

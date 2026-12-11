@@ -6,11 +6,12 @@ import { ClassTableComponent } from '../../components/class-table/class-table.co
 import { remoteTable } from '../../../../core/remote-table';
 import { tag, ui } from '../../../../shared/ui/tw';
 import { TeacherTab } from '../../models/teacher-classes-page.models';
+import { TeacherClassesStore } from '../../states/teacher-classes.store';
 
-const TABS: { id: TeacherTab; label: string; empty: string }[] = [
-  { id: 'initial', label: 'Iniciação ao Mundo do Trabalho', empty: 'Nenhuma turma de Iniciação ao Mundo do Trabalho encontrada.' },
-  { id: 'continuing', label: 'Formação Continuada', empty: 'Nenhuma turma de Formação Continuada encontrada.' },
-  { id: 'professional', label: 'Aprendizagem Profissional', empty: 'Nenhuma turma de Aprendizagem Profissional encontrada.' },
+const TABS: { id: TeacherTab; label: string; empty: string; params: Record<string, number> }[] = [
+  { id: 'initial', label: 'Iniciação ao Mundo do Trabalho', empty: 'Nenhuma turma de Iniciação ao Mundo do Trabalho encontrada.', params: { ended: 1 } },
+  { id: 'continuing', label: 'Formação Continuada', empty: 'Nenhuma turma de Formação Continuada encontrada.', params: { ended: 0, continuing_education: 1 } },
+  { id: 'professional', label: 'Aprendizagem Profissional', empty: 'Nenhuma turma de Aprendizagem Profissional encontrada.', params: { ended: 0, continuing_education: 0 } },
 ];
 
 /** Turmas do instrutor por modalidade; a aba fica na URL (?tab=) para o menu lateral marcar o item. */
@@ -18,6 +19,7 @@ const TABS: { id: TeacherTab; label: string; empty: string }[] = [
   selector: 'app-teacher-classes-page',
   standalone: true,
   imports: [ClassTableComponent],
+  providers: [TeacherClassesStore],
   templateUrl: './teacher-classes-page.component.html',
 })
 export class TeacherClassesPageComponent {
@@ -25,12 +27,9 @@ export class TeacherClassesPageComponent {
   readonly tag = tag;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  readonly store = inject(TeacherClassesStore);
   readonly tabs = TABS;
-  readonly remotes = {
-    initial: remoteTable('classes', { with_comments: 1, ended: 1 }),
-    continuing: remoteTable('classes', { with_comments: 1, ended: 0, continuing_education: 1 }),
-    professional: remoteTable('classes', { with_comments: 1, ended: 0, continuing_education: 0 }),
-  };
+  readonly remotes = Object.fromEntries(TABS.map(item => [item.id, remoteTable('classes', { with_comments: 1, ...item.params })])) as Record<TeacherTab, ReturnType<typeof remoteTable>>;
   readonly tab = toSignal(
     this.route.queryParamMap.pipe(map(params => TABS.find(item => item.id === params.get('tab'))?.id ?? 'initial')),
     { initialValue: 'initial' as TeacherTab },
@@ -41,6 +40,11 @@ export class TeacherClassesPageComponent {
   }
 
   emptyText(tab: TeacherTab): string { return TABS.find(item => item.id === tab)?.empty ?? ''; }
+
+  export(format: 'xlsx' | 'pdf'): void {
+    const current = TABS.find(item => item.id === this.tab())!;
+    void this.store.export(format, current.params, `Minhas turmas · ${current.label}`);
+  }
 
   select(tab: TeacherTab, replaceUrl = false): void {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { tab }, replaceUrl });

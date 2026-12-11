@@ -49,11 +49,15 @@ export class ClassSubscribersTabComponent {
   readonly error = this.store.error;
   readonly badging = this.store.badging;
   readonly setShowConcluded = this.store.setShowConcluded;
-  readonly canUpdate = computed(() => this.auth.can()('classes', 'update'));
+  readonly isTeacher = this.auth.isTeacher;
+  readonly canUpdate = this.auth.canManageClasses;
+  readonly canLaunch = this.auth.canLaunchClasses;
 
   readonly config = computed<CrudConfig>(() => {
     const record = this.record() ?? {};
     const editable = this.canUpdate();
+    const teacher = this.isTeacher();
+    const canOccur = this.auth.can()('apprentices', 'create');
     const badges = (row: CrudRow): CrudBadge[] => {
       const id = row['apprentice']?.id;
       const lessons = Number(row['attendance']?.average_attended ?? 0);
@@ -64,14 +68,15 @@ export class ClassSubscribersTabComponent {
     };
     return {
       ...OVERVIEW_SUBSCRIBERS,
+      allow: teacher ? { create: false, update: false, delete: false } : undefined,
       columns: OVERVIEW_SUBSCRIBERS.columns.map(column => (column.key === 'name' ? { ...column, badges }
         : column.key === 'contract' ? { ...column, detail: (row: CrudRow) => subscriberContractDetail(row, code => this.catalogs.find('contract-status', code).text) } : column)),
       rowActions: [
         { label: 'Atividades', icon: 'folders', run: row => this.classrooms(row) },
         { label: 'Temas', icon: 'book', run: row => this.lessons(row) },
-        { label: 'Criar Ocorrência', icon: 'plus', action: 'update', run: row => this.occurrence(row) },
-        { label: 'Boletim', icon: 'eye', run: row => this.reportCard(row) },
-        { label: 'Desempenho', icon: 'badge', run: row => this.performance(row) },
+        { label: 'Criar Ocorrência', icon: 'plus', action: teacher ? 'view' : 'update', hide: () => teacher && !canOccur, run: row => this.occurrence(row) },
+        { label: 'Boletim', icon: 'eye', hide: () => teacher, run: row => this.reportCard(row) },
+        { label: 'Desempenho', icon: 'badge', hide: () => teacher, run: row => this.performance(row) },
         { label: 'Gerar Certificado', icon: 'download', action: 'update', run: row => this.certificate(row) },
       ],
     };

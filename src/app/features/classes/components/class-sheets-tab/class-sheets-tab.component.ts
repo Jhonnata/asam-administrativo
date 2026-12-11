@@ -32,16 +32,17 @@ export class ClassSheetsTabComponent {
 
   readonly showAll = signal(false);
   readonly params = computed<Record<string, QueryValue>>(() => (this.showAll() ? {} as Record<string, QueryValue> : { from: today() }));
-  readonly canUpdate = computed(() => this.auth.can()('classes', 'update'));
+  readonly canLaunch = this.auth.canLaunchClasses;
 
-  readonly config: CrudConfig = {
+  readonly config = computed<CrudConfig>(() => ({
     ...OVERVIEW_SHEETS,
+    allow: { update: this.canLaunch() },
     rowActions: [
       { label: 'Ver Lista', icon: 'eye', run: row => this.attendance(row) },
       { label: 'Carômetro', icon: 'badge', run: row => this.carometro(row) },
       { label: 'Editar', icon: 'edit', action: 'update', run: row => this.form(row) },
     ],
-  };
+  }));
 
   attendance(row: CrudRow): false {
     this.aside.open(SheetAttendanceComponent, {

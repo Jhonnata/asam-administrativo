@@ -9,7 +9,7 @@
               <alg-toggle-switch [label]="field.label" [name]="field.key" [ngModel]="values()[field.key]" (ngModelChange)="set(field.key, $event)" />
             }
             @case ('select') {
-              <alg-select-box mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [name]="field.key" [data]="choices()[field.key] ?? []" field-value="id" field-text="text" [filter]="(choices()[field.key] ?? []).length > 8"
+              <alg-select-box mode="floating-label" [label]="field.label + (field.required ? ' *' : '')" [name]="field.key" [data]="choices()[field.key] ?? []" field-value="id" field-text="text" [filter]="!!field.lookup || (choices()[field.key] ?? []).length > 8"
                               [allow-clear]="!field.required" dropdown-parent="body" [ngModel]="values()[field.key]" (ngModelChange)="set(field.key, $event)" (searchTermChange)="field.lookup && search(field, $event)" [attr.data-testid]="'field-' + field.key" />
             }
             @case ('textarea') {

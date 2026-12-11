@@ -3,6 +3,6 @@
     <button type="button" [class]="ui.segTab" [attr.aria-pressed]="!showAll()" (click)="showAll.set(false)">A partir de hoje</button>
     <button type="button" [class]="ui.segTab" [attr.aria-pressed]="showAll()" (click)="showAll.set(true)" data-testid="sheets-all">Mostrar Todas</button>
   </div>
-  @if (canUpdate()) {<button type="button" [class]="ui.btnOutline" (click)="form(null)" data-testid="sheets-new">Gerar Lista de Presença</button>}
+  @if (canLaunch()) {<button type="button" [class]="ui.btnOutline" (click)="form(null)" data-testid="sheets-new">Gerar Lista de Presença</button>}
 </div>
-<app-crud-table [config]="config" [pathParams]="{ id: id() }" [extraParams]="params()" />
+<app-crud-table [config]="config()" [pathParams]="{ id: id() }" [extraParams]="params()" />

@@ -129,6 +129,11 @@ npx playwright test e2e/interviews.e2e.ts  # build estático na porta 4300 + API
 - `e2e/live/selection.e2e.ts`: cada ação do módulo na tela contra a API Laravel local, com conta e candidatos descartáveis (`e2e/live/support/selection-fixtures.php`) apagados no fim. Rodar com `$env:E2E_LIVE='1'; npx playwright test e2e/live/selection.e2e.ts --workers=1`, com a API em `MAIL_MAILER=log QUEUE_CONNECTION=sync API_RATE_LIMIT=5000`.
 - Corrigido: cadastrar candidato em "Adicionar candidato" falhava (a senha inicial é o CPF sem pontuação, como no legado); "+ Teste" e "+ Personalidade" só aparecem para quem pode ver esses testes.
 
+## Turmas: testado de ponta a ponta (2026-12-11)
+- `e2e/live/classes.e2e.ts` (14 testes, equipe e professor), com dados descartáveis (`e2e/live/support/classes-fixtures.php`). Rodar com `$env:E2E_LIVE='1'; npx playwright test e2e/live/classes.e2e.ts --workers=1`, com a API em `MAIL_MAILER=log QUEUE_CONNECTION=sync API_RATE_LIMIT=5000`. As rotinas gerais (situação e evolução de aprendizes) só são abertas e canceladas.
+- Professor (perfil PFR sem ADM/DEV): `AuthStore.isTeacher`, `canManageClasses`, `canLaunchClasses`. "Minhas turmas" abre a turma e exporta Excel/PDF; na turma ele lança presença, ocorrência e nota, sem as ações de gestão.
+- Corrigido: gerar lista de presença por tema não funcionava (uuid convertido em número); matrícula salvava mas o painel não fechava (201 sem corpo); busca de aprendiz sem caixa de pesquisa; seletor de educador não carregava.
+
 ## Pendências conhecidas
 - Histórico de entrevistas mostra o nome de campo cru da auditoria (`attendanceDate`); falta traduzir.
 - Tabela de notas da Iniciação (`initiation-panel`) e filtros de `/aprendizes` ainda com inputs crus.

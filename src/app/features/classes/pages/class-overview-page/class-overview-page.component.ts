@@ -39,7 +39,9 @@ export class ClassOverviewPageComponent {
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
 
   readonly id = computed(() => this.params().get('id') ?? '');
-  readonly tabs = computed(() => CLASS_OVERVIEW_TABS.filter(tab => this.auth.can()(tab.module ?? 'classes', 'view')));
+  readonly tabs = computed(() => CLASS_OVERVIEW_TABS.filter(tab => this.auth.can()(tab.module ?? 'classes', 'view') && !(tab.staffOnly && this.auth.isTeacher())));
+  /** O professor veio de "Minhas turmas"; a equipe, da lista de turmas. */
+  readonly backLink = computed(() => (this.auth.isTeacher() ? '/minhas-turmas' : '/turmas'));
   /** Aba aberta: a da URL (`?aba=`) quando existe e é permitida; senão a primeira. */
   readonly active = computed<ClassOverviewTabKey | null>(() => {
     const wanted = this.query().get('aba');

@@ -43,7 +43,7 @@ export class AssessmentSubscribersComponent implements OnInit {
   readonly loading = this.store.loading;
   readonly notice = this.store.notice;
   readonly error = this.store.error;
-  readonly canWrite = computed(() => this.auth.can()('classes', 'update'));
+  readonly canWrite = computed(() => (this.kind() === 'exam' ? this.auth.canLaunchClasses() : this.auth.canManageClasses()));
 
   person(row: Row): Row { return row['apprentice'] ?? {}; }
   key(row: Row): string { return String(row['uuid'] ?? this.person(row)['id']); }

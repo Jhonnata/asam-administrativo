@@ -76,7 +76,7 @@ export const ClassStructureStore = signalStore(
       open(mode: Mode): void {
         patchState(store, { mode, error: null, notice: null });
         if (mode.kind === 'subject') void loadList('subjects', 'subjects');
-        if (mode.kind === 'room') void loadList('employees', 'employees', { designation_id: 4 });
+        if (mode.kind === 'room') void loadList('employees', 'employees', { teachers: 1 });
         if (mode.kind === 'lessons') void loadList('lessonCatalog', 'lessons');
         if (mode.kind === 'knowledge') void loadList('tests', 'knowledge-tests');
       },

@@ -216,7 +216,9 @@ export const CrudFormStore = signalStore(
       const body = store.body();
       let saved: CrudRow | null = null;
       await store.submit(async () => {
-        saved = id === null ? await api.create<CrudRow>(resource, body) : await api.update<CrudRow>(resource, id, body);
+        const answer = id === null ? await api.create<CrudRow>(resource, body) : await api.update<CrudRow>(resource, id, body);
+        // 201/204 sem corpo (ex.: matrícula) também é sucesso: o painel fecha e a lista recarrega
+        saved = answer ?? ({} as CrudRow);
       });
       return saved;
     },

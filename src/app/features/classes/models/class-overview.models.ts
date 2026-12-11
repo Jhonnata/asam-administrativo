@@ -20,15 +20,17 @@ export interface ClassOverviewTab {
   key: ClassOverviewTabKey;
   label: string;
   module?: string;
+  /** Não aparece para o professor. */
+  staffOnly?: boolean;
 }
 
 export const CLASS_OVERVIEW_TABS: ClassOverviewTab[] = [
   { key: 'subscribers', label: 'Matriculados' },
   { key: 'sheets', label: 'Listas de Presença' },
   { key: 'exams', label: 'Avaliações' },
-  { key: 'personality', label: 'Interesses', module: 'personality-tests' },
+  { key: 'personality', label: 'Interesses', module: 'personality-tests', staffOnly: true },
   { key: 'carometro', label: 'Carômetro' },
-  { key: 'initiation', label: 'Iniciação' },
+  { key: 'initiation', label: 'Iniciação', staffOnly: true },
 ];
 
 /**

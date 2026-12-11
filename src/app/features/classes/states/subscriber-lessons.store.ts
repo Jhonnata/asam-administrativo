@@ -5,9 +5,9 @@ import { ApiResource } from '../../../shared/services/api-resource';
 
 /** Temas ligados ou desligados para um matriculado. `overrides` guarda o que mudou desde que o painel abriu. */
 export const SubscriberLessonsStore = signalStore(
-  withState<{ overrides: Record<number, boolean>; saving: number | null; error: string | null }>({ overrides: {}, saving: null, error: null }),
+  withState<{ overrides: Record<string, boolean>; saving: string | null; error: string | null }>({ overrides: {}, saving: null, error: null }),
   withMethods((store, api = inject(ApiResource)) => ({
-    async toggle(classId: string, apprentice: string, lesson: number, activated: boolean): Promise<boolean> {
+    async toggle(classId: string, apprentice: string, lesson: string, activated: boolean): Promise<boolean> {
       patchState(store, { saving: lesson, error: null });
       try {
         await api.put(`classes/${classId}/subscribers/${apprentice}/lessons/${lesson}`, { activated });
