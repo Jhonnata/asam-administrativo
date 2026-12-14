@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { crudRoute } from '../crud/crud.routes';
+import { crudRoute } from '@shared/crud/routes';
 import { CLASS_GROUPS } from '../crud/configs/crud.configs';
 
 /** Grupos de turmas. */

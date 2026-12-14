@@ -17,7 +17,7 @@ export const EDITABLE_TABS: RelationTab[] = ['schools', 'activities', 'occurrenc
 /** Situações de contrato encerrado. */
 export const FINISHED_CONTRACT = ['DI', 'DC', 'PI', 'PIC', 'TC'];
 export const PROFILE_GENDERS: Record<string, string> = { F: 'Feminino', M: 'Masculino', O: 'Outro' };
-export const ACTIVITY_CATEGORIES: { id: string; text: string }[] = [{ id: 'TI', text: 'Informática' }, { id: 'I', text: 'Idioma' }, { id: 'C', text: 'Curso Profissionalizante' }];
+export { ACTIVITY_CATEGORIES } from '@shared/configs/activity-categories.configs';
 export const RELATION_LABELS: Record<RelationTab, string> = { contracts: 'o contrato', schools: 'a escola', contacts: 'o contato', activities: 'a atividade', occurrences: 'a ocorrência' };
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = { default: 'Documento geral', identity: 'Identificação', school: 'Escolar', contract: 'Contrato', medical: 'Médico' };
 export const DOCUMENT_TYPES = [{ id: 'all', text: 'Todos os tipos' }, ...Object.entries(DOCUMENT_TYPE_LABELS).map(([id, text]) => ({ id, text }))];

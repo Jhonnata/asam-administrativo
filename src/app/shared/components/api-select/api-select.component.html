@@ -1,0 +1,2 @@
+<alg-select-box mode="floating-label" [label]="label() + (required() ? ' *' : '')" [name]="name()" [data]="options()" field-value="id" field-text="text" [filter]="lookup() || options().length > 8"
+                [allow-clear]="!required()" dropdown-parent="body" [ngModel]="value()" (ngModelChange)="value.set($event)" (searchTermChange)="search($event)" [attr.data-testid]="'field-' + name()" />

@@ -2,9 +2,9 @@ import { ChangeDetectorRef, Component, inject, input, OnInit, output } from '@an
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AsideService, SelectBox } from '@algures/components';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { tag, ui } from '@shared/ui/tw';
 import { percent, performanceTone, score } from '../../models/class-card.models';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { SubscriberClassroomsStore } from '../../states/subscriber-classrooms.store';
 
 /**

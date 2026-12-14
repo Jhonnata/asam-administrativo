@@ -1,8 +1,8 @@
 import { Component, computed, input, output, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent } from '@algures/components';
-import { FormState } from '../../../../shared/models/form-state.models';
-import { ui } from '../../../../shared/ui/tw';
+import { FormState } from '@shared/models/form-state.models';
+import { ui } from '@shared/ui/tw';
 import { ActionFormValue } from '../../models/modules.models';
 
 /** Cria uma ação nova (ex.: imprimir), que depois pode ser ligada aos módulos. */

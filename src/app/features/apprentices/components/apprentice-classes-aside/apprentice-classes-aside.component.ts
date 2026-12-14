@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { tag } from '../../../../shared/ui/tw';
+import { tag } from '@shared/ui/tw';
 import { ApprenticeClassItem } from '../../models/apprentice-classes-aside.models';
 
 @Component({

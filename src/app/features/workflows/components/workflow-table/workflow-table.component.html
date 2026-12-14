@@ -1,0 +1,22 @@
+<grid-table [table-key]="tableKey" [preferences-endpoint]="preferencesUrl" theme="default" header-style="board" density="compact" [row-accent]="true"
+            [remote]="remote()" [columns]="columns()" [per-page]="15" [show-per-page]="true" [per-page-options]="[15, 30, 60]"
+            [show-footer]="true" copyright="Copyright © 2026 ASAM" [emit-row-clicked]="false" no-data-text="Nenhum registro de fluxos de trabalho encontrado."
+            (itemChanged)="changed.emit('Alteração salva.')">
+  <nifty-grid-column column="status"><ng-template let-row>
+    <span [class]="ui.cellPad"><span [class]="tag(statusMap[row.status]?.tone ?? 'n')">{{ statusMap[row.status]?.label ?? row.status ?? '—' }}</span></span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="nodes"><ng-template let-row>
+    <span [class]="ui.cellPad">{{ row.nodes ?? '—' }}</span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="tracked_apprentices"><ng-template let-row>
+    <span [class]="ui.cellPad">{{ row.tracked_apprentices ?? '—' }}</span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="updated_at"><ng-template let-row>
+    <span [class]="ui.cellPad + ' ' + ui.cellMuted">{{ date(row.updated_at, true) }}</span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="actions"><ng-template let-row>
+    <app-row-actions [deleted]="!!row.deleted_at" [canUpdate]="permissions().update" [canDelete]="permissions().delete" (edit)="edit.emit(row)" (remove)="remove.emit(row)" (restore)="restore.emit(row)">
+      @if (permissions().update && row.status === 'active') {<button type="button" [class]="ui.rowAction" title="Executar agora" aria-label="Executar agora" (click)="run.emit(row)"><span class="text-[10.5px] font-semibold text-unip">Executar agora</span></button>}
+    </app-row-actions>
+  </ng-template></nifty-grid-column>
+</grid-table>

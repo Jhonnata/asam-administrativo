@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { groupClassesConfig } from '../../configs/class-groups.configs';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
 
 @Component({
   selector: 'app-class-group-classes',

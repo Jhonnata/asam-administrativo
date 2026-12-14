@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage } from '../../../core/api-error';
-import { apiUrl } from '../../../core/api-url';
+import { apiErrorMessage } from '@core/models/api-error';
+import { apiUrl } from '@core/services/api-url';
 import { Found, LookupState } from '../models/applicant-lookup.models';
 
 /** "Pesquisar Dados": acha o candidato por e-mail ou CPF e troca e-mail e senha. */

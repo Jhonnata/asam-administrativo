@@ -1,13 +1,13 @@
 import { Component, DestroyRef, inject, input, model, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 import { InterviewCardComponent } from '../interview-card/interview-card.component';
 import { InterviewTagsComponent } from '../interview-tags/interview-tags.component';
 import { INTERVIEW_SITUATIONS } from '../../configs/interview.configs';
 import { InterviewFilters } from '../../models/interview.models';
 import { InterviewFiltersStore } from '../../states/interview-filters.store';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 /**
  * Coluna ao lado do calendário: mini calendário, filtros, etiquetas e o cartão "clique e arraste".

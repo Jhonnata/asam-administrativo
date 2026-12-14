@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
 import { AttendanceSheetFormState, Row } from '../models/attendance-sheet-form.models';
 
 /** Lista de presença: temas e atividades da turma, criação e edição. */

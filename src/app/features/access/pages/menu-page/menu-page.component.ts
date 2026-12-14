@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, EAsideCustomSize, InputComponent, SafeHtmlPipe } from '@algures/components';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
 import { MenuItemFormComponent } from '../../components/menu-item-form/menu-item-form.component';
 import { MenuTableComponent } from '../../components/menu-table/menu-table.component';
 import { NavigationItem } from '../../models/access.models';

@@ -1,0 +1,19 @@
+<grid-table [table-key]="tableKey" [preferences-endpoint]="preferencesUrl" theme="default" header-style="board" density="compact" [row-accent]="true"
+            [remote]="remote()" [columns]="columns()" [per-page]="15" [show-per-page]="true" [per-page-options]="[15, 30, 60]"
+            [show-footer]="true" copyright="Copyright © 2026 ASAM" [emit-row-clicked]="false" no-data-text="Nenhum registro de sliders encontrado."
+            (itemChanged)="changed.emit('Alteração salva.')">
+  <nifty-grid-column column="order"><ng-template let-row>
+    <span [class]="ui.cellPad">{{ row.order ?? '—' }}</span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="state"><ng-template let-row>
+    <span [class]="ui.cellPad">
+      @if (row.deleted_at) {<span [class]="tag('r')">Excluído</span>}
+      @else if (row.activated) {<span [class]="tag('g')">Ativo</span>}
+      @else {<span [class]="tag('n')">Inativo</span>}
+    </span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="actions"><ng-template let-row>
+    <app-row-actions [deleted]="!!row.deleted_at" [canUpdate]="permissions().update" [canDelete]="permissions().delete" (edit)="edit.emit(row)" (remove)="remove.emit(row)" (restore)="restore.emit(row)">
+    </app-row-actions>
+  </ng-template></nifty-grid-column>
+</grid-table>

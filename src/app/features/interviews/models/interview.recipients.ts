@@ -1,4 +1,4 @@
-import { AutocompleteOption } from '../../../shared/components/autocomplete/autocomplete.component';
+import { AutocompleteOption } from '@shared/components/autocomplete/autocomplete.component';
 
 /** Para quem é o novo agendamento: pessoas cadastradas (várias, todas do mesmo tipo) ou e-mails avulsos. */
 export interface InterviewRecipients {

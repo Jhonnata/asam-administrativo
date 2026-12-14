@@ -1,8 +1,8 @@
 import { Component, computed, input, model, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, PillSelectComponent } from '@algures/components';
-import { AutocompleteComponent, AutocompleteOption } from '../../../../shared/components/autocomplete/autocomplete.component';
-import { ui } from '../../../../shared/ui/tw';
+import { AutocompleteComponent, AutocompleteOption } from '@shared/components/autocomplete/autocomplete.component';
+import { ui } from '@shared/ui/tw';
 import { RECIPIENT_MODES } from '../../configs/interview.configs';
 import { InterviewRecipients, invalidEmails, MAX_COPIES, splitEmails } from '../../models/interview.recipients';
 

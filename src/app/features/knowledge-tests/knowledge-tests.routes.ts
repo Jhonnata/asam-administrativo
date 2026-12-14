@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { crudRoute, detailRoute } from '../crud/crud.routes';
+import { crudRoute, detailRoute } from '@shared/crud/routes';
 import { KNOWLEDGE_TEST_DETAIL, KNOWLEDGE_TESTS } from '../crud/configs/evaluations.configs';
 
 /** Testes de conhecimento. */

@@ -1,0 +1,28 @@
+@let s = subscriber();
+<div [class]="ui.aside" data-testid="subscriber-tests">
+  <div [class]="ui.asideBody">
+    <div class="flex flex-col leading-tight">
+      <strong class="text-[15px] text-ink">{{ s.applicant.social_name || s.applicant.name }}</strong>
+      <small class="text-[11.5px] text-ink-3">Inscrição {{ s.number }}</small>
+    </div>
+
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+
+    @for (test of s.knowledge_tests; track test.subscriber_uuid) {
+      <section class="grid gap-2" data-testid="test-result">
+        <div class="flex flex-wrap items-center gap-2 border-b border-line pb-1.5">
+          <h3 class="m-0 text-[13px] font-bold text-ink">{{ test.name || 'Teste de conhecimento' }}</h3>
+          <span [class]="tag(test.finished ? 'g' : 'a')">{{ test.finished ? 'Concluído' : 'Em andamento' }}</span>
+          @if (test.finished_at) {<small class="text-[11px] text-ink-3">{{ date(test.finished_at) }}</small>}
+          <strong class="ml-auto text-[13px] text-unip">{{ answers()[test.subscriber_uuid]?.score ?? test.score ?? 0 }} pts</strong>
+        </div>
+        @if (answers()[test.subscriber_uuid]; as result) {
+          <app-knowledge-answers [result]="result" />
+        } @else if (!error()) {
+          <p [class]="ui.empty">Carregando respostas…</p>
+        }
+      </section>
+    }
+  </div>
+  <div [class]="ui.asideFooter"><button type="button" [class]="ui.btnOutline" (click)="close()">Fechar</button></div>
+</div>

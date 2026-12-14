@@ -1,5 +1,5 @@
 import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../core/api-error';
+import { apiErrorMessage } from '@core/models/api-error';
 import { FeedbackState } from '../models/feedback.models';
 
 /** Aviso, erro e recarga: o que toda store de tela com ações precisa. */

@@ -1,11 +1,11 @@
 import { Component, effect, inject, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, EAsideCustomSize, SafeHtmlPipe, SelectBox } from '@algures/components';
-import { v2Table } from '../../../../core/v2-table';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { StatusFilterComponent } from '../../../../shared/components/status-filter/status-filter.component';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
+import { v2Table } from '@shared/grid/utils/v2-table';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { StatusFilterComponent } from '@shared/components/status-filter/status-filter.component';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
 import { EmployeeFormComponent } from '../../components/employee-form/employee-form.component';
 import { EmployeeTableComponent } from '../../components/employee-table/employee-table.component';
 import { EMPLOYEE_SORT_FIELDS } from '../../configs/employees.configs';

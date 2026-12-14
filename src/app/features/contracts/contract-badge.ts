@@ -1,4 +1,4 @@
-import { escapeXml, photoDataUrl } from '../employees/employee-badge';
+import { escapeXml, photoDataUrl } from '@shared/utils/badge';
 import { BadgeContract } from './models/contract-badge.models';
 
 const BLUE = '#25476a';

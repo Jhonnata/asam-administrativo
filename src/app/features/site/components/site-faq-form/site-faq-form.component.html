@@ -1,0 +1,27 @@
+<app-aside-form [state]="view()" [valid]="valid()" (submitted)="save()" (cancelled)="cancelled.emit()">
+  <div>
+    <alg-input mode="floating-label" label="Categoria *" name="category" type="text" [attr.maxlength]="20" placeholder="" autocomplete="off" [(ngModel)]="value.category" data-testid="field-category" />
+    @if (view().errors['category']) {<div [class]="ui.fieldError">{{ view().errors['category'] }}</div>}
+  </div>
+  <div>
+    <alg-input mode="floating-label" label="Ordem de exibição" name="order" type="number" [attr.min]="0" placeholder="" autocomplete="off" [(ngModel)]="value.order" data-testid="field-order" />
+    @if (view().errors['order']) {<div [class]="ui.fieldError">{{ view().errors['order'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Pergunta *" name="question" type="text" [attr.maxlength]="255" placeholder="" autocomplete="off" [(ngModel)]="value.question" data-testid="field-question" />
+    @if (view().errors['question']) {<div [class]="ui.fieldError">{{ view().errors['question'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <span [class]="caption">Resposta *</span>
+    <alg-rich-text label="Resposta" [value]="value.answer" (valueChange)="value.answer = $event" data-testid="field-answer" />
+    @if (view().errors['answer']) {<div [class]="ui.fieldError">{{ view().errors['answer'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Mostrar na página inicial" name="show_home" [(ngModel)]="value.show_home" />
+    @if (view().errors['show_home']) {<div [class]="ui.fieldError">{{ view().errors['show_home'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="value.activated" />
+    @if (view().errors['activated']) {<div [class]="ui.fieldError">{{ view().errors['activated'] }}</div>}
+  </div>
+</app-aside-form>

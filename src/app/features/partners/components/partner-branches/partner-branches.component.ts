@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { tag, ui } from '@shared/ui/tw';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { PartnerBranchesStore } from '../../states/partner-branches.store';
 
 /**

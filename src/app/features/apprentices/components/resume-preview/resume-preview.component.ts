@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { ApprenticeResume } from '../../models/apprentice-resume.models';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 
 @Component({
   selector: 'app-resume-preview', standalone: true,

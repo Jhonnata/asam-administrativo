@@ -71,20 +71,10 @@ export function contractInfo(row: ApprenticeRow): { label: string; tone: Tone; p
   return { ...status, partner: (typeof contract.partner === 'string' ? contract.partner : contract.partner?.name) ?? contract.partnerName ?? '' };
 }
 
-export const isActive = (row: ApprenticeRow) => isOn(row.activated);
-
 export function initials(name: string | null | undefined): string {
   const parts = String(name ?? '').trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?';
 }
+/** A API pode representar a ativação como booleano, número ou texto. */
+export const isActive = (row: ApprenticeRow) => isOn(row.activated);
 
-export function formatCpf(value: string | null | undefined): string {
-  const digits = String(value ?? '').replace(/\D/g, '');
-  return digits.length === 11 ? digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : (value || '—');
-}
-
-export function formatDate(value: string | null | undefined): string {
-  if (!value) return '—';
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
-}

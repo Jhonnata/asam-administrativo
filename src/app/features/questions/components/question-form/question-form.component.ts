@@ -1,11 +1,11 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { MarkdownEditorComponent } from '../../../../shared/components/markdown/markdown-editor.component';
-import { RecordFormStore } from '../../../../shared/states/record-form.store';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
-import { QUESTION_STYLES } from '../../question-styles';
+import { MarkdownEditorComponent } from '@shared/components/markdown/markdown-editor.component';
+import { RecordFormStore } from '@shared/states/record-form.store';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
+import { QUESTION_STYLES } from '@shared/configs/question-styles';
 import { DraftAlternative } from '../../models/question-form.models';
 
 const CAPTION = 'mb-1 block text-[10px] font-semibold uppercase tracking-[.045em] text-ink-3';

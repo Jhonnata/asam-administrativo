@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked, TemplateRef, ViewContainerRef } from '@angular/core';
-import { TemplateAside } from '../../../../shared/services/template-aside';
+import { TemplateAside } from '@shared/services/template-aside';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AsideService, EAsideCustomSize, PillSelectComponent } from '@algures/components';
 import { map } from 'rxjs';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { save } from '../../../../shared/utils/table-export';
-import { textPdf } from '../../../../shared/utils/text-pdf';
-import { formatCpf } from '../../../apprentices/models/apprentice.models';
-import { CertificateIssueComponent } from '../../components/certificate-issue/certificate-issue.component';
+import { tag, ui } from '@shared/ui/tw';
+import { save } from '@shared/utils/table-export';
+import { textPdf } from '@shared/utils/text-pdf';
+import { formatCpf } from '@shared/utils/person-format';
+import { CertificateIssueComponent } from '@shared/components/certificate-issue/certificate-issue.component';
 import { PerformanceRingComponent } from '../../components/performance-ring/performance-ring.component';
 import { StatTileComponent } from '../../components/stat-tile/stat-tile.component';
 import { SubjectBarsComponent } from '../../components/subject-bars/subject-bars.component';
@@ -19,7 +19,7 @@ import { SubscriberHeroComponent } from '../../components/subscriber-hero/subscr
 import { percent, performancePdf, score } from '../../models/class-card.models';
 import { PERFORMANCE_VIEWS } from '../../configs/performance.configs';
 import { ClassCardStore } from '../../states/class-card.store';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { View } from '../../models/subscriber-performance-page.models';
 
 /**

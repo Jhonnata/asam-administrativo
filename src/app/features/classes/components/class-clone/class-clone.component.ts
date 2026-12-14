@@ -1,8 +1,8 @@
 import { Component, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { PublicId } from '../../../../core/public-id';
+import { ui } from '@shared/ui/tw';
+import { PublicId } from '@core/utils/public-id';
 import { ClassCloneStore } from '../../states/class-clone.store';
 
 /**

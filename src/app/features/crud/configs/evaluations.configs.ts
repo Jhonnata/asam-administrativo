@@ -1,8 +1,8 @@
-import { QUESTION_STYLES, styleLabel } from '../../questions/question-styles';
-import { QUESTION_ALTERNATIVES } from '../../questions/question-alternatives.config';
-import { CrudColumn, CrudConfig, CrudField, CrudOption, CrudRow, DetailConfig } from '../models/crud.models';
-import { BIG_FIVE_TRAITS, PERSONALITY_TYPES, TRAIT_OPTIONS, traitLabel } from '../../personality/configs/personality-traits.configs';
-import { PersonalityAlternative } from '../../personality/models/personality-traits.models';
+import { QUESTION_STYLES, styleLabel } from '@shared/configs/question-styles';
+import { QUESTION_ALTERNATIVES } from './question-alternatives.config';
+import { CrudColumn, CrudConfig, CrudField, CrudOption, CrudRow, DetailConfig } from '@shared/crud/models/crud.models';
+import { BIG_FIVE_TRAITS, PERSONALITY_TYPES, TRAIT_OPTIONS, traitLabel } from '@shared/configs/personality-traits.configs';
+import { PersonalityAlternative } from '@shared/models/personality-traits.models';
 
 const date = (key: string, label: string): CrudColumn => ({ key, label, kind: 'date', width: '130px', sort: key });
 const active: CrudField = { key: 'activated', label: 'Ativo', type: 'switch', default: true };
@@ -170,6 +170,7 @@ const GAME_STYLES: CrudOption[] = [{ id: 'quiz', text: 'Quiz' }, { id: 'canvas',
 
 export const GAMES: CrudConfig = {
   resource: 'games', module: 'assessments', tableKey: 'admin-games-v1', singular: 'jogo', plural: 'Jogos',
+  rowActions: [{ label: 'Trilhas, portos e ranking', icon: 'open', route: row => ['/academico/jogos', row['id']] }],
   columns: [
     { key: 'name', label: 'Jogo', sort: 'name', minWidth: 300 },
     { key: 'style', label: 'Estilo', width: '120px' },
@@ -217,7 +218,10 @@ export const QUIZZES: CrudConfig = {
     active,
   ],
   filters: [PUBLISHED_FILTER],
-  rowActions: [{ label: 'Questões', icon: 'open', route: row => ['/academico/quizzes', row['id']] }],
+  rowActions: [
+    { label: 'Questões', icon: 'open', route: row => ['/academico/quizzes', row['id']] },
+    { label: 'Participantes e ranking', icon: 'open', route: row => ['/academico/quizzes', row['id'], 'resultados'] },
+  ],
   toggleActive: true,
   asideSize: 'w50',
 };
@@ -241,6 +245,7 @@ export const QUIZ_DETAIL: DetailConfig = {
 
 export const CANVAS: CrudConfig = {
   resource: 'canvas', module: 'assessments', tableKey: 'admin-canvas-v1', singular: 'canvas', plural: 'Canvas',
+  rowActions: [{ label: 'Trabalhos e ranking', icon: 'open', route: row => ['/academico/canvas', row['id'], 'trabalhos'] }],
   columns: [
     { key: 'name', label: 'Canvas', sort: 'name', minWidth: 300 },
     { key: 'score', label: 'Pontos', kind: 'number', width: '100px', align: 'center' },

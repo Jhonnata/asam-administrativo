@@ -1,11 +1,11 @@
 import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox } from '@algures/components';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudRow } from '../../../crud/models/crud.models';
-import { PublicId } from '../../../../core/public-id';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { tag, ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudRow } from '@shared/crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
 import { Row, Mode } from '../../models/class-structure.models';
 import { ClassStructureStore } from '../../states/class-structure.store';
 

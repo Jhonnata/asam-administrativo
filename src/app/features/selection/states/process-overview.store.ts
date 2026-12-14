@@ -1,8 +1,8 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { AuthStore } from '../../auth/states/auth.store';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { AuthStore } from '@core/services/auth.store';
 import { PROCESS_STATUS } from '../configs/processes.configs';
 import { Finalized, LinkedTest, OverviewState, Overview, Step, TestKind } from '../models/process-overview.models';
 

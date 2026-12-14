@@ -1,9 +1,9 @@
 import { Component, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, AsideService, SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { PublicId } from '../../../../core/public-id';
-import { dateOf, dayOf } from '../../../../shared/utils/datepicker-dates';
+import { ui } from '@shared/ui/tw';
+import { PublicId } from '@core/utils/public-id';
+import { dateOf, dayOf } from '@shared/utils/datepicker-dates';
 import { AssessmentFormStore } from '../../states/assessment-form.store';
 
 const FIELD = 'h-9 w-full rounded-md border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-unip';

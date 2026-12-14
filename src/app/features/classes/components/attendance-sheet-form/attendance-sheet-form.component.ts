@@ -1,9 +1,9 @@
 import { Component, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, AsideService, SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { PublicId } from '../../../../core/public-id';
-import { dateOf, dayOf } from '../../../../shared/utils/datepicker-dates';
+import { ui } from '@shared/ui/tw';
+import { PublicId } from '@core/utils/public-id';
+import { dateOf, dayOf } from '@shared/utils/datepicker-dates';
 import { Row } from '../../models/attendance-sheet-form.models';
 import { AttendanceSheetFormStore } from '../../states/attendance-sheet-form.store';
 

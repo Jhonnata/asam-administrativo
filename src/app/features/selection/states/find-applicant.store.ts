@@ -1,8 +1,8 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage, fieldErrors } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { AuthStore } from '../../auth/states/auth.store';
+import { apiErrorMessage, fieldErrors } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { AuthStore } from '@core/services/auth.store';
 import { FindApplicantState, Found } from '../models/find-applicant.models';
 
 /** Busca de candidato por e-mail ou CPF e correção do acesso dele. */

@@ -1,7 +1,7 @@
-import { ApiResource } from '../../../shared/services/api-resource';
-import { CrudOption } from '../../crud/models/crud.models';
-import { questionSummary } from '../configs/personality-traits.configs';
-import { PersonalityAlternative } from '../models/personality-traits.models';
+import { ApiResource } from '@shared/services/api-resource';
+import { CrudOption } from '@shared/crud/models/crud.models';
+import { questionSummary } from '@shared/configs/personality-traits.configs';
+import { PersonalityAlternative } from '@shared/models/personality-traits.models';
 
 /** Questões ativas de um modelo, no texto do select do legado: "{enunciado} - ({palavras/fator})". */
 export async function personalityQuestionOptions(api: ApiResource, type: string): Promise<CrudOption[]> {

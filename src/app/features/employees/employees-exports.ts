@@ -1,4 +1,4 @@
-import { downloadXlsx, printPdf } from '../../shared/utils/table-export';
+import { downloadXlsx, printPdf } from '@shared/utils/table-export';
 import { Employee, ExportFormat } from './models/employee.models';
 
 /** Excel ou PDF da lista de funcionários. */

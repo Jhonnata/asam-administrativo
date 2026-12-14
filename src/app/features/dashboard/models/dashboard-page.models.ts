@@ -1,4 +1,4 @@
-import { Metric } from './dashboard.metrics';
+import { Metric } from '@shared/models/dashboard.metrics';
 import { donutOption } from '../services/chart-options';
 import { ChartItem } from './chart-options.models';
 

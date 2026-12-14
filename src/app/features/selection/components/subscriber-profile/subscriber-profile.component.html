@@ -119,53 +119,7 @@
               <button type="button" [class]="ui.btnLink + ' ml-auto'" (click)="toggleAnswers(test)" data-testid="profile-answers">{{ answers()[test.subscriber_uuid] ? 'Ocultar respostas' : 'Ver respostas' }}</button>
             </div>
             @if (answers()[test.subscriber_uuid]; as result) {
-              <ol class="mt-2 grid gap-1.5 pl-4">
-                @for (question of result.questions; track question.question_id) {
-                  <li class="text-[11.5px]">
-                    <span class="text-ink" [innerHTML]="question.name"></span>
-                    <span class="ml-1 font-semibold" [class]="question.score >= question.points ? 'text-teal' : question.score > 0 ? 'text-warn' : 'text-bad'">{{ question.score }}/{{ question.points }}</span>
-                    @for (answer of question.answers; track $index) {
-                      <div class="text-ink-3">↳ {{ answer.description || answer.text || '—' }}@if (answer.is_correct !== null) { ({{ answer.is_correct ? 'correta' : 'errada' }})}</div>
-                    } @empty {<div class="text-ink-3">↳ sem resposta</div>}
-                  </li>
-                }
-              </ol>
-            }
-          </div>
-        }
-      </section>
-    }
-
-    @if (s.personality_tests.length) {
-      <section class="grid gap-2">
-        <h3 [class]="caption">Testes de personalidade</h3>
-        @for (test of s.personality_tests; track test.uuid) {
-          <div class="rounded-lg border border-line px-3 py-2.5 text-[12px]" [attr.data-testid]="'profile-personality-' + test.type">
-            <div class="mb-2 flex flex-wrap items-center gap-2">
-              <strong class="text-ink">{{ test.name }}</strong><span [class]="tag('n')">{{ test.type }}</span>
-              @if (mbti(test); as kind) {<span [class]="tag('b')">{{ kind }}</span>}
-              <span class="ml-auto text-[11px] text-ink-3">{{ test.status === 'completed' ? 'Concluído' : 'Não concluído' }} · {{ date(test.updated_at) }}</span>
-            </div>
-            @for (bar of bars(test); track bar.label) {
-              <div class="mb-1.5 grid grid-cols-[130px_minmax(0,1fr)_56px] items-center gap-2 text-[11.5px]">
-                <span class="truncate text-ink-2" [title]="bar.label">{{ bar.label }}</span>
-                <span class="h-1.5 overflow-hidden rounded-full bg-chip"><span class="block h-full rounded-full bg-unip" [style.width.%]="bar.percent"></span></span>
-                <span class="text-right font-semibold text-ink">{{ bar.text }}</span>
-              </div>
-            } @empty {<p class="m-0 text-[11.5px] text-ink-3">Sem resultado ainda.</p>}
-            @if (texts(test); as items) {
-              @if (items.length) {
-                <div class="mt-2 flex flex-wrap items-start gap-2">
-                  <details class="min-w-0 flex-1" data-testid="personality-texts">
-                    <summary class="cursor-pointer text-[11.5px] font-semibold text-unip">Explicação dos perfis</summary>
-                    @for (item of items; track item.heading) {
-                      <h4 class="m-0 mt-2 text-[12px] font-semibold text-ink">{{ item.heading }}</h4>
-                      <p class="m-0 mt-0.5 whitespace-pre-line text-[11.5px] leading-relaxed text-ink-2">{{ item.description }}</p>
-                    }
-                  </details>
-                  <button type="button" [class]="ui.btnOutline" (click)="print(s.applicant.social_name || s.applicant.name, test)" data-testid="personality-pdf">Gerar PDF</button>
-                </div>
-              }
+              <app-knowledge-answers class="mt-2 block" [result]="result" />
             }
           </div>
         }

@@ -1,4 +1,4 @@
-import { ApiUser } from '../../auth/models/auth.models';
+import { ApiUser } from '@core/models/auth.models';
 import { ModuleFilter } from '../models/permissions-page.models';
 
 /** Raiz do menu no seletor de grupo; a API recebe null. */

@@ -1,8 +1,8 @@
 import { Component, effect, inject, input, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudRow } from '../../../crud/models/crud.models';
-import { PublicId } from '../../../../core/public-id';
+import { ui } from '@shared/ui/tw';
+import { CrudRow } from '@shared/crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
 import { escapeHtml, shortName } from '../../class.utils';
 import { CAROMETRO_SIZES } from '../../configs/carometro.configs';
 import { CarometroStore } from '../../states/carometro.store';

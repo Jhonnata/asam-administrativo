@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { ToggleSwitchComponent } from '@algures/components';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { PermissionMap } from '../../../auth/models/auth.models';
+import { tag, ui } from '@shared/ui/tw';
+import { PermissionMap } from '@core/models/auth.models';
 import { MODULE_FILTERS, moduleIcon } from '../../configs/access.configs';
 import { AccessAction, AccessModule } from '../../models/access.models';
 import { ModuleFilter, PermissionToggle } from '../../models/permissions-page.models';

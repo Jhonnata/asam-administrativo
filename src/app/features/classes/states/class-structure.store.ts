@@ -1,9 +1,9 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { CrudOption } from '../../crud/models/crud.models';
+import { apiErrorMessage } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { CrudOption } from '@shared/crud/models/crud.models';
 import { ClassStructureState, ListKey, Mode, Row } from '../models/class-structure.models';
 
 const INITIAL: ClassStructureState = {

@@ -1,12 +1,12 @@
 import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output, signal, TemplateRef, ViewContainerRef } from '@angular/core';
-import { TemplateAside } from '../../../../shared/services/template-aside';
+import { TemplateAside } from '@shared/services/template-aside';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox } from '@algures/components';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudRow } from '../../../crud/models/crud.models';
-import { PublicId } from '../../../../core/public-id';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudRow } from '@shared/crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
 import { TestQuestion } from '../../models/personality-test-questions.models';
 import { PersonalityTestQuestionsStore } from '../../states/personality-test-questions.store';
 

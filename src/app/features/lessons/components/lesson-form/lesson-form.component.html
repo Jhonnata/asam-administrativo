@@ -1,0 +1,15 @@
+<app-aside-form [state]="view()" [valid]="valid()" (submitted)="save()" (cancelled)="cancelled.emit()">
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Nome *" name="name" type="text" [attr.maxlength]="255" placeholder="Informe o nome do tema" autocomplete="off" [(ngModel)]="value.name" data-testid="field-name" />
+    @if (view().errors['name']) {<div [class]="ui.fieldError">{{ view().errors['name'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <span [class]="caption">Descrição</span>
+    <alg-rich-text label="Descrição" [value]="value.description" (valueChange)="value.description = $event" data-testid="field-description" />
+    @if (view().errors['description']) {<div [class]="ui.fieldError">{{ view().errors['description'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="value.activated" />
+    @if (view().errors['activated']) {<div [class]="ui.fieldError">{{ view().errors['activated'] }}</div>}
+  </div>
+</app-aside-form>

@@ -22,22 +22,30 @@ Mantenha-o atualizado ao fim de cada entrega relevante. Responda ao usuário sem
 
 ## Como rodar
 ```powershell
-npm start                                  # ng serve em :4200 (API em src/environments)
+npm start                                  # Native Federation dev server em :4300 (API em src/environments)
 npx ng build --configuration development
+npm run typecheck
+npm run lint
 npx playwright test e2e/interviews.e2e.ts  # build estático na porta 4300 + API simulada
 ```
 - Playwright usa a API **simulada** `e2e/support/mock-api.ts` (fixture automática); `e2e/live` só com `E2E_EMAIL`/`E2E_PASSWORD`. No mock, `reports` não está nas permissões padrão.
 - O build compila todo `src/**/*.ts`. O antigo `shared/pipes/format-numbers.pipe.ts` (sem uso, importava uma pasta inexistente e travava o `ng serve`) foi apagado em 2026-12-07 com o OK do usuário; não há mais exclusão temporária no `tsconfig.app.json`.
 
 ## Arquitetura
-- **Organização por módulo** (2026-12-08): páginas ligadas a rotas em `features/<modulo>/pages/<pagina>/`; componentes auxiliares em `components/<componente>/`; serviços em `services/`; estado com NgRx SignalStore em `states/` (plural); `signal()` simples é o do Angular. Guards ficam em `guards/`. HTML/CSS acompanham sua página ou componente. O executor de relatório em `reports/pages`, os painéis de triagem em `selection/components`. Imports, rotas e carregamentos dinâmicos seguem esses caminhos.
+- **Camadas**: `core/` guarda sessão/autorização, HTTP, interceptors, modelos, roteamento e utilitários sem dependência de UI; `shared/` guarda componentes/utilitários reutilizáveis, grid, formulários de lookup e motor CRUD; `layout/` guarda o shell administrativo, tema, sidebar/topbar e navegação; `features/<modulo>/` guarda telas, estado, serviços e configurações do domínio. O CRUD genérico usa `shared/crud/routes.ts` (`crudRoute`/`detailRoute`) e `features/crud/` mantém o catálogo/configurações e as telas genéricas que ainda não têm módulo próprio.
+- **Aliases**: `@core/*`, `@shared/*`, `@layout/*`, `@features/*` e `@env/*` estão definidos em `tsconfig.json`. `npm run lint` aplica as fronteiras entre camadas e features; exceções explícitas atuais: catálogo CRUD ↔ módulos representados pelas configurações, e seleção → entrevistas para reaproveitar o formulário de agendamento.
+- **Rotas**: cada feature exporta `<modulo>.routes.ts`; `app.registry.ts` associa features a prefixos e `core/routing/module-routes.ts` carrega as rotas sob demanda. Prefixos mais longos resolvem os casos sobrepostos, como `/processos-seletivos/agenda` antes de `/processos-seletivos/:id`. `app.routes.ts` contém somente autenticação, shell, indisponibilidade de módulo e fallback.
+- **Native Federation**: `main.ts` inicializa a federação antes de `bootstrap.ts`; `federation.config.mjs` compartilha dependências e o builder original foi mantido no alvo `esbuild`. `environment.federation` aceita remotes ou `manifestUrl` e timeout; o módulo `audit` é o piloto remoto (`audit`, `./routes`) e usa as rotas locais enquanto não houver endereço remoto. Um remoto deve expor `{ routes: Routes }` em `./routes`.
+- **Execução/validação**: `npm start` inicia o shell em `:4300`; `npm run typecheck`, `npm run lint` e `npm run build` verificam tipos, fronteiras e build.
+- **Organização por módulo** (2026-12-08): páginas em `features/<modulo>/pages/<pagina>/`; componentes em `components/<componente>/`; serviços em `services/`; estado NgRx SignalStore em `states/` (plural); HTML/CSS acompanham a página/componente. `signal()` simples é do Angular. Imports e rotas seguem esses caminhos.
 - **HTML fora do TS** (2026-12-09): todo componente usa `templateUrl` (`.html` ao lado do `.ts`); estilos, quando há, em `.css` com `styleUrl`. Não escrever `template:` nem `styles:` dentro do `.ts`.
-- **Rotas e modelos por módulo** (2026-12-09): cada módulo tem `<modulo>.routes.ts` (o `app.routes.ts` só junta os arrays; a ordem importa, ex.: entrevistas antes de seleção) e `interface`/`type` ficam em `features/<modulo>/models/*.models.ts`, não dentro de componentes, serviços ou estados. `crud.routes.ts` guarda `crudRoute`/`detailRoute` e só as telas genéricas sem módulo próprio.
+- **Rotas e modelos por módulo** (2026-12-09): cada módulo tem `<modulo>.routes.ts` e `interface`/`type` ficam em `features/<modulo>/models/*.models.ts`, não dentro de componentes, serviços ou estados. O `app.registry.ts` substitui a concatenação eager de arrays no `app.routes.ts`; `features/crud/crud.routes.ts` lista apenas telas genéricas e os helpers `crudRoute`/`detailRoute` ficam em `shared/crud/routes.ts`.
 - **Padrão smart/dumb, modelo `features/users`** (2026-12-09): a página injeta a store (`providers` nela), abre painéis e confirma; `states/*.store.ts` concentra estado e chamadas HTTP; `configs/*.configs.ts` guarda colunas e listas fixas; `<modulo>-exports.ts` monta Excel/PDF; componentes só usam `input`/`output`. Painel do `AsideService` não atualiza entradas depois de aberto: passar o `signal` da store como entrada (ver `user-form`). Aplicado em todos os módulos em 2026-12-09. Exceção: componentes abertos pelo motor de cadastros, em painel lateral ou como aba (tabela, formulário, importação, abas de turma) declaram a própria store em `providers`, com um comentário dizendo por quê. Formulário simples usa `shared/states/with-form.ts` ou `record-form.store.ts`. Templates grandes (triagem, ficha do aprendiz, algumas abas de turma) ainda podem ser divididos em componentes menores.
-- `src/app/core`: HTTP, erros, `case.ts` (camel/snake), `grid-api.interceptor.ts` (URLs `grid/`: converte params para snake_case e a resposta vira camelCase com `{data}` desembrulhado → use `HttpClient` direto nelas, não `ApiResource`).
-- `src/app/shared`: layout admin (`layouts/admin`, `LayoutStore.holdMini()` recolhe o menu numa tela), `services/api-resource.ts`, `ui/tw.ts` (classes Tailwind compartilhadas) e `components/` (`asam-calendar`, `grid-table`, `rich-text`, `floating-textarea`, `status-filter`, `confirm-dialog`...).
-- `src/app/features/crud`: **motor declarativo** (`CrudConfig` = tabela+filtros+formulário no aside+`rowActions`; `DetailConfig` = resumo/abas/ações; rotas por `crudRoute`/`detailRoute`; configs por área em `configs/*.configs.ts`). Telas próprias só onde o motor não basta (`report-runner`, `process-overview`, `admission-steps`, `interview-calendar`, aprendizes/currículo).
-- Menu vem de `GET me/navigation`; link legado → rota em `shared/layouts/admin/navigation.ts`; não migrado aparece "em breve".
+- `src/app/core`: sessão (`services/auth.store.ts`), HTTP/erros, guards, interceptors e utilitários como `case.ts`; o `grid-api.interceptor.ts` converte params `grid/` para snake_case e desembrulha `{data}` → use `HttpClient` direto nessas URLs, não `ApiResource`.
+- `src/app/shared`: `services/api-resource.ts`, `ui/tw.ts`, grid (`shared/grid`), CRUD e lookup (`shared/crud`, `shared/lookups`) e componentes reutilizáveis (`asam-calendar`, `grid-table`, `rich-text`, `floating-textarea`, `status-filter`, `confirm-dialog`...).
+- `src/app/layout`: shell em `components/admin-layout`, sidebar/topbar, `services/theme.service.ts`, preferências e navegação. `LayoutStore.holdMini()` recolhe o menu numa tela.
+- `src/app/features/crud`: catálogo declarativo (`CrudConfig` = tabela+filtros+formulário no aside+`rowActions`; `DetailConfig` = resumo/abas/ações) e rotas para telas genéricas ainda sem módulo próprio. O motor em si fica em `shared/crud`.
+- Menu vem de `GET me/navigation`; link legado → rota em `layout/navigation.ts`; não migrado aparece "em breve".
 - **Ícones** (2026-12-08): fontes Nifty `line-icons` (`pli-*`) e `solid-icons` (`psi-*`) em `src/assets/icons` (copiadas do nifty-scaffold; licença permite usar no produto, não redistribuir), carregadas em `angular.json` → `styles` (mudou `styles`: reiniciar o `ng serve`; o limite `initial` subiu para 1.5MB). O menu usa a classe gravada em `nav.icon` (ionicons antigos mapeados em `IONICONS` de `navigation.ts`); ações de linha em `shared/components/row-icons.ts` usam os mesmos do legado (pli-pen-4, pli-trash, pli-eye-scan, pli-blackboard, pli-add, pli-repeat-2, pli-shield, pli-id-card). O grid-table desenha `pli-add`/`pli-reload-2` com máscara SVG própria dentro de `.ngt-root` (não é falha da fonte). O formulário do menu mostra a prévia do ícone.
 - Sessão em `sessionStorage` (`asam.session`) com refresh automático no interceptor. Preferências de layout em `asam.layout` + `me/preferences/admin-layout` na API.
 
@@ -134,9 +142,50 @@ npx playwright test e2e/interviews.e2e.ts  # build estático na porta 4300 + API
 - Professor (perfil PFR sem ADM/DEV): `AuthStore.isTeacher`, `canManageClasses`, `canLaunchClasses`. "Minhas turmas" abre a turma e exporta Excel/PDF; na turma ele lança presença, ocorrência e nota, sem as ações de gestão.
 - Corrigido: gerar lista de presença por tema não funcionava (uuid convertido em número); matrícula salvava mas o painel não fechava (201 sem corpo); busca de aprendiz sem caixa de pesquisa; seletor de educador não carregava.
 
+## Relatórios de Big Five e MBTI (2026-12-11)
+- O selo do teste na lista de inscritos (e "Ver relatório completo" na ficha) abre `personality-report` em painel lateral: `big-five-chart` (radar e fatores com a média do processo) e `mbti-chart` (letras, quatro eixos e tabela dos 16 tipos), em SVG/HTML com os tokens do tema. DISC continua na ficha.
+- O cartão "Interpretação com IA" é só um aviso; o plano está no CONTEXTO da API.
+- Teste de tela: `$env:E2E_LIVE='1'; npx playwright test e2e/live/personality.e2e.ts --workers=1`.
+
 ## Pendências conhecidas
 - Histórico de entrevistas mostra o nome de campo cru da auditoria (`attendanceDate`); falta traduzir.
 - Tabela de notas da Iniciação (`initiation-panel`) e filtros de `/aprendizes` ainda com inputs crus.
 - Verificações visuais pendentes: tema escuro da agenda e arrastar com mouse real.
 - Fora do motor por falta de upload/editores: envio de arquivos de documentos, imagem do certificado, editor de campos dos formulários, editor de grafo de workflows, clonar turma, mapa/canvas dos jogos.
 - Fonte das tabelas: `.ngt-root` em 12.5px e células em 12px (`styles.css`); selects ao lado das abas usam a classe `select-compact` (40px), não `size="sm"`.
+
+## Pedidos de 2026-12-12
+- Agenda: "Retorno negativo" (menu do cartão) abre um painel para a observação antes de gravar; o formulário mostra a observação também sem presença.
+- Formulários (`features/forms`): construtor de perguntas, envio (todos/turma/aprendizes), respostas com aprovar/devolver. Teste real: `e2e/live/forms.e2e.ts`.
+- Falta: PDF da Cartilha/Ficha da Iniciação e verso do certificado.
+
+## Selo "Teste" nos inscritos (2026-12-13)
+- O selo dos pontos ocupa uma linha só e abre `components/subscriber-tests` (aside): apenas os testes de conhecimento feitos pelo inscrito, já com as respostas; questão aberta mostra o texto escrito. A ficha continua em "Ver Informações".
+- `components/knowledge-answers` é a lista de questões e respostas usada pelo painel e pela ficha.
+- O total da lista vem da view `vw_process_knowledge_test_score`, que só soma questões com linha em `applicant_knowledge_test_question` (dados de teste precisam gravá-la).
+- Teste real: `$env:E2E_LIVE='1'; npx playwright test e2e/live/selection-tests.e2e.ts --workers=1`.
+
+## Módulos fora do motor (2026-12-13)
+- `features/absences`: Controle de Faltas (justificar, etiqueta, observação, período, exportar).
+- `features/reports`: cartões, cadastro (JSON com validação), SQL, remover/restaurar; executar em `/relatorios/:id`.
+- `features/site`: `components/site-order` (arrastar e gravar, usado como ferramenta das listas do site) e `/site/blocos` (blocos de ícones; `configs/site-icons.configs.ts` veio das listas do admin antigo).
+- `features/games`: `/academico/jogos/:id` (trilhas, portos, ranking), `/academico/quizzes/:id/resultados`, `/academico/canvas/:id/trabalhos`.
+- `CrudTool` ganhou `inputs` e `passResource`; envio de documentos da empresa em `features/partners/components/document-upload`.
+- Testes reais: `e2e/live/{absences,reports,site,games}.e2e.ts`. Na suíte simulada falha só o teste das questões de personalidade (o usuário do mock não vê o módulo).
+- Pendências: `api-laravel/PENDENCIAS-ADMIN-ANGULAR.md`.
+
+## Saída do motor de cadastros (2026-12-14, em andamento)
+
+Listas já em módulo próprio (modelo, config, store, tabela, formulário, página e rota):
+classificações, atividades socioeducativas, temas, avaliações gerais, categorias de documentos, jogos, quizzes, canvas,
+fluxos de trabalho, ocorrências, formulários (e respostas) e as 7 telas do site.
+
+Peças comuns, só de exibição ou de uso geral (nada é montado a partir de configuração):
+`shared/records/` (`withRecords`, colunas, exportação e confirmação), `shared/components/list-card`, `aside-form`,
+`row-actions`, `api-select`, `datetime-field`.
+
+Ainda no motor (`shared/crud` e `features/crud` continuam necessários): escolas (lista e detalhe), detalhe de quiz,
+cursos, certificados, grupos de turmas, questões, testes de conhecimento e de personalidade, admissão, seleção,
+empresas, contratos e turmas (lista e abas do detalhe).
+
+Ao criar tela nova, siga estes módulos; não use `crudRoute`/`CrudConfig`.

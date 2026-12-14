@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
-import { CrudOption } from '../../crud/models/crud.models';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
+import { CrudOption } from '@shared/crud/models/crud.models';
 import { knowledgeQuestionOptions } from './knowledge-question-options';
 
 /** Cadastro do teste de conhecimento. */

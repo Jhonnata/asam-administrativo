@@ -1,10 +1,10 @@
 import { Component, input, output, viewChild } from '@angular/core';
 import { SafeHtmlPipe } from '@algures/components';
-import { initials } from '../../../../core/format';
-import { gridPreferencesUrl } from '../../../../core/grid-comments';
-import { GridRemoteConfig, GridTableComponent, IGridColumn, NGridColumn } from '../../../../shared/components/grid-table';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { initials } from '@core/utils/format';
+import { gridPreferencesUrl } from '@shared/grid/services/grid-comments';
+import { GridRemoteConfig, GridTableComponent, IGridColumn, NGridColumn } from '@shared/components/grid-table';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { tag, ui } from '@shared/ui/tw';
 import { EMPLOYEE_TABLE_KEY } from '../../configs/employees.configs';
 import { Employee, EmployeePermissions } from '../../models/employee.models';
 

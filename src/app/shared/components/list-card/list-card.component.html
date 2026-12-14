@@ -1,0 +1,25 @@
+@if (notice()) {<div [class]="ui.notice" role="status">{{ notice() }}</div>}
+@if (error()) {<div [class]="ui.warning" role="alert">{{ error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <div class="flex flex-wrap items-center gap-2.5">
+      @if (status(); as current) {<app-status-filter [value]="current" (valueChange)="statusChange.emit($event)" [show-deleted]="showDeleted()" />}
+      <ng-content select="[list-filters]" />
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <ng-content select="[list-tools]" />
+      @if (exportable()) {
+        <div class="flex items-center gap-1.5" role="group" aria-label="Exportar">
+          <button type="button" [class]="ui.btnOutline" [disabled]="exporting()" (click)="exportAs.emit('xlsx')" data-testid="export-xlsx" title="Baixar em Excel com todos os registros do filtro">{{ exporting() === 'xlsx' ? 'Gerando…' : 'Excel' }}</button>
+          <button type="button" [class]="ui.btnOutline" [disabled]="exporting()" (click)="exportAs.emit('pdf')" data-testid="export-pdf" title="Imprimir ou salvar em PDF com todos os registros do filtro">{{ exporting() === 'pdf' ? 'Gerando…' : 'PDF' }}</button>
+        </div>
+      }
+      @if (createLabel()) {
+        <button type="button" [class]="ui.btnPrimary" (click)="create.emit()" data-testid="new"><span [innerHTML]="icons.plus | safeHtml"></span> {{ createLabel() }}</button>
+      }
+    </div>
+  </div>
+  <div [class]="ui.cardBodyGrid">
+    <ng-content />
+  </div>
+</section>

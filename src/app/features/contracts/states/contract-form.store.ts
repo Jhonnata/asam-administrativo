@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage, fieldErrors } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { CrudRow } from '../../crud/models/crud.models';
+import { apiErrorMessage, fieldErrors } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { classText } from '../contracts.utils';
 import { ContractFormState, Row } from '../models/contract-form.models';
 

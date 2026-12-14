@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { FloatingTextareaComponent } from '../../../../shared/components/floating-textarea/floating-textarea.component';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
-import { PERSONALITY_TYPES } from '../../configs/personality-traits.configs';
+import { FloatingTextareaComponent } from '@shared/components/floating-textarea/floating-textarea.component';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
+import { PERSONALITY_TYPES } from '@shared/configs/personality-traits.configs';
 import { DraftQuestion } from '../../models/personality-test-form.models';
 import { PersonalityTestFormStore } from '../../states/personality-test-form.store';
 

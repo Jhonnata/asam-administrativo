@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, OnInit, output } from '@angular/core';
-import { MarkdownEditorComponent } from '../../../../shared/components/markdown/markdown-editor.component';
-import { MarkdownViewerComponent } from '../../../../shared/components/markdown/markdown-viewer.component';
-import { CrudRow } from '../../../crud/models/crud.models';
-import { QUESTION_ALTERNATIVES } from '../../question-alternatives.config';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
-import { QUESTION_ISSUES } from '../../question-styles';
+import { MarkdownEditorComponent } from '@shared/components/markdown/markdown-editor.component';
+import { MarkdownViewerComponent } from '@shared/components/markdown/markdown-viewer.component';
+import { CrudRow } from '@shared/crud/models/crud.models';
+import { QUESTION_ALTERNATIVES } from '../../../crud/configs/question-alternatives.config';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
+import { QUESTION_ISSUES } from '@shared/configs/question-styles';
 import { Alternative } from '../../models/question-view.models';
 import { QuestionViewStore } from '../../states/question-view.store';
 

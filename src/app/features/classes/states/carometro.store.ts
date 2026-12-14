@@ -1,8 +1,8 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
 import { CarometroState, Row } from '../models/class-carometro-tab.models';
 
 /** Aprendizes do carômetro (da turma ou de uma lista de presença), com busca e paginação. */

@@ -1,5 +1,5 @@
 import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage, fieldErrors } from '../../core/api-error';
+import { apiErrorMessage, fieldErrors } from '@core/models/api-error';
 import { FormState } from '../models/form-state.models';
 
 const EMPTY: FormState = { saving: false, error: null, errors: {} };

@@ -1,0 +1,12 @@
+@if (entries().length) {
+  <ol class="m-0 flex list-none flex-col gap-1.5 p-0" data-testid="ranking">
+    @for (entry of entries(); track entry.apprentice_id) {
+      <li class="flex items-center gap-3 rounded-[7px] border border-line bg-card px-3 py-2 text-[12.5px] text-ink">
+        <strong class="w-7 text-unip">{{ entry.position }}º</strong>
+        @if (entry.avatar) {<img class="size-7 rounded-full object-cover" [src]="entry.avatar" alt="" />}
+        <span class="min-w-0 flex-1 truncate">{{ entry.name }}</span>
+        <span class="font-semibold">{{ entry.score }} pts</span>
+      </li>
+    }
+  </ol>
+} @else {<p [class]="ui.empty">Ninguém pontuou ainda.</p>}

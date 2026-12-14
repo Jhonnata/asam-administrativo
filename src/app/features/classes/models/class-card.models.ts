@@ -1,6 +1,6 @@
-import { PublicId } from '../../../core/public-id';
-import { shortDate } from '../../../core/format';
-import { PdfLine } from '../../../shared/utils/text-pdf';
+import { PublicId } from '@core/utils/public-id';
+import { shortDate } from '@core/utils/format';
+import { PdfLine } from '@shared/utils/text-pdf';
 
 export type SheetStatus = 'present' | 'absent' | 'pending';
 

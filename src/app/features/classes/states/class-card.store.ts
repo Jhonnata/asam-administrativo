@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { printApprenticeRecord } from '../../apprentices/models/apprentice-record';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { printApprenticeRecord } from '@shared/services/apprentice-record';
 import { CARD_PATH, CardKind, ClassCard } from '../models/class-card.models';
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { ClassCardState } from '../models/class-card.models';
 
 /** Estado das páginas de boletim e de desempenho do aprendiz numa turma. */

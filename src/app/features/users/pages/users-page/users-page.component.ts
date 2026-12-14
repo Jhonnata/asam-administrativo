@@ -1,12 +1,12 @@
 import { Component, effect, inject, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AsideService, EAsideCustomSize, SafeHtmlPipe } from '@algures/components';
-import { v2Table } from '../../../../core/v2-table';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { StatusFilterComponent, statusParams } from '../../../../shared/components/status-filter/status-filter.component';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
-import { ApiUser } from '../../../auth/models/auth.models';
+import { v2Table } from '@shared/grid/utils/v2-table';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { StatusFilterComponent, statusParams } from '@shared/components/status-filter/status-filter.component';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
+import { ApiUser } from '@core/models/auth.models';
 import { UserFormComponent } from '../../components/user-form/user-form.component';
 import { UserTableComponent } from '../../components/user-table/user-table.component';
 import { USER_SORT_FIELDS } from '../../configs/users.configs';

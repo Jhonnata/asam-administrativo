@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { AsamCalendarRange } from '../../../shared/components/asam-calendar/asam-calendar.component';
+import { apiErrorMessage } from '@core/models/api-error';
+import { AsamCalendarRange } from '@shared/components/asam-calendar/asam-calendar.component';
 import { ymd } from '../models/interview.dates';
 import { toCalendarDots, toCalendarEvent } from '../models/interview.mappers';
 import { EMPTY_FILTERS, InterviewFilters } from '../models/interview.models';
@@ -76,7 +76,7 @@ export const InterviewCalendarStore = signalStore(
         const { id, row } = action;
         switch (action.kind) {
           case 'return':
-            return run(() => service.giveReturn(id, action.value), action.value === 'RP' ? 'Retorno positivo registrado.' : 'Retorno negativo registrado.');
+            return run(() => service.giveReturn(id, action.value, action.note), action.value === 'RP' ? 'Retorno positivo registrado.' : 'Retorno negativo registrado.');
           case 'attend':
             return run(async () => {
               if (!row.attended) await service.markAttended(id);

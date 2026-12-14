@@ -1,6 +1,6 @@
 import { Component, effect, inject, OnInit, untracked, viewChild } from '@angular/core';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
+import { tag, ui } from '@shared/ui/tw';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
 import { CONTRACTS } from '../../../crud/configs/partners.configs';
 import { ContractFiltersComponent } from '../../components/contract-filters/contract-filters.component';
 import { ContractImportComponent } from '../../components/contract-import/contract-import.component';

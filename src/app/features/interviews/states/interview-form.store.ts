@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage, fieldErrors } from '../../../core/api-error';
+import { apiErrorMessage, fieldErrors } from '@core/models/api-error';
 import { InterviewFormState } from '../models/interview-calendar.models';
 import { Interview, InterviewPayload, ProcessSchedule } from '../models/interview.models';
 import { InterviewService } from '../services/interview.service';

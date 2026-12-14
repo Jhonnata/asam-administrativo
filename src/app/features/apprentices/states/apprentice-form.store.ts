@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage } from '../../../core/api-error';
-import { apiUrl } from '../../../core/api-url';
-import { camelData } from '../../../core/case';
+import { apiErrorMessage } from '@core/models/api-error';
+import { apiUrl } from '@core/services/api-url';
+import { camelData } from '@core/utils/case';
 import { ApiRecord, ApprenticeFormState, ZipAddress } from '../models/apprentice-form-page.models';
 
 const INITIAL: ApprenticeFormState = { saving: false, saved: false, message: '', cepMessage: '', educations: [], maritalStatuses: [], states: [], cities: [] };

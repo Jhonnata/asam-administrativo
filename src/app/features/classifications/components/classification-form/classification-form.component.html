@@ -1,0 +1,19 @@
+<app-aside-form [state]="view()" [valid]="valid()" (submitted)="save()" (cancelled)="cancelled.emit()">
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Nome *" name="name" type="text" [attr.maxlength]="50" placeholder="Nome da Classificação" autocomplete="off" [ngModel]="value.name" (ngModelChange)="value.name = upper($event)" data-testid="field-name" />
+    @if (view().errors['name']) {<div [class]="ui.fieldError">{{ view().errors['name'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Código da classificação *" name="abbreviation" type="text" [attr.maxlength]="10" placeholder="Ex.: PL" autocomplete="off" [ngModel]="value.abbreviation" (ngModelChange)="value.abbreviation = upper($event)" data-testid="field-abbreviation" />
+    @if (view().errors['abbreviation']) {<div [class]="ui.fieldError">{{ view().errors['abbreviation'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <label><span [class]="caption">Descrição *</span>
+      <textarea name="description" rows="4" placeholder="Informe uma breve descrição." [(ngModel)]="value.description" data-testid="field-description"></textarea></label>
+    @if (view().errors['description']) {<div [class]="ui.fieldError">{{ view().errors['description'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="value.activated" />
+    @if (view().errors['activated']) {<div [class]="ui.fieldError">{{ view().errors['activated'] }}</div>}
+  </div>
+</app-aside-form>

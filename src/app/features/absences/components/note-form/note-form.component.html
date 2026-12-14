@@ -1,0 +1,10 @@
+<form [class]="ui.aside" (ngSubmit)="submitted.emit(note)" data-testid="note-form">
+  <div [class]="ui.asideBody">
+    @if (error()()) {<div [class]="ui.formError" role="alert">{{ error()() }}</div>}
+    <app-floating-textarea label="Observações" [rows]="8" name="note" [(ngModel)]="note" data-testid="note-text" />
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()()" data-testid="note-save">{{ saving()() ? 'Gravando…' : 'Gravar' }}</button>
+  </div>
+</form>

@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthStore } from '../../states/auth.store';
+import { AuthStore } from '@core/services/auth.store';
 import { ButtonComponent, InputComponent } from '@algures/components';
 
 @Component({

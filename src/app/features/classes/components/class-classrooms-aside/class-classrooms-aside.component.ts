@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { AsideService } from '@algures/components';
 import { inject } from '@angular/core';
-import { initials, titleCase } from '../../../../core/format';
-import { ui } from '../../../../shared/ui/tw';
+import { initials, titleCase } from '@core/utils/format';
+import { ui } from '@shared/ui/tw';
 import { Row } from '../../models/class-classrooms-aside.models';
 
 /** Atividades socioeducativas da turma com o educador de cada uma (a lista da lateral do overview do legado). */

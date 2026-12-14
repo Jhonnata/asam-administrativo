@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 export interface ResumeExperience { position: string; company: string; period: string; description: string }
 export interface ResumeAcademic { level: string; course: string; institution: string; year: string; description: string }
 export interface ResumeCourse { name: string; institution: string; year: string; hours: string }

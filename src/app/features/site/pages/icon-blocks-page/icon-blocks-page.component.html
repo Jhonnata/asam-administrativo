@@ -1,0 +1,13 @@
+<a class="mb-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip" routerLink="/site/paginas">← Voltar para páginas</a>
+@if (store.notice()) {<div [class]="ui.notice" role="status">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <app-status-filter [value]="status()" (valueChange)="status.set($event)" [show-deleted]="false" />
+    @if (store.permissions().update) {<button type="button" [class]="ui.btnOutline" (click)="order()" data-testid="order"><i class="pli-resize"></i> Ordenar</button>}
+    @if (store.permissions().create) {<button type="button" [class]="ui.btnPrimary" (click)="open(null)" data-testid="new"><i class="pli-add"></i> Cadastrar Bloco</button>}
+  </div>
+  <div [class]="ui.cardBodyGrid">
+    <app-icon-block-table [remote]="remote" [permissions]="store.permissions()" (edit)="open($event)" (remove)="remove($event)" (changed)="store.changed($event)" />
+  </div>
+</section>

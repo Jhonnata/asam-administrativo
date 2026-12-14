@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
 import { ClassCard } from '../models/class-card.models';
 import { Row, SubscriberClassroomsState } from '../models/subscriber-classrooms.models';
 

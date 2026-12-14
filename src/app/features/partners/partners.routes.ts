@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { crudRoute, detailRoute } from '../crud/crud.routes';
+import { crudRoute, detailRoute } from '@shared/crud/routes';
 import { PARTNER_DETAIL, PARTNERS } from '../crud/configs/partners.configs';
 
 /** Empresas parceiras. */

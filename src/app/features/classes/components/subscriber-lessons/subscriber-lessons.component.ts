@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { AsideService } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { PublicId } from '../../../../core/public-id';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { PublicId } from '@core/utils/public-id';
 import { SubscriberLesson } from '../../models/subscriber-lessons.models';
 import { SubscriberLessonsStore } from '../../states/subscriber-lessons.store';
 

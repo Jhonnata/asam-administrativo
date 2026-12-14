@@ -1,9 +1,9 @@
 import { Component, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 import { TRANSFER_STATUS } from '../../configs/class-transfer.configs';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { ClassTransferStore } from '../../states/class-transfer.store';
 
 /**

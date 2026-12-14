@@ -1,4 +1,4 @@
-export { dateOf, dayOf } from '../../shared/utils/datepicker-dates';
+export { dateOf, dayOf } from '@shared/utils/datepicker-dates';
 
 /** Dias da turma de empresa como no legado (valor gravado em maiúsculas). */
 export const WEEKDAYS = [

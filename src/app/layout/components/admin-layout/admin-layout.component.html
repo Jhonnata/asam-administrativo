@@ -1,0 +1,64 @@
+<div class="relative min-h-screen bg-page text-ink [&_button:disabled]:opacity-50 [&_button:disabled]:cursor-default [&_:is(button,a):focus-visible]:outline-2 [&_:is(button,a):focus-visible]:outline-offset-3 [&_:is(button,a):focus-visible]:outline-[#0073ea]">
+  <app-sidebar [navigation]="navigation()" [userName]="profile.userName()" [roleName]="profile.roleName()" [initials]="profile.initials()" (logout)="logout()" />
+  @if (layout.overlay()) {<div class="fixed inset-0 z-90 bg-[rgba(15,23,42,.32)] animate-fade-in" (click)="layout.setOpen(false)" aria-hidden="true"></div>}
+
+  <div class="min-h-screen min-w-0 flex flex-col transition-[margin-left] duration-[.22s] ease-nav max-nav:ml-15"
+       [class]="(layout.mini() ? 'ml-15' : 'ml-58') + (layout.mobile() ? ' max-md:ml-0' : '')">
+    <header class="top-0 z-50 min-h-15 py-2 px-6 flex items-center flex-wrap gap-x-3.5 gap-y-2.5 bg-card border-b border-line max-nav:px-3.5 max-md:pt-2 max-md:px-3 max-md:pb-2.5 max-md:gap-2" [class.sticky]="prefs.settings().stickyHeader" [class.relative]="!prefs.settings().stickyHeader">
+      <button type="button" class="size-8 rounded-[7px] border-none bg-transparent text-ink-3 flex items-center justify-center shrink-0 cursor-pointer hover:bg-page hover:text-ink [&_svg]:size-[18px] max-md:size-9 max-md:-ml-1" (click)="layout.toggle()"
+              [attr.aria-label]="layout.narrow() ? (layout.open() ? 'Fechar menu' : 'Abrir menu') : 'Recolher ou expandir menu'" [attr.aria-expanded]="layout.narrow() ? layout.open() : null">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex-[1_1_220px] min-w-0 max-md:order-1 max-md:flex-[1_1_0]">
+        <h1 class="m-0 text-[15px] font-bold text-ink leading-[1.3] max-md:text-[14px] max-md:truncate">{{ page().title }}</h1>
+        @if (page().subtitle) {<p class="mt-px mb-0 text-[11px] text-ink-3 leading-[1.3] max-md:hidden">{{ page().subtitle }}</p>}
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2.5 ml-auto max-nav:ml-0 max-nav:w-full max-md:contents">
+        <!-- o select da Algures vem em outro pacote; o placeholder tem o mesmo desenho até ele carregar -->
+        @defer (on immediate) {
+        <alg-select-box class="relative block w-[min(260px,70vw)] shrink-0 max-md:order-3 max-md:w-full max-md:mt-1" label="Perfil do painel" mode="floating-label" size="sm" dropdown-parent="body" [allow-clear]="false"
+                        [data]="profiles" field-value="code" field-text="{code} · {label}" [ngModel]="profile.role()" (ngModelChange)="changeProfile($event)" />
+        } @placeholder {
+          <div class="relative h-9 px-3 border border-line rounded-[8px] bg-card flex items-center w-[min(260px,70vw)] max-md:order-3 max-md:w-full max-md:mt-1" aria-hidden="true">
+            <span class="absolute -top-[7px] left-[9px] px-1 bg-card text-ink-3 text-[9.5px] font-semibold">Perfil do painel</span>
+            <b class="text-[12.5px] font-medium truncate">{{ profile.role() }} · {{ profile.roleName() }}</b>
+          </div>
+        }
+        <div class="flex items-center flex-wrap gap-1.5 max-md:order-2 max-md:flex-nowrap">
+          @if (profile.isPreviewing()) {
+            <button type="button" [class]="ui.btnOutline" (click)="resetProfile()" title="Voltar ao meu perfil"><span class="max-md:hidden">Voltar ao meu perfil</span><span class="hidden max-md:inline">Meu perfil</span></button>
+          }
+          <app-theme-menu />
+          <button type="button" [class]="ui.btnIcon" aria-label="Layout e preferências" title="Layout e preferências" (click)="openSettings()" data-testid="layout-settings-open">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          </button>
+          @if (onDashboard()) {
+            <button type="button" [class]="ui.btnIcon" aria-label="Atualizar" title="Atualizar dados" (click)="refresh()" [disabled]="dashboard.loading()">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" [class.animate-spin-slow]="dashboard.loading()"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg>
+            </button>
+          }
+          @if (!prefs.settings().showProfile) {
+            <button type="button" [class]="ui.btnIcon" aria-label="Sair" title="Sair" (click)="logout()" data-testid="header-logout">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </button>
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="flex flex-wrap items-center gap-x-[22px] gap-y-1.5 py-2 px-6 bg-soft border-b border-line text-ink text-[12px] font-semibold [&_small]:mr-1 [&_small]:text-ink-3 [&_small]:text-[10.5px] [&_small]:font-medium max-nav:px-3.5 max-md:flex-nowrap max-md:gap-3.5 max-md:py-[7px] max-md:px-3 max-md:overflow-x-auto max-md:whitespace-nowrap max-md:text-[11.5px] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden" aria-label="Contexto do painel">
+      <span [class]="tag(profile.isPreviewing() ? 'a' : 'b')">{{ profile.role() }}</span>
+      <span><small>Perfil</small> {{ profile.roleName() }}@if (profile.isPreviewing()) { · prévia}</span>
+      <span class="max-md:hidden"><small>Usuário</small> {{ profile.userName() }}</span>
+      @if (onDashboard()) {
+        <span><small>Atualizado às</small> {{ updatedAt() }}</span>
+      }
+    </div>
+
+    <main class="flex-1 w-full mx-auto pt-5 px-6 pb-9 max-nav:p-3.5 max-md:pt-3 max-md:px-3 max-md:pb-7 transition-opacity duration-150" [style.max-width]="prefs.settings().width === 'centered' ? '1360px' : null" [attr.aria-busy]="navigationLoading.active()" [class.opacity-60]="navigationLoading.active()" [class.pointer-events-none]="navigationLoading.active()" data-testid="page-main">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+@defer (on idle) { <alg-custom-aside appAsideRefresh closeLabel="Voltar" /> }

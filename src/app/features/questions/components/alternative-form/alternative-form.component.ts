@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, ToggleSwitchComponent } from '@algures/components';
-import { MarkdownEditorComponent } from '../../../../shared/components/markdown/markdown-editor.component';
-import { RecordFormStore } from '../../../../shared/states/record-form.store';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { MarkdownEditorComponent } from '@shared/components/markdown/markdown-editor.component';
+import { RecordFormStore } from '@shared/states/record-form.store';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 
 /**
  * "Cadastrar Alternativa" / "Atualizar Alternativa" do legado: ordem, conteúdo em Markdown e se é a correta.

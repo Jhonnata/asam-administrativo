@@ -1,9 +1,9 @@
 import { Component, computed, input, OnInit, output, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { PublicId } from '../../../../core/public-id';
-import { ui } from '../../../../shared/ui/tw';
-import { ApiUser } from '../../../auth/models/auth.models';
+import { PublicId } from '@core/utils/public-id';
+import { ui } from '@shared/ui/tw';
+import { ApiUser } from '@core/models/auth.models';
 import { LEGACY_FLAGS } from '../../configs/users.configs';
 import { UserFormState, UserFormValue } from '../../models/users.models';
 

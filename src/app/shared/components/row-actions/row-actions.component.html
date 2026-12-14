@@ -1,0 +1,9 @@
+<div [class]="ui.rowActions">
+  <ng-content />
+  @if (deleted()) {
+    @if (canDelete()) {<button type="button" [class]="ui.rowAction" title="Restaurar" aria-label="Restaurar" (click)="restore.emit()" [innerHTML]="icons.restore | safeHtml"></button>}
+  } @else {
+    @if (canUpdate()) {<button type="button" [class]="ui.rowAction" title="Editar" aria-label="Editar" (click)="edit.emit()" [innerHTML]="icons.edit | safeHtml"></button>}
+    @if (canDelete()) {<button type="button" [class]="ui.rowAction" title="Excluir" aria-label="Excluir" (click)="remove.emit()" [innerHTML]="icons.remove | safeHtml"></button>}
+  }
+</div>

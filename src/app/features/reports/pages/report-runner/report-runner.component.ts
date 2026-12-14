@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 import { ReportFormComponent } from '../../components/report-form/report-form.component';
 import { ReportStore } from '../../states/report.store';
 

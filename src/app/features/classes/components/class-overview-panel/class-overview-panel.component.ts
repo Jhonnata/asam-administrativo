@@ -1,11 +1,11 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { AsideService, EAsideCustomSize } from '@algures/components';
-import { shortDate } from '../../../../core/format';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudAsideTableComponent } from '../../../crud/components/crud-aside-table/crud-aside-table.component';
-import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { shortDate } from '@core/utils/format';
+import { tag, ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudAsideTableComponent } from '@shared/crud/components/crud-aside-table/crud-aside-table.component';
+import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { StatTileComponent } from '../stat-tile/stat-tile.component';
 import { classPeriodPercent } from '../../class.utils';
 import { OVERVIEW_ABSENCES, OVERVIEW_OCCURRENCES } from '../../configs/class-overview.configs';

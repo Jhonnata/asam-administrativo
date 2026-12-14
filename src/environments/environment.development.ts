@@ -5,4 +5,5 @@
 export const environment = {
   production: false,
   apiUrl: 'http://127.0.0.1:8000/api/v2/',
+  federation: { remotes: {} as Record<string, string>, manifestUrl: null as string | null, timeoutMs: 15_000 },
 };

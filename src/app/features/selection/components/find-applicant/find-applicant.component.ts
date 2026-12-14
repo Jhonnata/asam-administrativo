@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent } from '@algures/components';
-import { shortDate } from '../../../../core/format';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { shortDate } from '@core/utils/format';
+import { tag, ui } from '@shared/ui/tw';
 import { APPLICANT_STATUS } from '../../configs/subscribers.configs';
 import { Enrollment, Found } from '../../models/find-applicant.models';
 import { cpfMask } from '../../selection.utils';

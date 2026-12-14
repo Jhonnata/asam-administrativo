@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, map } from 'rxjs';
-import { apiUrl } from '../../core/api-url';
+import { apiUrl } from '@core/services/api-url';
 
 export type Params = Record<string, string | number | boolean>;
 

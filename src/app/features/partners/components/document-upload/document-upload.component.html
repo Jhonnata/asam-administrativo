@@ -1,0 +1,9 @@
+<div [class]="ui.aside" data-testid="document-upload">
+  <div [class]="ui.asideBody">
+    @if (error()) {<div [class]="ui.formError" role="alert">{{ error() }}</div>}
+    <label class="grid min-h-32 cursor-pointer place-items-center rounded-[10px] border-2 border-dashed border-line bg-soft p-4 text-center text-[12.5px] text-ink-2 hover:border-unip">
+      <input class="sr-only" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" (change)="send($event)" />
+      <span>{{ busy() ? 'Enviando…' : 'Selecionar arquivos (até 20 MB cada)' }}</span>
+    </label>
+  </div>
+</div>

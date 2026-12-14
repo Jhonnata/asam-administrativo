@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 export type TabKey = 'basics' | 'availability' | 'admission' | 'texts';
 

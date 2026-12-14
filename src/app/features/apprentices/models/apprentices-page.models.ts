@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 export interface SavedFilters { status?: string; registration?: string; classId?: PublicId | null }
 

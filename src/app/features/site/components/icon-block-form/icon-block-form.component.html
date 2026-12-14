@@ -1,0 +1,34 @@
+<form [class]="ui.aside" (ngSubmit)="submitted.emit(value)" data-testid="icon-block-form">
+  <div [class]="ui.asideBody">
+    @if (error()()) {<div [class]="ui.formError" role="alert">{{ error()() }}</div>}
+    <alg-input mode="floating-label" label="Título*" name="title" [(ngModel)]="value.title" data-testid="block-title" />
+    <alg-select-box label="Cor" mode="floating-label" name="color" [data]="colors" field-value="id" field-text="text" [(ngModel)]="value.color" dropdown-parent="body" />
+    <fieldset class="m-0 rounded-[9px] border border-line p-3">
+      <legend class="px-1 text-[11.5px] font-semibold text-ink-2">Ícone</legend>
+      <div class="mb-2 flex items-center gap-2.5">
+        <i [class]="(value.icon || 'pli-help') + ' text-[28px] text-unip'" aria-hidden="true"></i>
+        <span class="text-[11.5px] text-ink-2" data-testid="block-icon">{{ value.icon || 'Nenhum ícone escolhido' }}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <alg-select-box label="Categoria" mode="floating-label" name="group" [data]="groups" field-value="id" field-text="text" [ngModel]="group()" (ngModelChange)="group.set(+$event || 0)" dropdown-parent="body" />
+        <alg-input mode="floating-label" label="Buscar pelo nome" name="search" [ngModel]="search()" (ngModelChange)="search.set($event ?? '')" />
+      </div>
+      <div class="mt-2 grid max-h-[220px] grid-cols-[repeat(auto-fill,minmax(38px,1fr))] gap-1 overflow-y-auto">
+        @for (icon of icons(); track icon) {
+          <button type="button" class="grid h-[38px] cursor-pointer place-items-center rounded-[6px] border border-line bg-card text-[18px] text-ink aria-pressed:border-unip aria-pressed:bg-soft"
+                  [title]="icon" [attr.aria-label]="icon" [attr.aria-pressed]="value.icon === icon" (click)="value.icon = icon" data-testid="icon-option"><i [class]="icon"></i></button>
+        } @empty {<p [class]="ui.fieldHint">Nenhum ícone com esse nome.</p>}
+      </div>
+    </fieldset>
+    <div class="grid grid-cols-2 gap-2">
+      <alg-input mode="floating-label" label="Texto Botão" name="btn" [(ngModel)]="value.btn" />
+      <alg-input mode="floating-label" label="Link Botão" name="btnLink" [(ngModel)]="value.btnLink" />
+    </div>
+    <app-floating-textarea label="Texto" [rows]="4" name="caption" [(ngModel)]="value.caption" />
+    <label class="inline-flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" name="activated" [(ngModel)]="value.activated" /> Ativo</label>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()() || !value.title.trim()" data-testid="block-save">{{ saving()() ? 'Gravando…' : 'Gravar' }}</button>
+  </div>
+</form>

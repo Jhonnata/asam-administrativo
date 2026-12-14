@@ -1,0 +1,77 @@
+<form [class]="ui.aside" (ngSubmit)="save()" data-testid="form-builder">
+  <div [class]="ui.asideBody">
+    @if (error()) {
+      <div [class]="ui.formError" role="alert">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <div [class]="ui.state" role="status">Carregando…</div>
+    } @else {
+      <alg-input mode="floating-label" label="Nome do formulário *" name="name" autocomplete="off"
+                 [ngModel]="name()" (ngModelChange)="name.set($event)" data-testid="form-name" />
+      <alg-input mode="floating-label" label="Descrição" name="description" autocomplete="off"
+                 [ngModel]="description()" (ngModelChange)="description.set($event)" />
+      <div class="flex flex-wrap gap-5">
+        <alg-toggle-switch label="Exige aprovação da equipe" name="requires_approval"
+                           [ngModel]="requiresApproval()" (ngModelChange)="requiresApproval.set($event)" />
+        <alg-toggle-switch label="Permite corrigir depois de enviar" name="allow_correction"
+                           [ngModel]="allowCorrection()" (ngModelChange)="allowCorrection.set($event)" />
+      </div>
+
+      @for (item of questions(); track item.id; let index = $index, first = $first, last = $last) {
+        <fieldset class="m-0 flex flex-col gap-3 rounded-[10px] border border-line p-3" data-testid="question">
+          <div class="grid grid-cols-[1fr_200px] gap-2 max-md:grid-cols-1">
+            <alg-input mode="floating-label" [label]="'Pergunta ' + (index + 1) + ' *'" [name]="'label-' + item.id" autocomplete="off"
+                       [ngModel]="item.label" (ngModelChange)="change(item.id, { label: $event })" data-testid="question-label" />
+            <alg-select-box mode="floating-label" label="Tipo" [name]="'type-' + item.id" [data]="types" field-value="id" field-text="text"
+                            dropdown-parent="body" [ngModel]="item.type" (ngModelChange)="change(item.id, { type: $event })"
+                            data-testid="question-type" />
+          </div>
+
+          @if (hasOptions(item.type)) {
+            <label class="block">
+              <span [class]="ui.fieldLabel">Opções (uma por linha) *</span>
+              <textarea rows="4" class="w-full rounded-[7px] border border-line bg-card p-2 text-[12px] text-ink" data-testid="question-options"
+                        [value]="item.options" (input)="change(item.id, { options: $any($event.target).value })"></textarea>
+            </label>
+          }
+          @if (item.type === 'auto') {
+            <alg-select-box mode="floating-label" label="Dado do cadastro *" [name]="'source-' + item.id" [data]="sources()" field-value="id"
+                            field-text="text" dropdown-parent="body" [ngModel]="item.source" (ngModelChange)="change(item.id, { source: $event })" />
+          }
+          @if (item.type === 'scale') {
+            <alg-input mode="floating-label" label="Vai de 1 até (2 a 10)" type="number" [name]="'max-' + item.id"
+                       [ngModel]="item.max" (ngModelChange)="change(item.id, { max: $event })" />
+          }
+          <alg-input mode="floating-label" label="Texto de ajuda" [name]="'help-' + item.id" autocomplete="off"
+                     [ngModel]="item.help" (ngModelChange)="change(item.id, { help: $event })" />
+
+          <div class="flex items-center justify-between gap-2">
+            @if (item.type !== 'auto') {
+              <alg-toggle-switch label="Obrigatória" [name]="'required-' + item.id"
+                                 [ngModel]="item.required" (ngModelChange)="change(item.id, { required: $event })" />
+            } @else {
+              <span></span>
+            }
+            <div class="flex gap-1">
+              <button type="button" [class]="ui.rowAction" [disabled]="first" (click)="move(index, -1)" aria-label="Subir pergunta">↑</button>
+              <button type="button" [class]="ui.rowAction" [disabled]="last" (click)="move(index, 1)" aria-label="Descer pergunta">↓</button>
+              <button type="button" [class]="ui.rowAction" [disabled]="questions().length === 1" (click)="drop(item.id)" aria-label="Remover pergunta">
+                <i class="pli-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      }
+
+      <button type="button" [class]="ui.btnOutline" (click)="add()" data-testid="add-question">Adicionar pergunta</button>
+    }
+  </div>
+
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving() || loading() || !valid()" data-testid="save">
+      {{ saving() ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </div>
+</form>

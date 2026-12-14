@@ -1,14 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { tag, ui } from '@shared/ui/tw';
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgxEchartsDirective } from 'ngx-echarts';
-import { ProfileStore } from '../../../../shared/states/profile.store';
+import { ProfileStore } from '@shared/states/profile.store';
 import { ROLE_METRICS } from '../../configs/dashboard.configs';
 import { attentionItems, dashboardKpis, dashboardShortcuts, donutPanels, moduleItems } from '../../dashboard.utils';
 import { KpiCardComponent } from '../../components/kpi-card/kpi-card.component';
 import { barOption, fmtNum } from '../../services/chart-options';
-import { DashboardStore } from '../../states/dashboard.store';
+import { DashboardStore } from '@shared/states/dashboard.store';
 import { Attention } from '../../models/dashboard-page.models';
 
 /** Visão geral: indicadores e gráficos do perfil, sem listagens (as listas ficam nas páginas de acompanhamento). */

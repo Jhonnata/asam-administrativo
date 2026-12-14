@@ -1,0 +1,6 @@
+<app-list-card [notice]="store.notice()" [error]="store.error()" [status]="null" [showDeleted]="store.permissions().delete" [exporting]="store.exporting()"
+               [createLabel]="store.permissions().create ? 'Nova ocorrência' : null" (statusChange)="store.setStatus($event)" (exportAs)="store.exportAll($event)" (create)="open(null)">
+  <alg-select-box list-filters class="min-w-44 select-compact" mode="floating-label" label="Exclusões" [data]="deletedOptions" field-value="id" field-text="text" dropdown-parent="body"
+                  [allow-clear]="false" [ngModel]="store.filters()['deleted'] ?? 'all'" (ngModelChange)="store.setFilter('deleted', $event)" data-testid="filter-deleted" />
+  <app-occurrence-table [columns]="store.columns()" [remote]="remote" [permissions]="store.permissions()" (edit)="open($event)" (remove)="remove($event)" (restore)="store.restoreRecord($event.id)" (changed)="store.flash($event)" />
+</app-list-card>

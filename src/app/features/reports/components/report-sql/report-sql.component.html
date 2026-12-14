@@ -1,0 +1,11 @@
+@let current = state()();
+<div [class]="ui.aside" data-testid="report-sql">
+  <div [class]="ui.asideBody">
+    @if (current.error) {<div [class]="ui.formError" role="alert">{{ current.error }}</div>}
+    @else if (current.loading) {<div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>}
+    @else {
+      <pre class="m-0 whitespace-pre-wrap break-words rounded-[8px] border border-line bg-soft p-3 text-[11.5px] leading-[1.5] text-ink" data-testid="report-sql-text">{{ current.sql }}</pre>
+      @if (current.bindings.length) {<p [class]="ui.fieldHint">Valores: {{ current.bindings.join(', ') }}</p>}
+    }
+  </div>
+</div>

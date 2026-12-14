@@ -1,6 +1,7 @@
-import { shortDate } from '../../core/format';
-import { downloadXlsx, printPdf } from '../../shared/utils/table-export';
-import { ApprenticeRow, formatCpf } from './models/apprentice.models';
+import { shortDate } from '@core/utils/format';
+import { downloadXlsx, printPdf } from '@shared/utils/table-export';
+import { formatCpf } from '@shared/utils/person-format';
+import { ApprenticeRow } from './models/apprentice.models';
 
 /** Excel/PDF com os aprendizes do filtro (o showExport do legado). */
 export function exportApprentices(format: 'xlsx' | 'pdf', rows: ApprenticeRow[]): void {

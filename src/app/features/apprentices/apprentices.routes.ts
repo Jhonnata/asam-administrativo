@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { PageData } from '../../shared/layouts/admin/layout.types';
+import { PageData } from '@layout/layout.types';
 
 /** Aprendizes: lista, cadastro, atualização cadastral, currículo e perfil. */
 export const APPRENTICE_ROUTES: Route[] = [

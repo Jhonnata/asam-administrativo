@@ -1,7 +1,7 @@
 import { Route, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { PageData } from '../../shared/layouts/admin/layout.types';
-import { permissionGuard } from '../auth/guards/auth.guard';
+import { PageData } from '@layout/layout.types';
+import { permissionGuard } from '@core/guards/auth.guard';
 import { PERSONALITY_TESTS } from '../crud/configs/evaluations.configs';
 
 /** Testes de personalidade. */

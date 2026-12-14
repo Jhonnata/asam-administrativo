@@ -1,0 +1,12 @@
+<ul class="m-0 flex list-none flex-col gap-1.5 p-0">
+  @for (item of participants(); track item.apprentice.id) {
+    <li class="flex flex-wrap items-center gap-3 rounded-[7px] border border-line bg-card px-3 py-2 text-[12.5px] text-ink" data-testid="participant">
+      <span class="min-w-0 flex-1 truncate font-semibold">{{ item.apprentice.name }}</span>
+      <span class="text-ink-3">{{ item.performed_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+      <span [class]="tag(item.finished ? 'g' : 'n')">{{ item.finished ? 'Finalizado' : 'Em andamento' }}</span>
+      @if (item.pending_review) {<span [class]="tag('r')">{{ item.pending_review }} a corrigir</span>}
+      <span class="w-16 text-right font-semibold">{{ item.score }} pts</span>
+      <button type="button" [class]="ui.rowAction" title="Ver respostas" aria-label="Ver respostas" (click)="review.emit(item)"><i class="pli-eye"></i></button>
+    </li>
+  } @empty {<li [class]="ui.empty">Ninguém fez este quiz ainda.</li>}
+</ul>

@@ -1,4 +1,4 @@
-import { CrudConfig, CrudOption, CrudRow } from '../models/crud.models';
+import { CrudConfig, CrudOption, CrudRow } from '@shared/crud/models/crud.models';
 
 const SHIFTS: CrudOption[] = [{ id: 'matutino', text: 'Matutino' }, { id: 'vespertino', text: 'Vespertino' }, { id: 'noturno', text: 'Noturno' }, { id: 'diurno', text: 'Diurno' }];
 const SHIFT_LABEL = Object.fromEntries(SHIFTS.map(s => [s.id, s.text]));

@@ -1,0 +1,25 @@
+<grid-table [table-key]="tableKey" [preferences-endpoint]="preferencesUrl" theme="default" header-style="board" density="compact" [row-accent]="true"
+            [remote]="remote()" [columns]="columns()" [per-page]="15" [show-per-page]="true" [per-page-options]="[15, 30, 60]"
+            [show-footer]="true" copyright="Copyright © 2026 ASAM" [emit-row-clicked]="false" no-data-text="Nenhum registro de formulários encontrado."
+            (itemChanged)="changed.emit('Alteração salva.')">
+  <nifty-grid-column column="status"><ng-template let-row>
+    <span [class]="ui.cellPad"><span [class]="tag(statusMap[row.status]?.tone ?? 'n')">{{ statusMap[row.status]?.label ?? row.status ?? '—' }}</span></span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="version"><ng-template let-row>
+    <span [class]="ui.cellPad">{{ row.version ?? '—' }}</span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="requires_approval"><ng-template let-row>
+    <span [class]="ui.cellPad"><span [class]="tag(row.requires_approval ? 'g' : 'n')">{{ row.requires_approval ? 'Sim' : 'Não' }}</span></span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="updated_at"><ng-template let-row>
+    <span [class]="ui.cellPad + ' ' + ui.cellMuted">{{ date(row.updated_at, true) }}</span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="actions"><ng-template let-row>
+    <app-row-actions [deleted]="!!row.deleted_at" [canUpdate]="permissions().update" [canDelete]="permissions().delete" (edit)="edit.emit(row)" (remove)="remove.emit(row)" (restore)="restore.emit(row)">
+      @if (permissions().update && row.status === 'published') {<button type="button" [class]="ui.rowAction" title="Enviar" aria-label="Enviar" (click)="send.emit(row)" [innerHTML]="icons.plus | safeHtml"></button>}
+      @if (row.status !== 'draft') {<button type="button" [class]="ui.rowAction" title="Respostas" aria-label="Respostas" (click)="answers.emit(row)" [innerHTML]="icons.eye | safeHtml"></button>}
+      @if (permissions().update && row.status === 'draft') {<button type="button" [class]="ui.rowAction" title="Publicar" aria-label="Publicar" (click)="publish.emit(row)" [innerHTML]="icons.badge | safeHtml"></button>}
+      @if (permissions().update && row.status !== 'archived') {<button type="button" [class]="ui.rowAction" title="Arquivar" aria-label="Arquivar" (click)="archive.emit(row)" [innerHTML]="icons.remove | safeHtml"></button>}
+    </app-row-actions>
+  </ng-template></nifty-grid-column>
+</grid-table>

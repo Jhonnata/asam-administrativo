@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output, signal, TemplateRef, ViewContainerRef } from '@angular/core';
-import { TemplateAside } from '../../../../shared/services/template-aside';
+import { TemplateAside } from '@shared/services/template-aside';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { KNOWLEDGE_TEST_QUESTIONS } from '../../configs/knowledge-tests.configs';
 import { decimal, timeProblem } from '../../knowledge-test.utils';
 import { KnowledgeTestQuestionsStore } from '../../states/knowledge-test-questions.store';

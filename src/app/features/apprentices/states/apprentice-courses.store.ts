@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
 import { Attempt, CourseCard, CoursesState, Performance } from '../models/apprentice-courses.models';
 
 const mean = (values: number[]) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0);

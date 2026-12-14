@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
+import { apiErrorMessage } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
 import { SelectOption } from '../models/interview.models';
 import { InterviewService } from '../services/interview.service';
 

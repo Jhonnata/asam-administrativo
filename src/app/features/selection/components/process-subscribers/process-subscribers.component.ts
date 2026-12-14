@@ -3,23 +3,26 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AsideService, EAsideCustomSize, SelectBox } from '@algures/components';
 import { defer } from 'rxjs';
-import { gridComments, gridPreferencesUrl } from '../../../../core/grid-comments';
-import { GridTableComponent, NGridColumn } from '../../../../shared/components/grid-table';
-import { initials, shortDate } from '../../../../core/format';
-import { CopyButtonComponent } from '../../../../shared/components/copy-button/copy-button.component';
-import { TemplateAside } from '../../../../shared/services/template-aside';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { gridComments, gridPreferencesUrl } from '@shared/grid/services/grid-comments';
+import { GridTableComponent, NGridColumn } from '@shared/components/grid-table';
+import { initials, shortDate } from '@core/utils/format';
+import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
+import { TemplateAside } from '@shared/services/template-aside';
+import { tag, ui } from '@shared/ui/tw';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { GENDER_LABEL, SUBSCRIBER_SCOPES, subscriberColumns } from '../../configs/subscribers.configs';
 import { GridRequest, OverviewStep } from '../../models/process-subscribers.models';
 import { ProcessStep } from '../../models/subscriber-actions.models';
-import { Subscriber } from '../../models/subscriber-profile.models';
-import { whatsappUrl } from '../../selection.utils';
+import { Subscriber, SubscriberPersonality } from '../../models/subscriber-profile.models';
+import { whatsappUrl, mbtiType } from '../../selection.utils';
 import { SubscriberActions } from '../../services/subscriber-actions.service';
 import { ProcessSubscribersStore } from '../../states/process-subscribers.store';
 import { ApplicantDetailsComponent } from '../applicant-details/applicant-details.component';
 import { SubscriberInterviewsComponent } from '../subscriber-interviews/subscriber-interviews.component';
+import { PersonalityReportComponent } from '../personality-report/personality-report.component';
+import { REPORT_TYPES } from '../../configs/personality-report.configs';
 import { SubscriberProfileComponent } from '../subscriber-profile/subscriber-profile.component';
+import { SubscriberTestsComponent } from '../subscriber-tests/subscriber-tests.component';
 
 /**
  * "Gerenciar inscrições" do admin antigo, como aba do processo seletivo: inscritos por gênero e, por etapa, os que
@@ -52,6 +55,8 @@ export class ProcessSubscribersComponent {
   });
   /** Selos ao lado do nome (agenda e testes). */
   readonly badge = 'inline-grid h-5 w-5 cursor-pointer place-items-center rounded-[3px] border-0 p-0 font-[inherit] text-[11px] text-white';
+  /** Selo dos pontos do teste: uma linha só, na altura dos outros selos. */
+  readonly scoreBadge = 'inline-flex h-5 cursor-pointer items-center gap-0.5 whitespace-nowrap rounded-[3px] border border-line bg-card px-1 py-0 font-[inherit] text-[9.5px] leading-none text-ink-2';
   /** Três linhas na coluna do candidato. O `!` vence o CSS da biblioteca. */
   readonly rowHeight = '[&_.ngt-root]:[--ngt-row-height:56px]!';
   readonly caption = 'm-0 mb-1 px-2 text-[10.5px] font-semibold uppercase tracking-[.045em] text-ink-3';
@@ -143,6 +148,25 @@ export class ProcessSubscribersComponent {
   isCurrent(step: OverviewStep): boolean { return this.open() && this.overview()?.current_step?.step_id === step.step_id; }
   nextOf(step: ProcessStep): OverviewStep | null { return this.steps().find(item => item.order > step.order) ?? null; }
   finishedPersonality(row: Subscriber) { return row.personality_tests.filter(test => test.status === 'completed'); }
+  personalityTitle(test: SubscriberPersonality): string {
+    const kind = mbtiType(test);
+    return `${test.name}${kind ? ` · ${kind}` : ''}`;
+  }
+
+  /** Big Five e MBTI abrem o próprio relatório; o DISC continua na ficha. */
+  openPersonality(row: Subscriber, test: SubscriberPersonality): void {
+    if (!REPORT_TYPES.includes(test.type)) { this.profile(row); return; }
+    this.aside.open(PersonalityReportComponent, {
+      inputs: { processId: this.processId(), number: row.number, test: test.uuid },
+      title: test.type === 'MBTI' ? 'Relatório MBTI' : 'Relatório Big Five', target: 'custom', size: EAsideCustomSize.w50, id: `personality-${row.number}-${test.uuid}`,
+    });
+  }
+  openTests(row: Subscriber): void {
+    this.aside.open(SubscriberTestsComponent, {
+      inputs: { processId: this.processId(), subscriber: row },
+      title: 'Testes de conhecimento', target: 'custom', size: EAsideCustomSize.w50, id: `tests-${row.number}`,
+    });
+  }
   navClass(active: boolean): string {
     return `flex w-full items-center justify-between gap-2 rounded-md border-0 px-2 py-1.5 text-left font-[inherit] text-[12px] cursor-pointer ${active ? 'bg-unip-light font-semibold text-unip' : 'bg-transparent text-ink-2 hover:bg-soft'}`;
   }

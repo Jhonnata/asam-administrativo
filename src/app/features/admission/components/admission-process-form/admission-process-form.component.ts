@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, ToggleSwitchComponent, RichTextComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 import { DraftStep } from '../../models/admission-process-form.models';
 import { AdmissionProcessFormStore } from '../../states/admission-process-form.store';
 

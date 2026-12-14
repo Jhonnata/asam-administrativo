@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { shortDate } from '../../../../core/format';
-import { tag } from '../../../../shared/ui/tw';
+import { shortDate } from '@core/utils/format';
+import { tag } from '@shared/ui/tw';
 import { CardClassroom, examScore, percent, score, SHEET_LABEL, SheetStatus, situation } from '../../models/class-card.models';
 
 /** Boletim em tabelas: resumo por atividade, todas as avaliações e todos os encontros (a ordem do boletim do legado). */

@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { signalStore, withMethods } from '@ngrx/signals';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
 
 /** Gravação do formulário de processo de admissão. */
 export const AdmissionProcessFormStore = signalStore(

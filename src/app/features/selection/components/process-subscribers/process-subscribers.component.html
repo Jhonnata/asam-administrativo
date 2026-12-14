@@ -73,7 +73,7 @@
           comments-append-to="body"
           [row-details]="comments()"
           resizable-columns="true"
-          theme="brand"
+           theme="brand"
           header-style="board"
           appearance="bordered"
           // header-style="muted"
@@ -171,16 +171,15 @@
                             data-testid="row-interviews-done"><i class="pli-calendar-4" aria-hidden="true"></i></button>
                   }
                   @for (test of row.knowledge_tests; track test.subscriber_uuid) {
-                    <button type="button"
-                            [class]="badge + ' w-auto! gap-1 border! border-line! bg-card px-1 text-ink-2!'"
-                            title="Teste de Conhecimento" (click)="profile(row)"><i class="pli-student-hat-2"
-                                                                                    aria-hidden="true"></i><small
-                      class="text-[9px]">{{ (test.score ?? 0).toFixed(1) }}pts</small></button>
+                    <button type="button" [class]="scoreBadge" [title]="'Teste de Conhecimento: ' + (test.name || '')"
+                            (click)="openTests(row)" data-testid="row-knowledge"><i class="pli-student-hat-2"
+                      aria-hidden="true"></i>{{ test.score ?? 0 }}pts</button>
                   }
                   @for (test of finishedPersonality(row); track test.uuid) {
                     <button type="button"
                             [class]="badge + (test.type === 'BigFive' ? ' bg-[#e0487f]' : ' bg-[#a94fbf]')"
-                            title="Teste de Personalidade" aria-label="Teste de Personalidade" (click)="profile(row)"><i
+                            [title]="personalityTitle(test)" aria-label="Teste de Personalidade" (click)="openPersonality(row, test)"
+                            [attr.data-testid]="'row-personality-' + test.type"><i
                       class="pli-bookmark" aria-hidden="true"></i></button>
                   }
                 </div>
@@ -205,16 +204,14 @@
           </nifty-grid-column>
           <nifty-grid-column column="number">
             <ng-template let-row>
-              <span class="flex w-full items-center justify-center gap-0.5 px-1 text-[11px] text-ink">
-                <strong>{{ row.number }}</strong>
-                <app-copy-button [value]="row.number" label="nº de inscrição" />
+              <span class="flex w-full flex-col items-center leading-tight">
+                <span class="flex items-center justify-center gap-0.5 text-[13px] text-ink">
+                  <strong>{{ row.number }}</strong>
+                  <app-copy-button [value]="row.number" label="nº de inscrição" />
+                </span>
+                <small class="text-[10px] text-ink-3" data-testid="cell-enrolled">{{ date(row.enrolled_at) }} {{ time(row.enrolled_at) }}</small>
               </span>
             </ng-template>
-          </nifty-grid-column>
-          <nifty-grid-column column="enrolled_at">
-            <ng-template let-row><span
-              class="flex w-full flex-col items-center leading-tight text-ink-2"><span>{{ date(row.enrolled_at) }}</span><small
-              class="text-[10px] text-ink-3">{{ time(row.enrolled_at) }}</small></span></ng-template>
           </nifty-grid-column>
           <nifty-grid-column column="actions">
             <ng-template let-row>

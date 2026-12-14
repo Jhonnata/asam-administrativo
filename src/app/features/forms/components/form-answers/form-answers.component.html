@@ -1,0 +1,20 @@
+<div class="p-2">
+  <app-list-card [error]="store.error()" [exporting]="store.exporting()" (exportAs)="store.exportAll($event, '' + row().id)">
+    <alg-select-box list-filters class="min-w-44 select-compact" mode="floating-label" label="Situação" [data]="statusOptions" field-value="id" field-text="text" dropdown-parent="body"
+                    [allow-clear]="false" [ngModel]="store.answerStatus() ?? 'all'" (ngModelChange)="store.setAnswerStatus($event)" data-testid="filter-status" />
+    @if (remote(); as config) {
+      <grid-table [table-key]="tableKey" [preferences-endpoint]="preferencesUrl" theme="default" header-style="board" density="compact" [row-accent]="true"
+                  [remote]="config" [columns]="columns()" [per-page]="15" [show-per-page]="true" [per-page-options]="[15, 30, 60]"
+                  [show-footer]="true" copyright="Copyright © 2026 ASAM" [emit-row-clicked]="false" no-data-text="Este formulário ainda não foi enviado a ninguém.">
+        <nifty-grid-column column="status"><ng-template let-item>
+          <span [class]="ui.cellPad"><span [class]="tag(statusMap[item.status]?.tone ?? 'n')">{{ statusMap[item.status]?.label ?? item.status }}</span></span>
+        </ng-template></nifty-grid-column>
+        <nifty-grid-column column="responses"><ng-template let-item><span [class]="ui.cellPad">{{ item.responses ?? '—' }}</span></ng-template></nifty-grid-column>
+        <nifty-grid-column column="updated_at"><ng-template let-item><span [class]="ui.cellPad + ' ' + ui.cellMuted">{{ date(item.updated_at) }}</span></ng-template></nifty-grid-column>
+        <nifty-grid-column column="actions"><ng-template let-item>
+          <div [class]="ui.rowActions"><button type="button" [class]="ui.rowAction" title="Ver resposta" aria-label="Ver resposta" (click)="open(item)" [innerHTML]="icons.eye | safeHtml"></button></div>
+        </ng-template></nifty-grid-column>
+      </grid-table>
+    }
+  </app-list-card>
+</div>

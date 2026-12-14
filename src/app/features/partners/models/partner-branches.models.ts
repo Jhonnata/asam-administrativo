@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 export interface Member { id: PublicId; name: string; corporate_name: string | null; cnpj: string | null; branch_type: string | null; address_city: string | null; address_state: string | null; activated: boolean; notes_count?: number }
 

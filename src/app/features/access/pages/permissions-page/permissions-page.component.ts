@@ -1,9 +1,9 @@
 import { Component, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { initials } from '../../../../core/format';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { ApiUser } from '../../../auth/models/auth.models';
+import { initials } from '@core/utils/format';
+import { tag, ui } from '@shared/ui/tw';
+import { ApiUser } from '@core/models/auth.models';
 import { PermissionMatrixComponent } from '../../components/permission-matrix/permission-matrix.component';
 import { UserPickerComponent } from '../../components/user-picker/user-picker.component';
 import { USER_TYPE_LABELS } from '../../configs/access.configs';

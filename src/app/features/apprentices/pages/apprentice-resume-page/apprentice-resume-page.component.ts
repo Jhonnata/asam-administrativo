@@ -1,8 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { PublicId } from '../../../../core/public-id';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
+import { PublicId } from '@core/utils/public-id';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
 import { ResumeEditorComponent } from '../../components/resume-editor/resume-editor.component';
 import { ResumePreviewComponent } from '../../components/resume-preview/resume-preview.component';
 import { ApprenticeResume, emptyResumeData } from '../../models/apprentice-resume.models';

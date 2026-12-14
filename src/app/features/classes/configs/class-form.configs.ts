@@ -1,4 +1,4 @@
-import { CrudOption } from '../../crud/models/crud.models';
+import { CrudOption } from '@shared/crud/models/crud.models';
 
 /** Dias do select "Dia da Semana" do legado (só de segunda a sexta). */
 export const CLASS_WEEK_DAYS: CrudOption[] = [

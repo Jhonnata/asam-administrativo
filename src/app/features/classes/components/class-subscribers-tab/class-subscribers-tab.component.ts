@@ -1,20 +1,20 @@
 import { Component, computed, inject, input, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AsideService, EAsideCustomSize } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { ApprenticeRelationFormComponent } from '../../../apprentices/components/apprentice-relation-form/apprentice-relation-form.component';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
-import { CertificateIssueComponent } from '../certificate-issue/certificate-issue.component';
+import { ui } from '@shared/ui/tw';
+import { ApprenticeRelationFormComponent } from '@shared/components/apprentice-relation-form/apprentice-relation-form.component';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
+import { CertificateIssueComponent } from '@shared/components/certificate-issue/certificate-issue.component';
 import { OVERVIEW_SUBSCRIBERS, subscriberContractDetail } from '../../configs/class-overview.configs';
 import { AttendanceSheetFormComponent } from '../attendance-sheet-form/attendance-sheet-form.component';
 import { SubscriberLessonsComponent } from '../subscriber-lessons/subscriber-lessons.component';
 import { SubscriberClassroomsComponent } from '../subscriber-classrooms/subscriber-classrooms.component';
 import { SubscriberScheduleComponent } from '../subscriber-schedule/subscriber-schedule.component';
-import { CrudBadge } from '../../../crud/models/crud.models';
-import { StatusCatalogs } from '../../../../shared/services/status-catalogs';
-import { PublicId } from '../../../../core/public-id';
+import { CrudBadge } from '@shared/crud/models/crud.models';
+import { StatusCatalogs } from '@shared/services/status-catalogs';
+import { PublicId } from '@core/utils/public-id';
 import { ClassSubscribersTabStore } from '../../states/class-subscribers-tab.store';
 
 /**

@@ -1,0 +1,30 @@
+<div class="flex flex-col gap-3">
+  @for (route of routes(); track route.id) {
+    <article class="rounded-[10px] border border-line bg-card" data-testid="route">
+      <header class="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+        <h3 class="m-0 min-w-0 flex-1 truncate text-[13px] font-bold text-ink">{{ route.name }}</h3>
+        <span [class]="tag(route.published ? 'g' : 'n')">{{ route.published ? 'Publicada' : 'Rascunho' }}</span>
+        @if (canEdit()) {
+          <button type="button" [class]="ui.btnOutline" (click)="addStage.emit(route)" data-testid="add-stage"><i class="pli-add"></i> Porto</button>
+          <button type="button" [class]="ui.rowAction" title="Editar trilha" aria-label="Editar trilha" (click)="editRoute.emit(route)"><i class="pli-pen-4"></i></button>
+          <button type="button" [class]="ui.rowAction" title="Remover trilha" aria-label="Remover trilha" (click)="removeRoute.emit(route)" data-testid="remove-route"><i class="pli-trash"></i></button>
+        }
+      </header>
+      <ul class="m-0 list-none p-0">
+        @for (stage of route.stages; track stage.id) {
+          <li class="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px] text-ink last:border-0" data-testid="stage">
+            <span class="w-6 text-ink-3">{{ stage.order ?? '—' }}</span>
+            <span class="min-w-0 flex-1 truncate">{{ stage.name }}</span>
+            @if (stage.quiz) {<span [class]="tag('b')">Quiz · {{ stage.quiz.name }}</span>}
+            @if (stage.canvas) {<span [class]="tag('b')">Canvas · {{ stage.canvas.name }}</span>}
+            @if (stage.locked) {<span [class]="tag('n')">Já jogado</span>}
+            @if (canEdit()) {
+              <button type="button" [class]="ui.rowAction" title="Editar porto" aria-label="Editar porto" (click)="editStage.emit({ route, stage })"><i class="pli-pen-4"></i></button>
+              <button type="button" [class]="ui.rowAction" title="Remover porto" aria-label="Remover porto" (click)="removeStage.emit(stage)" data-testid="remove-stage"><i class="pli-trash"></i></button>
+            }
+          </li>
+        } @empty {<li class="px-3 py-3 text-[12px] text-ink-3">Nenhum porto nesta trilha.</li>}
+      </ul>
+    </article>
+  } @empty {<p [class]="ui.empty">Nenhuma trilha cadastrada.</p>}
+</div>

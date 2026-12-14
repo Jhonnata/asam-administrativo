@@ -1,5 +1,5 @@
-import { COMMENT_COLUMN } from '../../../core/grid-comments';
-import { IGridColumn } from '../../../shared/components/grid-table';
+import { COMMENT_COLUMN } from '@shared/grid/services/grid-comments';
+import { IGridColumn } from '@shared/components/grid-table';
 
 /** Filtros da lista guardados no navegador, como o legado fazia (turma, situação e matrícula). */
 export const APPRENTICE_FILTERS_KEY = 'admin-apprentices-filters';

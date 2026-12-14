@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { apiUrl } from '../../../core/api-url';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { AutocompleteOption } from '../../../shared/components/autocomplete/autocomplete.component';
+import { apiUrl } from '@core/services/api-url';
+import { ApiResource } from '@shared/services/api-resource';
+import { AutocompleteOption } from '@shared/components/autocomplete/autocomplete.component';
 import { Interview, InterviewHistoryEntry, InterviewPayload, InterviewReturn } from '../models/interview.models';
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { Params, PartnerOption, SelectOption } from '../models/interview.models';
 
 /** Todas as conversas do módulo de entrevistas com a API. */
@@ -45,8 +45,8 @@ export class InterviewService {
   }
 
   /** Dar o retorno também marca que a pessoa compareceu, como no admin antigo. */
-  giveReturn(id: string, value: InterviewReturn): Promise<Interview> {
-    return this.update(id, { info_status: value, attended: true });
+  giveReturn(id: string, value: InterviewReturn, note?: string): Promise<Interview> {
+    return this.update(id, { info_status: value, attended: true, ...(note === undefined ? {} : { note: note || null }) });
   }
 
   markAttended(id: string): Promise<Interview> {

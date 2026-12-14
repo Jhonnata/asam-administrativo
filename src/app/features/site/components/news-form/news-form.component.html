@@ -1,0 +1,44 @@
+<app-aside-form [state]="view()" [valid]="valid()" (submitted)="save()" (cancelled)="cancelled.emit()">
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Título *" name="title" type="text" placeholder="" autocomplete="off" [(ngModel)]="value.title" data-testid="field-title" />
+    @if (view().errors['title']) {<div [class]="ui.fieldError">{{ view().errors['title'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Endereço (slug)" name="slug" type="text" [attr.maxlength]="128" placeholder="" autocomplete="off" [(ngModel)]="value.slug" data-testid="field-slug" />
+    @if (view().errors['slug']) {<div [class]="ui.fieldError">{{ view().errors['slug'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <span [class]="caption">Resumo</span>
+    <alg-rich-text label="Resumo" [value]="value.caption" (valueChange)="value.caption = $event" data-testid="field-caption" />
+    @if (view().errors['caption']) {<div [class]="ui.fieldError">{{ view().errors['caption'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <span [class]="caption">Conteúdo (HTML) *</span>
+    <alg-rich-text label="Conteúdo (HTML)" [value]="value.content" (valueChange)="value.content = $event" data-testid="field-content" />
+    @if (view().errors['content']) {<div [class]="ui.fieldError">{{ view().errors['content'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Etiquetas" name="tags" type="text" placeholder="" autocomplete="off" [(ngModel)]="value.tags" data-testid="field-tags" />
+    @if (view().errors['tags']) {<div [class]="ui.fieldError">{{ view().errors['tags'] }}</div>}
+  </div>
+  <div>
+    <alg-input mode="floating-label" label="Imagem (link)" name="image" type="url" placeholder="" autocomplete="off" [(ngModel)]="value.image" data-testid="field-image" />
+    @if (view().errors['image']) {<div [class]="ui.fieldError">{{ view().errors['image'] }}</div>}
+  </div>
+  <div>
+    <alg-select-box mode="floating-label" label="Posição da imagem" name="image_type" [data]="positions" field-value="id" field-text="text" [allow-clear]="true" dropdown-parent="body" [(ngModel)]="value.image_type" data-testid="field-image_type" />
+    @if (view().errors['image_type']) {<div [class]="ui.fieldError">{{ view().errors['image_type'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Vídeo (link)" name="video" type="url" placeholder="" autocomplete="off" [(ngModel)]="value.video" data-testid="field-video" />
+    @if (view().errors['video']) {<div [class]="ui.fieldError">{{ view().errors['video'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Texto do botão “saiba mais”" name="read_more_button" type="text" [attr.maxlength]="128" placeholder="" autocomplete="off" [(ngModel)]="value.read_more_button" data-testid="field-read_more_button" />
+    @if (view().errors['read_more_button']) {<div [class]="ui.fieldError">{{ view().errors['read_more_button'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="value.activated" />
+    @if (view().errors['activated']) {<div [class]="ui.fieldError">{{ view().errors['activated'] }}</div>}
+  </div>
+</app-aside-form>

@@ -1,0 +1,18 @@
+<app-aside-form [state]="view()" [valid]="valid()" (submitted)="save()" (cancelled)="cancelled.emit()">
+  @if (!record()) {
+  <div class="col-span-2 max-md:col-span-1">
+    <app-api-select label="Aprendiz" name="apprentice_id" resource="apprentices" [textOf]="apprenticeText" [lookup]="true" [required]="true" [(value)]="value.apprentice_id" />
+    @if (view().errors['apprentice_id']) {<div [class]="ui.fieldError">{{ view().errors['apprentice_id'] }}</div>}
+  </div>
+  }
+  <div class="col-span-2 max-md:col-span-1">
+    <label><span [class]="caption">Pendências (uma por linha)</span>
+      <textarea name="pendencies" rows="4" [(ngModel)]="value.pendencies" data-testid="field-pendencies"></textarea></label>
+    @if (view().errors['pendencies']) {<div [class]="ui.fieldError">{{ view().errors['pendencies'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <span [class]="caption">Observação</span>
+    <alg-rich-text label="Observação" [value]="value.note" (valueChange)="value.note = $event" data-testid="field-note" />
+    @if (view().errors['note']) {<div [class]="ui.fieldError">{{ view().errors['note'] }}</div>}
+  </div>
+</app-aside-form>

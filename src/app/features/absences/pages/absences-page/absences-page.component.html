@@ -1,0 +1,16 @@
+@if (store.notice()) {<div [class]="ui.notice" role="status" data-testid="absences-notice">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card" data-testid="absences-page">
+  <div [class]="ui.toolbar">
+    <app-absence-filters [filters]="store.filters()" [classes]="store.classes()" [partners]="store.partners()" [search]="search"
+                         (changed)="store.setFilters($event)" (cleared)="store.clearFilters()" />
+    <div class="flex items-center gap-1.5" role="group" aria-label="Exportar">
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.exporting()" (click)="store.export('xlsx')" data-testid="export-xlsx">{{ store.exporting() === 'xlsx' ? 'Gerando…' : 'Excel' }}</button>
+      <button type="button" [class]="ui.btnOutline" [disabled]="store.exporting()" (click)="store.export('pdf')" data-testid="export-pdf">{{ store.exporting() === 'pdf' ? 'Gerando…' : 'PDF' }}</button>
+    </div>
+  </div>
+  <div [class]="ui.cardBodyGrid">
+    <app-absence-table [columns]="columns()" [remote]="remote" [canWrite]="store.canWrite()"
+                       (tagged)="store.tag($event.row, $event.tag)" (justify)="justify($event)" (annotate)="annotate($event)" />
+  </div>
+</section>

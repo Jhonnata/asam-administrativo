@@ -9,9 +9,7 @@ export function classOptionText(row: Record<string, any>): string {
   return `${row['name']}${row['day_of_week'] ? ` - (${row['day_of_week']})` : ''}${row['course_name'] ? ` · ${row['course_name']}` : ''}`;
 }
 
-export function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
-}
+export { escapeHtml } from '@shared/utils/html';
 
 /** Percentual do período da turma já decorrido, como o controller do legado (0 a 100, duas casas). */
 export function classPeriodPercent(startedAt: unknown, endedAt: unknown, today = new Date()): number {

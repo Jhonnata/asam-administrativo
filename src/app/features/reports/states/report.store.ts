@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage } from '../../../core/api-error';
-import { apiUrl } from '../../../core/api-url';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { AuthStore } from '../../auth/states/auth.store';
+import { apiErrorMessage } from '@core/models/api-error';
+import { apiUrl } from '@core/services/api-url';
+import { ApiResource } from '@shared/services/api-resource';
+import { AuthStore } from '@core/services/auth.store';
 import { FilterChange, ReportColumn, ReportState, Widget } from '../models/report-runner.models';
 
 /** Um relatório aberto: definição, filtros preenchidos, colunas marcadas e download. */

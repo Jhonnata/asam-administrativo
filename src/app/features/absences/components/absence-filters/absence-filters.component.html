@@ -1,0 +1,14 @@
+<div class="flex flex-wrap items-center gap-2" data-testid="absence-filters">
+  <app-autocomplete class="w-[280px] max-md:w-full" label="Pesquisar aprendiz" [minLength]="3" [search]="search()" (valueChange)="pickApprentice($event)" data-testid="filter-apprentice" />
+  <alg-select-box class="w-[220px] max-md:w-full" mode="floating-label" label="Turma" placeholder="Todas" [data]="classes()" field-value="id" field-text="text"
+                  [ngModel]="filters().classId" (ngModelChange)="changed.emit({ classId: $event || null })" data-testid="filter-class" />
+  <alg-select-box class="w-[280px] max-md:w-full" mode="floating-label" label="Empresa" placeholder="Todas" [data]="partners()" field-value="id" field-text="text"
+                  [ngModel]="filters().partnerId" (ngModelChange)="changed.emit({ partnerId: $event || null })" data-testid="filter-partner" />
+  <div class="flex items-center gap-1 h-[38px]" role="group" aria-label="Filtrar pela etiqueta">
+    @for (item of tags; track item.id) {
+      <button type="button" class="size-[18px] rounded-[4px] border border-line cursor-pointer aria-pressed:ring-2 aria-pressed:ring-unip" [style.background]="item.color" [title]="item.label" [attr.aria-label]="'Filtrar ' + item.label"
+              [attr.aria-pressed]="filters().tag === item.id" (click)="changed.emit({ tag: filters().tag === item.id ? null : item.id })" [attr.data-testid]="'filter-' + item.id"></button>
+    }
+  </div>
+  <button type="button" [class]="ui.btnOutline + ' h-[38px]'" (click)="clear()" title="Limpar filtros" aria-label="Limpar filtros" data-testid="filter-clear"><i class="pli-trash"></i></button>
+</div>

@@ -1,10 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withFeedback } from '../../../shared/states/with-feedback';
-import { ApiUser, PermissionMap } from '../../auth/models/auth.models';
-import { AuthStore } from '../../auth/states/auth.store';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { withFeedback } from '@shared/states/with-feedback';
+import { ApiUser, PermissionMap } from '@core/models/auth.models';
+import { AuthStore } from '@core/services/auth.store';
 import { AccessAction, AccessModule } from '../models/access.models';
 import { Change, ModuleFilter, PermissionsState, PermissionToggle } from '../models/permissions-page.models';
 

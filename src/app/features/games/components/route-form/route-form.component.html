@@ -1,0 +1,14 @@
+<form [class]="ui.aside" (ngSubmit)="submitted.emit(value)" data-testid="route-form">
+  <div [class]="ui.asideBody">
+    @if (error()()) {<div [class]="ui.formError" role="alert">{{ error()() }}</div>}
+    <alg-input mode="floating-label" label="Nome*" name="name" [(ngModel)]="value.name" data-testid="route-name" />
+    <app-floating-textarea label="Descrição" [rows]="3" name="description" [(ngModel)]="value.description" />
+    <alg-input mode="floating-label" label="Tempo limite (hh:mm:ss)" name="timeout" [(ngModel)]="value.timeout" />
+    <label class="inline-flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" name="published" [(ngModel)]="value.published" /> Publicada</label>
+    <label class="inline-flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" name="activated" [(ngModel)]="value.activated" /> Ativa</label>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()() || !value.name.trim()" data-testid="route-save">{{ saving()() ? 'Gravando…' : 'Gravar' }}</button>
+  </div>
+</form>

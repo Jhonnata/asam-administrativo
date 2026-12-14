@@ -1,10 +1,10 @@
 import { Component, effect, inject, input, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, EAsideCustomSize, InputComponent, SelectBox } from '@algures/components';
-import { SafeHtmlPipe } from '../../../../shared/pipes/safe-html.pipe';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { SafeHtmlPipe } from '@shared/pipes/safe-html.pipe';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { AdmissionStep, StepFormValue } from '../../models/admission-step-form.models';
 import { AdmissionStepsStore } from '../../states/admission-steps.store';
 import { AdmissionStepFormComponent } from '../admission-step-form/admission-step-form.component';

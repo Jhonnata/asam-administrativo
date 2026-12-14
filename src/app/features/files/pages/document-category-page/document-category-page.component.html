@@ -1,0 +1,5 @@
+<app-list-card [notice]="store.notice()" [error]="store.error()" [status]="store.status()" [showDeleted]="store.permissions().delete" [exporting]="store.exporting()"
+               [createLabel]="store.permissions().create ? 'Nova categoria de documento' : null" (statusChange)="store.setStatus($event)" (exportAs)="store.exportAll($event)" (create)="open(null)">
+
+  <app-document-category-table [columns]="store.columns()" [remote]="remote" [permissions]="store.permissions()" (edit)="open($event)" (remove)="remove($event)" (restore)="store.restoreRecord($event.id)" (changed)="store.flash($event)" />
+</app-list-card>

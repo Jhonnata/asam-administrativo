@@ -304,6 +304,7 @@ test.describe('processo seletivo na API real', () => {
 
   test('inscritos: visões, ordenação, busca, ficha, cadastro e exportação', async () => {
     await subscribers();
+    await expect(page.getByRole('button', { name: 'Expandir menu' }).first()).toBeVisible();
     await expect(page.getByTestId('view-all-todos')).toContainText('(4)');
     await expect(page.locator('.ngt-data-row')).toHaveCount(4);
     for (const item of await page.locator('.ngt-data-row [data-testid^="subscriber-"]').all()) {
@@ -312,7 +313,7 @@ test.describe('processo seletivo na API real', () => {
     }
     expect(Object.keys(numbers).sort()).toEqual(['ANA', 'BRUNO', 'CARLA', 'DAVI']);
 
-    for (const column of ['Candidato', 'CPF', 'Sexo', 'Nasc.', 'Nº Inscrição', 'Data Inscrição']) {
+    for (const column of ['Candidato', 'CPF', 'Sexo', 'Nasc.', 'Inscrição']) {
       for (let click = 0; click < 2; click++) {
         await saving('GET', /\/subscribers\?.*sort=/, () => page.getByRole('columnheader', { name: column }).first().click());
         await expect(page.locator('.ngt-data-row')).toHaveCount(4);

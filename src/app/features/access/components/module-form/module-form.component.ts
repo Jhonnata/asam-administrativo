@@ -1,8 +1,8 @@
 import { Component, computed, input, OnInit, output, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { FormState } from '../../../../shared/models/form-state.models';
-import { ui } from '../../../../shared/ui/tw';
+import { FormState } from '@shared/models/form-state.models';
+import { ui } from '@shared/ui/tw';
 import { AccessAction, AccessModule } from '../../models/access.models';
 import { ModuleFormValue } from '../../models/modules.models';
 

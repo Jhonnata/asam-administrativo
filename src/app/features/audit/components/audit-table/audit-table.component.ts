@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { tag, ui } from '@shared/ui/tw';
 import { AUDIT_ACTIONS, AUDIT_ORIGINS, AUDIT_STATES } from '../../configs/audit.configs';
 import { AuditEvent, AuditField, Line } from '../../models/audit-page.models';
 

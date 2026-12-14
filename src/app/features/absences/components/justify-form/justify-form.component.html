@@ -1,0 +1,18 @@
+<form [class]="ui.aside" (ngSubmit)="submit()" data-testid="justify-form">
+  <div [class]="ui.asideBody">
+    @if (error()()) {<div [class]="ui.formError" role="alert">{{ error()() }}</div>}
+    <app-floating-textarea label="Justificativa" [rows]="7" name="justified" [(ngModel)]="justified" data-testid="justify-text" />
+    <div>
+      <span [class]="ui.fieldLabel">Período</span>
+      <div class="grid grid-cols-2 gap-2">
+        <alg-datepicker [value]="dateOf(from)" (valueChange)="from = dayOf($event)" [clearable]="true" placeholder="Data início" modal-parent="body" data-testid="justify-from" />
+        <alg-datepicker [value]="dateOf(to)" (valueChange)="to = dayOf($event)" [clearable]="true" placeholder="Data término" modal-parent="body" data-testid="justify-to" />
+      </div>
+      <p [class]="ui.fieldHint">Informe o início e o término em que esta justificativa vale, se ela também se aplica às próximas faltas.</p>
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()()" data-testid="justify-save">{{ saving()() ? 'Gravando…' : 'Continuar' }}</button>
+  </div>
+</form>

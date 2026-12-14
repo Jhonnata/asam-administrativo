@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 import { FileManagerStore } from '../../states/file-manager.store';
 
 /**

@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectBox } from '@algures/components';
-import { shortDate } from '../../../../core/format';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { shortDate } from '@core/utils/format';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { tag, ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { ATTEMPT_STATUS } from '../../configs/personality-attempts.configs';
 import { Row } from '../../models/class-personality-tab.models';
 import { ClassPersonalityStore } from '../../states/class-personality.store';

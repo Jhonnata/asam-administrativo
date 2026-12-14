@@ -1,0 +1,17 @@
+<a class="mb-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip" routerLink="/academico/canvas">← Voltar para canvas</a>
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <h2 class="m-0 min-w-0 flex-1 truncate text-[15px] font-bold text-ink" data-testid="detail-title">{{ store.name() }}</h2>
+    <div [class]="ui.tabs" role="group" aria-label="Visão">
+      <button type="button" [class]="ui.tab" [attr.aria-pressed]="tab() === 'works'" (click)="tab.set('works')">Trabalhos</button>
+      <button type="button" [class]="ui.tab" [attr.aria-pressed]="tab() === 'ranking'" (click)="tab.set('ranking')" data-testid="tab-ranking">Ranking</button>
+    </div>
+    <input type="search" class="h-9 w-[220px] rounded-[7px] border border-line bg-card px-3 text-[12.5px] text-ink" placeholder="Buscar aprendiz" aria-label="Buscar aprendiz" #term (keydown.enter)="store.search(term.value)" (search)="store.search(term.value)" />
+  </div>
+  <div class="p-[18px]">
+    @if (store.loading()) {<div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>}
+    @else if (tab() === 'works') {<app-work-table [works]="store.works()" [canGrade]="store.canGrade()" (grade)="grade($event)" />}
+    @else {<app-ranking-table [entries]="ranking()" />}
+  </div>
+</section>

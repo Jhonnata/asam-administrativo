@@ -1,8 +1,8 @@
 import { Component, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { PublicId } from '../../../../core/public-id';
+import { ui } from '@shared/ui/tw';
+import { PublicId } from '@core/utils/public-id';
 import { CONTRACT_WORKLOADS } from '../../configs/class-form.configs';
 import { SubscriberScheduleStore } from '../../states/subscriber-schedule.store';
 

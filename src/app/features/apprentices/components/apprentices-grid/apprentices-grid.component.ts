@@ -2,12 +2,13 @@ import { Component, inject, input, output, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AsideService, EAsideCustomSize } from '@algures/components';
 import { Observable } from 'rxjs';
-import { gridComments, gridPreferencesUrl } from '../../../../core/grid-comments';
-import { remoteTable } from '../../../../core/remote-table';
-import { GridTableComponent, NGridColumn } from '../../../../shared/components/grid-table';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { gridComments, gridPreferencesUrl } from '@shared/grid/services/grid-comments';
+import { remoteTable } from '@shared/grid/utils/remote-table';
+import { GridTableComponent, NGridColumn } from '@shared/components/grid-table';
+import { tag, ui } from '@shared/ui/tw';
 import { APPRENTICE_COLUMNS } from '../../configs/apprentices.configs';
-import { ApprenticeRow, contractInfo, formatCpf, initials } from '../../models/apprentice.models';
+import { ApprenticeRow, contractInfo, initials } from '../../models/apprentice.models';
+import { formatCpf } from '@shared/utils/person-format';
 import { ApprenticeClassesAsideComponent } from '../apprentice-classes-aside/apprentice-classes-aside.component';
 
 /** Tabela de aprendizes. */

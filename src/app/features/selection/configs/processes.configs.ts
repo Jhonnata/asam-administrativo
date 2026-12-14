@@ -1,5 +1,5 @@
-import { COMMENT_COLUMN } from '../../../core/grid-comments';
-import { IGridColumn } from '../../../shared/components/grid-table';
+import { COMMENT_COLUMN } from '@shared/grid/services/grid-comments';
+import { IGridColumn } from '@shared/components/grid-table';
 
 export const PROCESS_STATUS: Record<string, { label: string; tone: string; hint: string }> = {
   opened: { label: 'Aberto', tone: 'b', hint: 'Recebendo inscrições' },

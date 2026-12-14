@@ -3,8 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { ClassTableComponent } from '../../components/class-table/class-table.component';
-import { remoteTable } from '../../../../core/remote-table';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { remoteTable } from '@shared/grid/utils/remote-table';
+import { tag, ui } from '@shared/ui/tw';
 import { TeacherTab } from '../../models/teacher-classes-page.models';
 import { TeacherClassesStore } from '../../states/teacher-classes.store';
 

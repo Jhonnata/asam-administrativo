@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
 import { Answers, ApplicantDetails, ProfileState, Subscriber, SubscriberKnowledge } from '../models/subscriber-profile.models';
 
 /** Ficha de um inscrito: dados recarregados depois de cada ação e respostas dos testes. */
@@ -18,7 +18,19 @@ export const SubscriberProfileStore = signalStore(
       if (subscriber) patchState(store, { subscriber });
     };
 
+    const loadAnswers = async (test: SubscriberKnowledge): Promise<void> => {
+      const key = test.subscriber_uuid;
+      patchState(store, { error: null });
+      try {
+        const result = await api.get<Answers>(`${path()}/knowledge-tests/${test.uuid}/subscribers/${key}/answers`);
+        patchState(store, ({ answers }) => ({ answers: { ...answers, [key]: result } }));
+      } catch (error: unknown) {
+        patchState(store, { error: apiErrorMessage(error) });
+      }
+    };
+
     return {
+      loadAnswers,
       setContext: (processId: PublicId): void => patchState(store, { processId: String(processId) }),
 
       /** Mostra ou esconde o cadastro completo do candidato. */
@@ -57,13 +69,7 @@ export const SubscriberProfileStore = signalStore(
           patchState(store, { answers });
           return;
         }
-        patchState(store, { error: null });
-        try {
-          const result = await api.get<Answers>(`${path()}/knowledge-tests/${test.uuid}/subscribers/${key}/answers`);
-          patchState(store, ({ answers }) => ({ answers: { ...answers, [key]: result } }));
-        } catch (error: unknown) {
-          patchState(store, { error: apiErrorMessage(error) });
-        }
+        await loadAnswers(test);
       },
     };
   }),

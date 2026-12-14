@@ -1,5 +1,5 @@
 import { ApprenticeResume } from './apprentice-resume.models';
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { ResumeData } from './apprentice-resume.models';
 
 /** Currículo como a v2 devolve (o conteúdo em data é guardado como está, em camelCase). */

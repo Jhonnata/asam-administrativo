@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 /** Formato de uma entrevista, como a API v2 entrega (`GET interviews`). */
 export interface Interview {
   id: number;

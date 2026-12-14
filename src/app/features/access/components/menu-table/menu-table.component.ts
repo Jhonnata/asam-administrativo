@@ -1,8 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SafeHtmlPipe } from '@algures/components';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { tag, ui } from '@shared/ui/tw';
 import { NavigationItem } from '../../models/access.models';
 import { MenuPermissions, TreeRow } from '../../models/menu-page.models';
 

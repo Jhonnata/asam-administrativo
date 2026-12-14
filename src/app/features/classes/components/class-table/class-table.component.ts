@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GridRemoteConfig, GridTableComponent, IGridRow, NGridColumn } from '../../../../shared/components/grid-table';
-import { gridComments, gridPreferencesUrl } from '../../../../core/grid-comments';
-import { CLASS_COLUMNS, CLASS_TABLE_SETTINGS } from '../../../../core/remote-table';
-import { ui } from '../../../../shared/ui/tw';
+import { GridRemoteConfig, GridTableComponent, IGridRow, NGridColumn } from '@shared/components/grid-table';
+import { gridComments, gridPreferencesUrl } from '@shared/grid/services/grid-comments';
+import { CLASS_COLUMNS, CLASS_TABLE_SETTINGS } from '@shared/grid/utils/remote-table';
+import { ui } from '@shared/ui/tw';
 
 /** Turmas do instrutor, nas colunas do legado (`classesTeacher.classes.js`): Turma (com o dia), Identificador, Curso e "Ver Turma". */
 @Component({

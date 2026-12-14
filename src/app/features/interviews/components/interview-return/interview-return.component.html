@@ -1,0 +1,12 @@
+<form [class]="ui.aside" (ngSubmit)="save()" data-testid="interview-return">
+  <div [class]="ui.asideBody">
+    <p class="mb-3 text-[12.5px] text-ink"><strong>{{ person() }}</strong></p>
+    <span class="mb-1 block text-[11px] text-muted">Observação</span>
+    <alg-rich-text label="Observação" [value]="note()" (valueChange)="note.set($event)" data-testid="field-return-note" />
+  </div>
+
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" data-testid="save-return">Salvar retorno negativo</button>
+  </div>
+</form>

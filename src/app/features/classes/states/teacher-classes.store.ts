@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage } from '../../../core/api-error';
-import { apiUrl } from '../../../core/api-url';
-import { downloadXlsx, printPdf } from '../../../shared/utils/table-export';
+import { apiErrorMessage } from '@core/models/api-error';
+import { apiUrl } from '@core/services/api-url';
+import { downloadXlsx, printPdf } from '@shared/utils/table-export';
 import { TeacherClassRow, TeacherClassesState } from '../models/teacher-classes-page.models';
 
 /** Excel e PDF de "Minhas turmas", com todas as páginas da aba aberta (o legado exportava "all"). */

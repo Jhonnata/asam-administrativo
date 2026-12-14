@@ -1,0 +1,53 @@
+<div class="grid gap-3">
+  <ol class="m-0 grid list-none grid-cols-4 gap-2 p-0" [attr.aria-label]="'Tipo ' + code()" data-testid="mbti-letters">
+    @for (pole of letters(); track pole.letter) {
+      <li class="grid justify-items-center gap-0.5 rounded-lg bg-unip-light px-1 py-2.5 text-center">
+        <strong class="text-[24px] leading-none text-unip">{{ pole.letter }}</strong>
+        <span class="text-[10.5px] font-semibold text-ink-2">{{ pole.name }}</span>
+      </li>
+    }
+  </ol>
+
+  <ul class="m-0 grid list-none gap-2.5 p-0">
+    @for (axis of axes(); track axis.key) {
+      @let left = axis.poles[0];
+      @let right = axis.poles[1];
+      <li class="rounded-lg border border-line p-3" [attr.data-testid]="'axis-' + axis.key">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <strong class="text-[12.5px] text-ink">{{ axis.name }}</strong>
+          <span class="text-[11px] text-ink-3">{{ clarity[axis.clarity] }}</span>
+        </div>
+        <div class="mt-2 flex justify-between gap-2 text-[11.5px]">
+          <span [class]="axis.preferred === left.letter ? 'font-bold text-ink' : 'text-ink-3'">{{ left.name }} ({{ left.letter }}) {{ percent(left.percent) }}</span>
+          <span class="text-right" [class]="axis.preferred === right.letter ? 'font-bold text-ink' : 'text-ink-3'">{{ percent(right.percent) }} {{ right.name }} ({{ right.letter }})</span>
+        </div>
+        <div class="relative mt-1 flex h-2.5 gap-0.5">
+          <span class="rounded-l-full" [class]="axis.preferred === left.letter ? 'bg-unip' : 'bg-chip'" [style.width.%]="left.percent"></span>
+          <span class="min-w-0 flex-1 rounded-r-full" [class]="axis.preferred === right.letter ? 'bg-unip' : 'bg-chip'"></span>
+          <span class="absolute -top-1 left-1/2 h-4.5 w-px bg-ink-3" title="Metade"></span>
+        </div>
+        <p class="m-0 mt-2 text-[12px] leading-relaxed text-ink-2">{{ preferred(axis).text }}</p>
+        @if (preferred(axis).group_percent !== null) {
+          <p class="m-0 mt-1 text-[11px] text-ink-3">{{ preferred(axis).group_percent }}% dos candidatos do processo também têm {{ axis.preferred }}.</p>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (table().length) {
+    <section class="grid gap-1.5" data-testid="mbti-types">
+      <h3 class="m-0 text-[10.5px] font-semibold uppercase tracking-[.045em] text-ink-3">Onde está entre os {{ groupSize() }} candidatos</h3>
+      <div class="grid grid-cols-4 gap-1">
+        @for (type of table(); track type.code) {
+          <div class="grid justify-items-center rounded-md border px-1 py-1.5 text-center" [class]="type.code === code() ? 'border-unip ring-2 ring-unip' : 'border-line'"
+               [style.background]="'color-mix(in srgb, var(--color-unip) ' + type.strength + '%, var(--color-card))'" [title]="type.name + ' · ' + type.family" [attr.data-testid]="'type-' + type.code">
+            <strong class="text-[11.5px] text-ink">{{ type.code }}</strong>
+            <span class="max-w-full truncate text-[10px] text-ink-2">{{ type.name }}</span>
+            <span class="text-[10.5px] font-semibold text-ink">{{ type.total }}</span>
+          </div>
+        }
+      </div>
+      <p class="m-0 text-[11px] text-ink-3">Quanto mais forte a cor, mais candidatos com o tipo. A borda marca este candidato.</p>
+    </section>
+  }
+</div>

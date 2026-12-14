@@ -1,0 +1,16 @@
+<a class="mb-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-2 no-underline hover:text-unip" routerLink="/academico/quizzes">← Voltar para quizzes</a>
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card">
+  <div [class]="ui.toolbar">
+    <h2 class="m-0 min-w-0 flex-1 truncate text-[15px] font-bold text-ink" data-testid="detail-title">{{ store.name() }}</h2>
+    <div [class]="ui.tabs" role="group" aria-label="Visão">
+      <button type="button" [class]="ui.tab" [attr.aria-pressed]="tab() === 'participants'" (click)="tab.set('participants')">Participantes</button>
+      <button type="button" [class]="ui.tab" [attr.aria-pressed]="tab() === 'ranking'" (click)="tab.set('ranking')" data-testid="tab-ranking">Ranking</button>
+    </div>
+  </div>
+  <div class="p-[18px]">
+    @if (store.loading()) {<div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>}
+    @else if (tab() === 'participants') {<app-participant-table [participants]="store.participants()" (review)="review($event)" />}
+    @else {<app-ranking-table [entries]="store.ranking()" />}
+  </div>
+</section>

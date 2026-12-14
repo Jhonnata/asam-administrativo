@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiUrl } from '../../../core/api-url';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
+import { apiUrl } from '@core/services/api-url';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
 import { CourseFormOptions, Option } from '../models/course-form.models';
 
 /** Listas de apoio e gravação do curso. */

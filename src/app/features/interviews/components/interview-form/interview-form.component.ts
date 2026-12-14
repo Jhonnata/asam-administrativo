@@ -1,12 +1,12 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, AlguresTimepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent, PillSelectComponent } from '@algures/components';
-import { AutocompleteComponent, AutocompleteOption } from '../../../../shared/components/autocomplete/autocomplete.component';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { PublicId } from '../../../../core/public-id';
-import { MessageCardComponent } from '../../../../shared/components/message-card/message-card.component';
-import { ui } from '../../../../shared/ui/tw';
+import { AutocompleteComponent, AutocompleteOption } from '@shared/components/autocomplete/autocomplete.component';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { AuthStore } from '@core/services/auth.store';
+import { PublicId } from '@core/utils/public-id';
+import { MessageCardComponent } from '@shared/components/message-card/message-card.component';
+import { ui } from '@shared/ui/tw';
 import { InterviewHistoryComponent } from '../interview-history/interview-history.component';
 import { InterviewTagsComponent } from '../interview-tags/interview-tags.component';
 import { InterviewRecipientsComponent } from '../interview-recipients/interview-recipients.component';
@@ -232,7 +232,7 @@ export class InterviewFormComponent implements OnInit {
       body.attended = form.attended;
       body.info_status = form.info_status;
       body.follow_up = form.follow_up.trim() || null;
-      if (form.attended) body.note = form.note.trim() || null;
+      if (form.attended || form.info_status === 'RN') body.note = form.note.trim() || null;
       /* "Avisar por e-mail" decide se a mudança de data gera aviso. */
       body.notify = form.send_email;
       if (this.dateChanged()) body.rescheduled = true;

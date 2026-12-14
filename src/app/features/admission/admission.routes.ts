@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { crudRoute, detailRoute } from '../crud/crud.routes';
+import { crudRoute, detailRoute } from '@shared/crud/routes';
 import { ADMISSION_PROCESS_DETAIL, ADMISSION_PROCESSES } from '../crud/configs/partners.configs';
 
 /** Processos de admissão e suas etapas. */

@@ -1,0 +1,36 @@
+<form [class]="ui.aside" (ngSubmit)="send()" data-testid="form-send">
+  <div [class]="ui.asideBody">
+    @if (error()) {
+      <div [class]="ui.formError" role="alert">{{ error() }}</div>
+    }
+    @if (result()) {
+      <div [class]="ui.notice" role="status" data-testid="send-result">{{ result() }}</div>
+    }
+
+    <alg-pill-select label="Enviar para" [data]="modes" [value]="mode()" (valueChange)="mode.set($any($event))" data-testid="send-mode" />
+
+    @if (mode() === 'class') {
+      <app-autocomplete label="Turma *" [search]="searchClasses" [value]="room()" (valueChange)="room.set($event)" data-testid="send-class" />
+    } @else if (mode() === 'apprentices') {
+      <app-autocomplete #picker label="Aprendiz *" [search]="searchApprentices" (valueChange)="pick($event)" data-testid="send-apprentice" />
+      <div class="flex flex-wrap gap-1.5">
+        @for (person of people(); track person.id) {
+          <span class="inline-flex items-center gap-1 rounded-full bg-chip py-1 pl-3 pr-1 text-[11.5px] text-ink">
+            {{ person.text }}
+            <button type="button" class="cursor-pointer border-0 bg-transparent px-1.5 text-ink-3" (click)="drop(person.id)"
+                    [attr.aria-label]="'Remover ' + person.text">×</button>
+          </span>
+        }
+      </div>
+    } @else {
+      <p class="text-[12px] text-ink-2">Todos os aprendizes ativos hoje. Quem entrar depois precisa ser incluído à parte.</p>
+    }
+  </div>
+
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Fechar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="sending() || !valid()" data-testid="send">
+      {{ sending() ? 'Enviando…' : 'Enviar' }}
+    </button>
+  </div>
+</form>

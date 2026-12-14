@@ -1,9 +1,9 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage, fieldErrors } from '../../../core/api-error';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { AuthStore } from '../../auth/states/auth.store';
+import { apiErrorMessage, fieldErrors } from '@core/models/api-error';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { AuthStore } from '@core/services/auth.store';
 import { printApprenticeBadge, printApprenticeBadgeV2 } from '../contract-badge';
 import { BadgeContract } from '../models/contract-badge.models';
 import { VacationFormValue, VacationsState } from '../models/contract-vacations.models';

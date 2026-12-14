@@ -1,9 +1,9 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withFeedback } from '../../../shared/states/with-feedback';
-import { withForm } from '../../../shared/states/with-form';
-import { AuthStore } from '../../auth/states/auth.store';
+import { ApiResource } from '@shared/services/api-resource';
+import { withFeedback } from '@shared/states/with-feedback';
+import { withForm } from '@shared/states/with-form';
+import { AuthStore } from '@core/services/auth.store';
 import { AccessAction, AccessModule } from '../models/access.models';
 import { ActionFormValue, ModuleFormValue, ModulesState } from '../models/modules.models';
 

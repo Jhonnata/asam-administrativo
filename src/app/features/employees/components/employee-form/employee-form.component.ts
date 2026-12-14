@@ -1,10 +1,10 @@
 import { Component, computed, input, OnInit, output, Signal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { initials } from '../../../../core/format';
-import { PublicId } from '../../../../core/public-id';
-import { PhotoCropComponent } from '../../../../shared/components/photo-crop/photo-crop.component';
-import { ui } from '../../../../shared/ui/tw';
+import { initials } from '@core/utils/format';
+import { PublicId } from '@core/utils/public-id';
+import { PhotoCropComponent } from '@shared/components/photo-crop/photo-crop.component';
+import { ui } from '@shared/ui/tw';
 import { Employee, EmployeeFormState, EmployeeFormValue, Option } from '../../models/employee.models';
 
 /** Cadastro de funcionário; a foto só pode ser enviada depois de criado. Quem grava é a página. */

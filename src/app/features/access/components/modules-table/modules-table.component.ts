@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { SafeHtmlPipe } from '@algures/components';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { tag, ui } from '@shared/ui/tw';
 import { AccessAction, AccessModule } from '../../models/access.models';
 
 /** Tabela dos módulos com as ações de cada um. */

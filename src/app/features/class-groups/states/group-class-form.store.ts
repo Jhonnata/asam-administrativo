@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
 import { Option } from '../models/group-class-form.models';
 
 /** Cadastro da turma dentro de um grupo. */

@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
-import { PublicId } from '../../../../core/public-id';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
 import { CourseFormStore } from '../../states/course-form.store';
 
 /**

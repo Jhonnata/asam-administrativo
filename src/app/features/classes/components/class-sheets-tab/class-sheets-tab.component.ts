@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
-import { QueryValue } from '../../../../core/v2-table';
+import { QueryValue } from '@shared/grid/utils/v2-table';
 import { AsideService, EAsideCustomSize } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 import { OVERVIEW_SHEETS, sheetName } from '../../configs/class-overview.configs';
 import { AttendanceSheetFormComponent } from '../attendance-sheet-form/attendance-sheet-form.component';
 import { SheetAttendanceComponent } from '../sheet-attendance/sheet-attendance.component';

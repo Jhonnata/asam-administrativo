@@ -1,9 +1,10 @@
 import { Route } from '@angular/router';
-import { PageData } from '../../shared/layouts/admin/layout.types';
-import { permissionGuard } from '../auth/guards/auth.guard';
+import { PageData } from '@layout/layout.types';
+import { permissionGuard } from '@core/guards/auth.guard';
 
 /** Telas do módulo de turmas: lista, overview da turma, boletim e desempenho do aprendiz, e as turmas do instrutor. */
 export const CLASS_ROUTES: Route[] = [
+  { path: 'turmas/todas', redirectTo: '/turmas', pathMatch: 'full' },
   {
     path: 'turmas',
     data: { title: 'Turmas', subtitle: 'Iniciação, Formação Continuada, Aprendizagem Profissional e aprendizes próximos de evoluir' } satisfies PageData,

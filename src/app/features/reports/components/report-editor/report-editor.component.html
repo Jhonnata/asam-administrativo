@@ -1,0 +1,29 @@
+@let current = state()();
+<form [class]="ui.aside" (ngSubmit)="submitted.emit(value)" data-testid="report-editor">
+  <div [class]="ui.asideBody">
+    @if (current.error) {<div [class]="ui.formError" role="alert">{{ current.error }}</div>}
+    @if (current.loading) {<div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>}
+    @else {
+      <alg-input mode="floating-label" label="Nome*" name="name" [(ngModel)]="value.name" data-testid="report-name" />
+      <div>
+        <alg-select-box label="Permissão" mode="floating-label" name="profiles" [data]="profiles()()" field-value="id" field-text="text" [(ngModel)]="value.profiles" multiple dropdown-parent="body" data-testid="report-profiles" />
+        <p [class]="ui.fieldHint">Para mostrar a todos, não selecione uma permissão.</p>
+      </div>
+      <div>
+        <app-floating-textarea label="JSON da definição" [rows]="14" name="definition" [(ngModel)]="value.definition" class="font-mono" data-testid="report-definition" />
+        <div class="mt-1.5 flex items-center gap-2">
+          <button type="button" [class]="ui.btnOutline" (click)="checked.emit(value.definition)" data-testid="report-check">Validar definição</button>
+          @if (current.checked) {<span class="text-[11.5px] text-teal" data-testid="report-valid">Definição válida.</span>}
+        </div>
+        @if (current.problems.length) {
+          <ul class="mt-1.5 mb-0 pl-4 text-[11.5px] text-bad" data-testid="report-problems">@for (problem of current.problems; track $index) {<li>{{ problem }}</li>}</ul>
+        }
+      </div>
+      <app-floating-textarea label="Descrição" [rows]="3" name="description" [(ngModel)]="value.description" />
+    }
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="current.saving || current.loading || !value.name.trim()" data-testid="report-save">{{ current.saving ? 'Gravando…' : 'Continuar' }}</button>
+  </div>
+</form>

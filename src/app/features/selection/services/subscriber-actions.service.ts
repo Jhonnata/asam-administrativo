@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
 import { AsideService, EAsideCustomSize } from '@algures/components';
-import { ConfirmService } from '../../../shared/services/confirm.service';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ApiResource } from '@shared/services/api-resource';
 import { InterviewFormComponent } from '../../interviews/components/interview-form/interview-form.component';
 import { askDecision } from '../components/subscriber-decision/subscriber-decision.dialog';
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { BatchResult, ProcessStep } from '../models/subscriber-actions.models';
 
 /**

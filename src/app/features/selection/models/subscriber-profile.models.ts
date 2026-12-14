@@ -1,5 +1,5 @@
 import { ProcessStep } from './subscriber-actions.models';
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 export interface SubscriberStep extends ProcessStep {
   passed: boolean; entered_at?: string | null; approved?: boolean; approved_by?: string | null; approved_at?: string | null; note?: string | null;
@@ -35,7 +35,7 @@ export interface Subscriber {
   personality_tests: SubscriberPersonality[];
 }
 
-export interface Answers { score: number; finished: boolean; questions: { question_id: number; name: string; points: number; score: number; answers: { description: string | null; is_correct: boolean | null; text: string | null; score: number }[] }[] }
+export interface Answers { score: number; finished: boolean; questions: { question_id: number; name: string; points: number; score: number; answers: { description: string | null; is_correct: boolean | null; text: string | null; score: number; note?: string | null }[] }[] }
 
 export interface ProfileState {
   processId: string;

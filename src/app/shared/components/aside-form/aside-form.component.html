@@ -1,0 +1,12 @@
+<form [class]="ui.aside" (submit)="submit($event)" [attr.data-testid]="testid()" novalidate>
+  <div [class]="ui.asideBody">
+    @if (state().error) {<div [class]="ui.formError" role="alert">{{ state().error }}</div>}
+    <div class="crud-form grid grid-cols-2 gap-x-4 gap-y-3.5 max-md:grid-cols-1">
+      <ng-content />
+    </div>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="state().saving || !valid()" data-testid="save">{{ state().saving ? 'Salvando…' : 'Salvar' }}</button>
+  </div>
+</form>

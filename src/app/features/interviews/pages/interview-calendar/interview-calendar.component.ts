@@ -3,21 +3,22 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AsideService, EAsideCustomSize } from '@algures/components';
 import {
   AsamCalendarComponent, AsamCalendarEvent, AsamCalendarMenu, AsamCalendarMore, AsamCalendarMove,
-} from '../../../../shared/components/asam-calendar/asam-calendar.component';
-import { LayoutStore } from '../../../../shared/layouts/admin/states/layout.store';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
+} from '@shared/components/asam-calendar/asam-calendar.component';
+import { LayoutStore } from '@layout/states/layout.store';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
 import { InterviewCardComponent } from '../../components/interview-card/interview-card.component';
 import { InterviewDayListComponent } from '../../components/interview-day-list/interview-day-list.component';
 import { InterviewFiltersComponent } from '../../components/interview-filters/interview-filters.component';
 import { InterviewFormComponent } from '../../components/interview-form/interview-form.component';
+import { InterviewReturnComponent } from '../../components/interview-return/interview-return.component';
 import { InterviewMenuComponent } from '../../components/interview-menu/interview-menu.component';
 import { InterviewMenuAction, InterviewMenuState } from '../../models/interview-menu.models';
 import { hourOf, stamp, ymd } from '../../models/interview.dates';
 import { InterviewData } from '../../models/interview.models';
 import { InterviewCalendarStore } from '../../states/interview-calendar.store';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 /**
  * Agenda de entrevistas no calendário do ASAM (mês, semana, dia e ano). A tela junta os filtros, o calendário e o menu
@@ -68,7 +69,23 @@ export class InterviewCalendarComponent {
   /** Desativar pede confirmação; o resto vai direto. */
   async perform(action: InterviewMenuAction): Promise<void> {
     if (action.kind === 'deactivate' && !await this.confirm.ask({ title: 'Desativar entrevista', message: `Realmente deseja desativar a entrevista de ${action.title}? Ela sai da agenda.`, confirmLabel: 'Desativar', danger: true })) return;
+    if (action.kind === 'return' && action.value === 'RN') {
+      this.askNote(action);
+      return;
+    }
     await this.store.perform(action);
+  }
+
+  /** O retorno negativo leva uma observação, escrita no painel lateral antes de gravar. */
+  private askNote(action: InterviewMenuAction & { kind: 'return' }): void {
+    this.aside.open(InterviewReturnComponent, {
+      inputs: { person: action.title, current: action.row.note ?? '' },
+      outputs: { confirmed: (note: string) => void this.store.perform({ ...action, note }) },
+      title: 'Retorno negativo',
+      target: 'custom',
+      size: EAsideCustomSize.w30,
+      id: `interviews-return-${action.id}`,
+    });
   }
 
   /** Arrastar um compromisso grava a nova data e marca como reagendado. */

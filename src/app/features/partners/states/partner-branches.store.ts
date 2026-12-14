@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
 import { Family, PartnerBranchesState } from '../models/partner-branches.models';
 
 /** Matriz e filiais de uma empresa, achadas pela raiz do CNPJ. */

@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage } from '../../../core/api-error';
-import { apiUrl } from '../../../core/api-url';
-import { camelData } from '../../../core/case';
-import { PublicId } from '../../../core/public-id';
+import { apiErrorMessage } from '@core/models/api-error';
+import { apiUrl } from '@core/services/api-url';
+import { camelData } from '@core/utils/case';
+import { PublicId } from '@core/utils/public-id';
 import { ApiResume, ResumeState } from '../models/apprentice-resume-page.models';
 import { ApprenticeResume, emptyResumeData } from '../models/apprentice-resume.models';
 

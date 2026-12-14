@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage } from '../../../core/api-error';
-import { apiUrl } from '../../../core/api-url';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { apiUrl } from '@core/services/api-url';
+import { ApiResource } from '@shared/services/api-resource';
 import { CourseSubject, CourseSubjectsState, Mode, Option } from '../models/course-subjects.models';
 
 const INITIAL: CourseSubjectsState = { courseId: '', subjects: [], allSubjects: [], classifications: [], loading: true, busy: false, error: '', formError: '', mode: null };

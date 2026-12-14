@@ -1,8 +1,8 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
 import { ClassGroupFormOptions, CourseSubject, Option } from '../models/class-group-form.models';
 
 const INITIAL: ClassGroupFormOptions = { courses: [], educators: [], lessons: [], groups: [], subjects: [] };

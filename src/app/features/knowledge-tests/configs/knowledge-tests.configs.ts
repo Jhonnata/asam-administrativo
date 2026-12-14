@@ -1,4 +1,4 @@
-import { CrudConfig } from '../../crud/models/crud.models';
+import { CrudConfig } from '@shared/crud/models/crud.models';
 
 /** Tabela do painel "Questões" do legado: ordem, pontuação e temporizador editáveis na linha, "Publicado?" no switch. */
 export const KNOWLEDGE_TEST_QUESTIONS: CrudConfig = {

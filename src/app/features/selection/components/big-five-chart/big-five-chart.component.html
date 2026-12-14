@@ -1,0 +1,53 @@
+<div class="grid gap-3">
+  <figure class="m-0 rounded-lg border border-line p-3">
+    <svg viewBox="-30 0 420 270" class="mx-auto block w-full max-w-[460px]" role="img" aria-label="Perfil nos cinco fatores, de 0 a 5" data-testid="big-five-radar">
+      @for (ring of rings(); track $index) {<polygon [attr.points]="ring" fill="none" class="stroke-line" stroke-width="1" />}
+      @for (spoke of spokes(); track spoke.factor.key) {
+        <line [attr.x1]="center.x" [attr.y1]="center.y" [attr.x2]="spoke.end.x" [attr.y2]="spoke.end.y" class="stroke-line" stroke-width="1" />
+      }
+      @if (group(); as points) {<polygon [attr.points]="points" fill="none" class="stroke-ink-3" stroke-width="1.5" stroke-dasharray="4 3" />}
+      <polygon [attr.points]="candidate()" class="fill-unip/15 stroke-unip" stroke-width="2" stroke-linejoin="round" />
+      @for (spoke of spokes(); track spoke.factor.key) {
+        <g>
+          <title>{{ spoke.factor.name }}: {{ number(spoke.factor.score) }} de 5@if (compared()) { · média dos candidatos {{ number(spoke.factor.group_average ?? 0) }}}</title>
+          <circle [attr.cx]="spoke.dot.x" [attr.cy]="spoke.dot.y" r="10" fill="transparent" />
+          <circle [attr.cx]="spoke.dot.x" [attr.cy]="spoke.dot.y" r="4" class="fill-unip stroke-card" stroke-width="2" />
+        </g>
+        <text [attr.x]="spoke.label.x" [attr.y]="spoke.label.y" [attr.text-anchor]="spoke.anchor" class="fill-ink-2 text-[10.5px]">
+          {{ spoke.factor.short }}
+          <tspan [attr.x]="spoke.label.x" dy="13" class="fill-ink text-[11.5px] font-bold">{{ number(spoke.factor.score) }}</tspan>
+        </text>
+      }
+    </svg>
+    @if (compared()) {
+      <figcaption class="mt-1 flex flex-wrap justify-center gap-4 text-[11px] text-ink-2">
+        <span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-5 rounded-full bg-unip"></span>Este candidato</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 border-dashed border-ink-3"></span>Média dos candidatos do processo</span>
+      </figcaption>
+    }
+  </figure>
+
+  <ul class="m-0 grid list-none gap-2.5 p-0">
+    @for (factor of factors(); track factor.key) {
+      <li class="rounded-lg border border-line p-3" [attr.data-testid]="'factor-' + factor.key">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong class="text-[12.5px] text-ink">{{ factor.name }}</strong>
+          <span [class]="tag(levels[factor.level].tone)">{{ levels[factor.level].label }}</span>
+          <span class="ml-auto text-[13px] font-bold text-ink">{{ number(factor.score) }}<span class="text-[11px] font-normal text-ink-3"> de 5</span></span>
+        </div>
+        <p class="m-0 mt-0.5 text-[11px] text-ink-3">{{ factor.about }}</p>
+        <div class="relative mt-2 h-2 rounded-full bg-chip">
+          <span class="block h-full rounded-full bg-unip" [style.width.%]="position(factor.score)"></span>
+          @if (factor.group_average !== null) {
+            <span class="absolute -top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-ink ring-2 ring-card" [style.left.%]="position(factor.group_average)"
+                  [title]="'Média dos candidatos: ' + number(factor.group_average)"></span>
+          }
+        </div>
+        @if (factor.group_average !== null) {
+          <p class="m-0 mt-1.5 text-[11px] text-ink-3">Média dos candidatos: <strong class="text-ink-2">{{ number(factor.group_average) }}</strong> · nota maior que a de {{ factor.above_percent }}% deles</p>
+        }
+        <p class="m-0 mt-1.5 text-[12px] leading-relaxed text-ink-2">{{ factor.meaning }}</p>
+      </li>
+    }
+  </ul>
+</div>

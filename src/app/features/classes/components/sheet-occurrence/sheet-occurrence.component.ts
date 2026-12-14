@@ -1,9 +1,9 @@
 import { Component, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudOption } from '../../../crud/models/crud.models';
-import { PublicId } from '../../../../core/public-id';
+import { ui } from '@shared/ui/tw';
+import { CrudOption } from '@shared/crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
 import { SheetOccurrenceStore } from '../../states/sheet-occurrence.store';
 
 /**

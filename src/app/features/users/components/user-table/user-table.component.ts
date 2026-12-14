@@ -1,10 +1,10 @@
 import { Component, input, output, viewChild } from '@angular/core';
 import { SafeHtmlPipe } from '@algures/components';
-import { gridPreferencesUrl } from '../../../../core/grid-comments';
-import { GridRemoteConfig, GridTableComponent, IGridColumn, NGridColumn } from '../../../../shared/components/grid-table';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { ApiUser } from '../../../auth/models/auth.models';
+import { gridPreferencesUrl } from '@shared/grid/services/grid-comments';
+import { GridRemoteConfig, GridTableComponent, IGridColumn, NGridColumn } from '@shared/components/grid-table';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { tag, ui } from '@shared/ui/tw';
+import { ApiUser } from '@core/models/auth.models';
 import { USER_TABLE_KEY, USER_TYPES } from '../../configs/users.configs';
 import { UsersPermissions } from '../../models/users.models';
 

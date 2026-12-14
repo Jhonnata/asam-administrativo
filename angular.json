@@ -15,10 +15,25 @@
       "prefix": "app",
       "architect": {
         "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "projectName": "administrativo",
+            "tsConfig": "tsconfig.federation.json",
+            "entryPoints": ["src/main.ts"],
+            "cacheExternalArtifacts": true
+          },
+          "configurations": {
+            "production": { "target": "administrativo:esbuild:production" },
+            "development": { "target": "administrativo:esbuild:development", "dev": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "esbuild": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
+            "polyfills": ["es-module-shims"],
             "assets": [
               {
                 "glob": "**/*",
@@ -73,14 +88,29 @@
           "defaultConfiguration": "production"
         },
         "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "projectName": "administrativo",
+            "tsConfig": "tsconfig.federation.json",
+            "entryPoints": ["src/main.ts"],
+            "target": "administrativo:serve-original:development",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 4300
+          },
+          "configurations": {
+            "production": { "target": "administrativo:serve-original:production" },
+            "development": { "target": "administrativo:serve-original:development" }
+          },
+          "defaultConfiguration": "development"
+        },
+        "serve-original": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": {
-              "buildTarget": "administrativo:build:production"
-            },
-            "development": {
-              "buildTarget": "administrativo:build:development"
-            }
+            "production": { "buildTarget": "administrativo:esbuild:production" },
+            "development": { "buildTarget": "administrativo:esbuild:development" }
           },
           "defaultConfiguration": "development"
         },

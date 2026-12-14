@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 export interface Enrollment { number: string; status: string | null; approved_at: string | null; process_id: PublicId; process_name: string; started_at: string | null; ended_at: string | null; step_name: string | null }
 

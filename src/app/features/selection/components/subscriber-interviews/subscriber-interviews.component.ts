@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { shortDate } from '../../../../core/format';
-import { ui } from '../../../../shared/ui/tw';
+import { shortDate } from '@core/utils/format';
+import { ui } from '@shared/ui/tw';
 import { SubscriberActivity, SubscriberInterview } from '../../models/subscriber-profile.models';
 
 /** As entrevistas de um selo da agenda (abertas ou finalizadas) e o que foi feito nelas. */

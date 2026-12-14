@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { ApiResource } from '@shared/services/api-resource';
 
 /** Questão completa (com as alternativas), para a prévia. */
 export const QuestionViewStore = signalStore(

@@ -1,5 +1,5 @@
 import { ABSENCES } from '../../crud/configs/classes.configs';
-import { CrudBarPart, CrudColumn, CrudConfig, CrudRow } from '../../crud/models/crud.models';
+import { CrudBarPart, CrudColumn, CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 import { OCCURRENCES } from '../../crud/configs/documents.configs';
 import { Row } from '../models/class-overview.models';
 

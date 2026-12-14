@@ -1,11 +1,11 @@
 import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { FloatingTextareaComponent } from '../../../../shared/components/floating-textarea/floating-textarea.component';
-import { RecordFormStore } from '../../../../shared/states/record-form.store';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
-import { BIG_FIVE_TRAITS, TRAIT_OPTIONS, traitLabel } from '../../configs/personality-traits.configs';
+import { FloatingTextareaComponent } from '@shared/components/floating-textarea/floating-textarea.component';
+import { RecordFormStore } from '@shared/states/record-form.store';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
+import { BIG_FIVE_TRAITS, TRAIT_OPTIONS, traitLabel } from '@shared/configs/personality-traits.configs';
 
 /**
  * "Adicionar Mensagem" / "Editar Mensagem" do legado: o fator, a faixa de pontuação em que a mensagem aparece

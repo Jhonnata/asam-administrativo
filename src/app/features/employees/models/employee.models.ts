@@ -1,5 +1,5 @@
-import { PublicId } from '../../../core/public-id';
-import { StatusFilter } from '../../../shared/components/status-filter/status-filter.component';
+import { PublicId } from '@core/utils/public-id';
+import { StatusFilter } from '@shared/components/status-filter/status-filter.component';
 
 export interface Employee {
   id: number;

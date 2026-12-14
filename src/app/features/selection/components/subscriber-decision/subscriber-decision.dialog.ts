@@ -3,8 +3,8 @@ import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ToggleSwitchComponent, RichTextComponent } from '@algures/components';
-import { FloatingTextareaComponent } from '../../../../shared/components/floating-textarea/floating-textarea.component';
-import { ui } from '../../../../shared/ui/tw';
+import { FloatingTextareaComponent } from '@shared/components/floating-textarea/floating-textarea.component';
+import { ui } from '@shared/ui/tw';
 import { DecisionOptions, DecisionResult } from '../../models/subscriber-decision.models';
 
 /**

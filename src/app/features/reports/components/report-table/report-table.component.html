@@ -1,0 +1,28 @@
+<grid-table [table-key]="tableKey" [preferences-endpoint]="preferencesUrl" theme="default" header-style="board" density="compact" [row-accent]="true"
+            [remote]="remote()" [columns]="columns()" [per-page]="10" [show-per-page]="true" [per-page-options]="[10, 20, 50]"
+            [show-footer]="true" copyright="Copyright © 2026 ASAM" [emit-row-clicked]="false" no-data-text="Nenhum relatório encontrado."
+            (statusChanged)="changed.emit('Situação alterada.')">
+  <nifty-grid-column column="profiles"><ng-template let-row>
+    <div [class]="ui.cellTags">
+      @for (code of row.profiles ?? []; track code) {<span [class]="tag('b')">{{ code }}</span>}
+      @empty {<span [class]="ui.cellMuted">Todos</span>}
+    </div>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="state"><ng-template let-row>
+    <span [class]="ui.cellPad"><span [class]="tag(row.deleted_at ? 'r' : row.activated ? 'g' : 'n')">{{ row.deleted_at ? 'Excluído' : row.activated ? 'Ativo' : 'Inativo' }}</span></span>
+  </ng-template></nifty-grid-column>
+  <nifty-grid-column column="actions"><ng-template let-row>
+    <div [class]="ui.rowActions">
+      @if (row.deleted_at) {
+        @if (permissions().delete) {<button type="button" [class]="ui.rowAction" title="Restaurar" aria-label="Restaurar" (click)="restore.emit(row)"><i class="pli-repeat-2"></i></button>}
+      } @else {
+        @if (permissions().update) {
+          <button type="button" [class]="ui.rowAction" title="Editar" aria-label="Editar" (click)="edit.emit(row)" data-testid="row-edit"><i class="pli-pen-4"></i></button>
+          <button type="button" [class]="ui.rowAction" title="SQL" aria-label="SQL" (click)="sql.emit(row)" data-testid="row-sql"><i class="pli-coding"></i></button>
+        }
+        @if (permissions().export) {<button type="button" [class]="ui.rowAction" title="Executar Relatório" aria-label="Executar Relatório" (click)="execute.emit(row)"><i class="pli-eye"></i></button>}
+        @if (permissions().delete) {<button type="button" [class]="ui.rowAction" title="Remover" aria-label="Remover" (click)="remove.emit(row)" data-testid="row-remove"><i class="pli-trash"></i></button>}
+      }
+    </div>
+  </ng-template></nifty-grid-column>
+</grid-table>

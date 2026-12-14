@@ -1,7 +1,7 @@
-import { CrudRow } from '../crud/models/crud.models';
-import { save, zip } from '../../shared/utils/table-export';
-import { PdfLine, textPdf } from '../../shared/utils/text-pdf';
-import { PublicId } from '../../core/public-id';
+import { CrudRow } from '@shared/crud/models/crud.models';
+import { save, zip } from '@shared/utils/table-export';
+import { PdfLine, textPdf } from '@shared/utils/text-pdf';
+import { PublicId } from '@core/utils/public-id';
 import { Row, Get } from './models/class-exports.models';
 
 const safeName = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'turma';

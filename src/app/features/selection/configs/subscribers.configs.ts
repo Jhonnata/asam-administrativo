@@ -1,5 +1,5 @@
-import { COMMENT_COLUMN } from '../../../core/grid-comments';
-import { IGridColumn } from '../../../shared/components/grid-table';
+import { COMMENT_COLUMN } from '@shared/grid/services/grid-comments';
+import { IGridColumn } from '@shared/components/grid-table';
 
 export const GENDERS = [{ id: 'F', text: 'Feminino' }, { id: 'M', text: 'Masculino' }, { id: 'O', text: 'Outro / LGBTQIA+' }];
 export const GENDER_LABEL: Record<string, string> = { F: 'Feminino', M: 'Masculino', O: 'LGBTQIA+' };
@@ -24,8 +24,7 @@ export function subscriberColumns(selectable: boolean, overview: boolean): IGrid
     { field: 'cpf', columnDef: 'cpf', text: 'CPF', type: 'text', sort: true, sortField: 'cpf', width: '138px' },
     { field: 'gender', columnDef: 'gender', text: 'Sexo', type: 'text', sort: true, sortField: 'gender', width: '76px' },
     { field: 'birthdate', columnDef: 'birthdate', text: 'Nasc.', type: 'text', sort: true, sortField: 'birthdate', width: '94px' },
-    { field: 'number', columnDef: 'number', text: 'Nº Inscrição', type: 'text', sort: true, sortField: 'number', width: '146px' },
-    { field: 'enrolled_at', columnDef: 'enrolled_at', text: 'Data Inscrição', type: 'text', sort: true, sortField: 'enrolled_at', width: '126px' },
+    { field: 'number', columnDef: 'number', text: 'Inscrição', type: 'text', sort: true, sortField: 'number', width: '146px' },
     { field: 'status', columnDef: 'actions', text: overview ? 'Overview' : 'Ações', type: 'text', width: '168px' },
   ];
   const check: IGridColumn = { field: 'current_step', columnDef: 'check', text: '', type: 'text', width: '36px', resizable: false };

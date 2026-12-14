@@ -1,8 +1,8 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { QueryValue } from '../../../core/v2-table';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { QueryValue } from '@shared/grid/utils/v2-table';
+import { ApiResource } from '@shared/services/api-resource';
 import { exportNameTags } from '../class-name-tags';
 import { ClassSubscribersTabState, Row } from '../models/class-subscribers-tab.models';
 

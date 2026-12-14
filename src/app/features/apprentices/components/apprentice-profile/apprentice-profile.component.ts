@@ -2,19 +2,20 @@ import { Component, computed, effect, inject, input, OnInit, signal, untracked }
 import { FormsModule } from '@angular/forms';
 import { AsideService, EAsideCustomSize, SelectBox } from '@algures/components';
 import { Observable } from 'rxjs';
-import { snakeKeys } from '../../../../core/case';
-import { gridPreferencesUrl } from '../../../../core/grid-comments';
-import { GridTableComponent, IGridCellPersistRequest, IGridRow, NGridColumn } from '../../../../shared/components/grid-table';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { snakeKeys } from '@core/utils/case';
+import { gridPreferencesUrl } from '@shared/grid/services/grid-comments';
+import { GridTableComponent, IGridCellPersistRequest, IGridRow, NGridColumn } from '@shared/components/grid-table';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { tag, ui } from '@shared/ui/tw';
 import { profileTables } from '../../configs/profile-tables.configs';
 import { DOCUMENT_TYPE_LABELS, DOCUMENT_TYPES, EDITABLE_TABS, FINISHED_CONTRACT, PROFILE_TABS, RELATION_LABELS, RELATION_TABS } from '../../configs/profile.configs';
-import { contractStatus, ApprenticeRow, formatCpf, initials, isActive } from '../../models/apprentice.models';
+import { contractStatus, ApprenticeRow, initials, isActive } from '../../models/apprentice.models';
+import { formatCpf } from '@shared/utils/person-format';
 import { DocItem, Person, ProfileTables, RelationTab, TabId } from '../../models/apprentice-profile.models';
 import { aboutSections, classNames, date, isOn } from '../../profile.utils';
 import { ApprenticeProfileStore } from '../../states/apprentice-profile.store';
 import { ApprenticeCoursesComponent } from '../apprentice-courses/apprentice-courses.component';
-import { ApprenticeRelationFormComponent } from '../apprentice-relation-form/apprentice-relation-form.component';
+import { ApprenticeRelationFormComponent } from '@shared/components/apprentice-relation-form/apprentice-relation-form.component';
 
 /**
  * Perfil do aprendiz em página (o "Visualizar" do admin antigo): cabeçalho com RA, CPF, e-mail, celular e situação,

@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { crudRoute } from '../crud/crud.routes';
+import { crudRoute } from '@shared/crud/routes';
 import { CERTIFICATES, COURSES } from '../crud/configs/crud.configs';
 
 /** Cursos e modelos de certificado. */

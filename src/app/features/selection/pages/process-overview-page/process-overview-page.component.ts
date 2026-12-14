@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 import { ProcessOverviewComponent } from '../../components/process-overview/process-overview.component';
 import { ProcessPageStore } from '../../states/process-page.store';
 

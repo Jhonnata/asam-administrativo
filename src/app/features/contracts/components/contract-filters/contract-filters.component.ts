@@ -1,8 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { dateOf, dayOf } from '../../../../shared/utils/datepicker-dates';
+import { ui } from '@shared/ui/tw';
+import { dateOf, dayOf } from '@shared/utils/datepicker-dates';
 import { CLASS_MODES, CONTRACT_STATUS, PAYROLL_OPTIONS, PERIOD_FIELDS } from '../../configs/contracts.configs';
 import { ContractFilters, FilterPatch, PeriodPreset } from '../../models/contracts-page.models';
 

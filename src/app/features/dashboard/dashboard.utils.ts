@@ -1,7 +1,7 @@
 import { ROLE_METRICS, ROLE_PANELS } from './configs/dashboard.configs';
 import { ChartItem } from './models/chart-options.models';
-import { Metric } from './models/dashboard.metrics';
-import { DashboardStats } from './models/dashboard.models';
+import { Metric } from '@shared/models/dashboard.metrics';
+import { DashboardStats } from '@shared/models/dashboard.models';
 import { Attention, DashboardAccess, DonutPanel, Kpi, Panel, Shortcut } from './models/dashboard-page.models';
 import { donutOption, fmtNum, fmtPct } from './services/chart-options';
 

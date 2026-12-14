@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, RichTextComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { DraftClassification } from '../../models/course-new-subject.models';
 import { NewSubjectStore } from '../../states/new-subject.store';
 

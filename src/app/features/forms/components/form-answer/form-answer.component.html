@@ -1,0 +1,51 @@
+<div [class]="ui.aside" data-testid="form-answer">
+  <div [class]="ui.asideBody">
+    @if (error()) {
+      <div [class]="ui.formError" role="alert">{{ error() }}</div>
+    }
+
+    @if (answer(); as item) {
+      <div class="text-[11.5px] text-ink-3" data-testid="answer-status">
+        {{ item.template.name }} · {{ status() }}@if (latest(); as last) { · versão {{ last.version }} }
+      </div>
+      @if (latest()?.decision_note) {
+        <div [class]="ui.warning">{{ latest()!.decided_by_name }}: {{ latest()!.decision_note }}</div>
+      }
+
+      <dl class="m-0 flex flex-col gap-3">
+        @for (field of item.fields; track field.key) {
+          <div>
+            <dt [class]="ui.fieldLabel">{{ field.label }}</dt>
+            <dd class="m-0 whitespace-pre-line text-[12.5px] text-ink">
+              @if (field.type === 'file') {
+                @for (file of files(field); track file.id) {
+                  <a class="mr-3 text-unip underline" [href]="file.url" target="_blank" rel="noopener">{{ file.name }}</a>
+                } @empty { — }
+              } @else {
+                {{ text(field) }}
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+
+      @if (canDecide()) {
+        <label class="block">
+          <span [class]="ui.fieldLabel">Observação (obrigatória para devolver)</span>
+          <textarea rows="3" class="w-full rounded-[7px] border border-line bg-card p-2 text-[12px] text-ink" data-testid="decision-note"
+                    [value]="note()" (input)="note.set($any($event.target).value)"></textarea>
+        </label>
+      }
+    } @else if (!error()) {
+      <div [class]="ui.state" role="status">Carregando…</div>
+    }
+  </div>
+
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Fechar</button>
+    @if (canDecide()) {
+      <button type="button" [class]="ui.btnOutline" [disabled]="saving()" (click)="decide('return')" data-testid="return-answer">Devolver para correção</button>
+      <button type="button" [class]="ui.btnPrimary" [disabled]="saving()" (click)="decide('approve')" data-testid="approve-answer">Aprovar</button>
+    }
+  </div>
+</div>

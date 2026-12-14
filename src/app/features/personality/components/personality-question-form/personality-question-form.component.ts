@@ -1,9 +1,9 @@
 import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
-import { AGREEMENT_SCALE, BIG_FIVE_FACTORS, DISC_INPUTS, MBTI_FACTORS, PERSONALITY_TYPES } from '../../configs/personality-traits.configs';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
+import { AGREEMENT_SCALE, BIG_FIVE_FACTORS, DISC_INPUTS, MBTI_FACTORS, PERSONALITY_TYPES } from '@shared/configs/personality-traits.configs';
 import { AlternativeBody } from '../../models/personality-question-form.models';
 import { PersonalityQuestionFormStore } from '../../states/personality-question-form.store';
 

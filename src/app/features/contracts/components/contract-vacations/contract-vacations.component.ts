@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component, inject, input, output, TemplateRef, ViewContainerRef } from '@angular/core';
-import { TemplateAside } from '../../../../shared/services/template-aside';
+import { TemplateAside } from '@shared/services/template-aside';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, SelectBox } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { dateOf, dayOf } from '../../../../shared/utils/datepicker-dates';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { dateOf, dayOf } from '@shared/utils/datepicker-dates';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 import { CONTRACT_VACATIONS, VACATION_TYPES } from '../../../crud/configs/partners.configs';
 import { BadgeContract } from '../../models/contract-badge.models';
 import { ContractVacationsStore } from '../../states/contract-vacations.store';

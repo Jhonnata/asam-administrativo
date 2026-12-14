@@ -1,6 +1,6 @@
-import { remoteTable } from '../../../core/remote-table';
-import { GridRemoteConfig, IGridColumn, IGridRow } from '../../../shared/components/grid-table';
-import { CONTRACT_STATUS, DEPARTMENTS } from '../../contracts/configs/contracts.configs';
+import { remoteTable } from '@shared/grid/utils/remote-table';
+import { GridRemoteConfig, IGridColumn, IGridRow } from '@shared/components/grid-table';
+import { CONTRACT_STATUS, DEPARTMENTS } from '@shared/configs/contracts.configs';
 import { ProfileTable, ProfileTables, RelationTab } from '../models/apprentice-profile.models';
 import { classNames, date, pick } from '../profile.utils';
 import { ACTIVITY_CATEGORIES } from './profile.configs';

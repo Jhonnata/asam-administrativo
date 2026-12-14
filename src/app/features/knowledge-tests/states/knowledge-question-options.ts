@@ -1,5 +1,5 @@
-import { ApiResource } from '../../../shared/services/api-resource';
-import { CrudOption } from '../../crud/models/crud.models';
+import { ApiResource } from '@shared/services/api-resource';
+import { CrudOption } from '@shared/crud/models/crud.models';
 
 /** Questões ativas no select, pelo título (o id é um UUID, não serve de referência). */
 export async function knowledgeQuestionOptions(api: ApiResource): Promise<CrudOption[]> {

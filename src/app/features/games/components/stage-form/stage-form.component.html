@@ -1,0 +1,21 @@
+<form [class]="ui.aside" (ngSubmit)="submitted.emit(value)" data-testid="stage-form">
+  <div [class]="ui.asideBody">
+    @if (error()()) {<div [class]="ui.formError" role="alert">{{ error()() }}</div>}
+    <alg-input mode="floating-label" label="Nome*" name="name" [(ngModel)]="value.name" data-testid="stage-name" />
+    <div class="grid grid-cols-2 gap-2">
+      <alg-input mode="floating-label" label="Ordem" type="number" name="order" [(ngModel)]="value.order" />
+      <alg-select-box label="Conteúdo" mode="floating-label" name="style" [data]="styles" field-value="id" field-text="text" [(ngModel)]="value.style" dropdown-parent="body" />
+    </div>
+    @if (value.style === 'quiz') {<alg-select-box label="Quiz" mode="floating-label" name="quiz" [data]="quizzes()()" field-value="id" field-text="text" [(ngModel)]="value.quizId" [filter]="true" dropdown-parent="body" />}
+    @if (value.style === 'canvas') {<alg-select-box label="Canvas" mode="floating-label" name="canvas" [data]="canvases()()" field-value="id" field-text="text" [(ngModel)]="value.canvasId" [filter]="true" dropdown-parent="body" />}
+    <app-floating-textarea label="Descrição" [rows]="2" name="description" [(ngModel)]="value.description" />
+    <app-floating-textarea label="História" [rows]="4" name="history" [(ngModel)]="value.history" />
+    <app-floating-textarea label="Ajuda" [rows]="3" name="help" [(ngModel)]="value.help" />
+    <label class="inline-flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" name="published" [(ngModel)]="value.published" /> Publicado</label>
+    <label class="inline-flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" name="activated" [(ngModel)]="value.activated" /> Ativo</label>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()() || !value.name.trim()" data-testid="stage-save">{{ saving()() ? 'Gravando…' : 'Gravar' }}</button>
+  </div>
+</form>

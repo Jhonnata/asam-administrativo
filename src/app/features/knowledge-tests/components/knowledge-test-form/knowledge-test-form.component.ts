@@ -1,8 +1,8 @@
 import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 import { decimal, decimalText, timeProblem } from '../../knowledge-test.utils';
 import { DraftQuestion } from '../../models/knowledge-test-form.models';
 import { KnowledgeTestFormStore } from '../../states/knowledge-test-form.store';

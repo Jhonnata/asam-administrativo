@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { AuthStore } from '../../features/auth/states/auth.store';
+import { AuthStore } from '@core/services/auth.store';
 
 export interface DashboardProfile {
   code: string;

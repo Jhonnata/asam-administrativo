@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiUrl } from '../../../core/api-url';
-import { camelKeys } from '../../../core/case';
+import { apiUrl } from '@core/services/api-url';
+import { camelKeys } from '@core/utils/case';
 import { CadastralState, CadastralRow, HistoryItem } from '../models/apprentice-cadastral-page.models';
 
 /** Atualização cadastral: liberação por aprendiz e histórico dos envios. */

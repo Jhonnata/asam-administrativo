@@ -1,10 +1,10 @@
 import { inject } from '@angular/core';
 import { signalStore, withMethods, withState, patchState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
 import { AlternativeBody } from '../models/personality-question-form.models';
-import { PersonalityAlternative } from '../models/personality-traits.models';
+import { PersonalityAlternative } from '@shared/models/personality-traits.models';
 
 /** Cadastro da questão de personalidade e das alternativas dela. */
 export const PersonalityQuestionFormStore = signalStore(

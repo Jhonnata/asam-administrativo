@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
 import { ClassAssessmentsTabComponent } from '../../components/class-assessments-tab/class-assessments-tab.component';
 import { ClassCarometroTabComponent } from '../../components/class-carometro-tab/class-carometro-tab.component';
 import { ClassOverviewPanelComponent } from '../../components/class-overview-panel/class-overview-panel.component';

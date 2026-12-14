@@ -1,29 +1,29 @@
 import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AsideService } from '@algures/components';
-import { initials, shortDate } from '../../../../core/format';
-import { PublicId } from '../../../../core/public-id';
-import { SafeHtmlPipe } from '../../../../shared/pipes/safe-html.pipe';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { initials, shortDate } from '@core/utils/format';
+import { PublicId } from '@core/utils/public-id';
+import { SafeHtmlPipe } from '@shared/pipes/safe-html.pipe';
+import { tag, ui } from '@shared/ui/tw';
 import { ENROLMENT_STATUS, GENDER_LABEL } from '../../configs/subscribers.configs';
 import { Subscriber, SubscriberStep } from '../../models/subscriber-profile.models';
-import { printPersonality } from '../../selection-exports';
-import { mbtiType, personalityBars, personalityTexts, whatsappUrl } from '../../selection.utils';
+import { whatsappUrl } from '../../selection.utils';
 import { SubscriberActions } from '../../services/subscriber-actions.service';
 import { SubscriberProfileStore } from '../../states/subscriber-profile.store';
 import { ApplicantDetailsComponent } from '../applicant-details/applicant-details.component';
+import { KnowledgeAnswersComponent } from '../knowledge-answers/knowledge-answers.component';
 
 /**
  * Ficha do inscrito ("Ver Informações" do Gerenciar inscrições do admin antigo): dados e contato, gênero e nascimento da
  * inscrição (só leitura), etapas com quem aprovou ou reprovou e as ações da etapa, entrevistas, outros processos e os
- * resultados dos testes de conhecimento (com as respostas) e de personalidade.
+ * resultados dos testes de conhecimento (com as respostas). Os testes de personalidade têm relatório próprio na lista.
  *
  * É aberta num painel lateral pela lista de inscritos, por isso tem a própria store.
  */
 @Component({
   selector: 'app-subscriber-profile',
   standalone: true,
-  imports: [RouterLink, ApplicantDetailsComponent, SafeHtmlPipe],
+  imports: [RouterLink, ApplicantDetailsComponent, KnowledgeAnswersComponent, SafeHtmlPipe],
   providers: [SubscriberProfileStore],
   templateUrl: './subscriber-profile.component.html',
 })
@@ -49,10 +49,6 @@ export class SubscriberProfileComponent implements OnInit {
   readonly toggleAnswers = this.store.toggleAnswers;
   readonly person = this.store.person;
   readonly togglePerson = this.store.togglePerson;
-  readonly mbti = mbtiType;
-  readonly bars = personalityBars;
-  readonly texts = personalityTexts;
-  readonly print = printPersonality;
 
   /** A ficha mostrada: a da lista e, depois de cada ação, a recarregada da API. */
   readonly current = computed(() => this.store.subscriber() ?? this.subscriber());

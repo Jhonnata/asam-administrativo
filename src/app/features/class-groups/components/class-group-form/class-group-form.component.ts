@@ -1,10 +1,10 @@
 import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 import { dateOf, dayOf, WEEKDAYS } from '../../class-dates';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { CLASS_LETTERS } from '../../configs/class-groups.configs';
 import { Room } from '../../models/class-group-form.models';
 import { ClassGroupFormStore } from '../../states/class-group-form.store';

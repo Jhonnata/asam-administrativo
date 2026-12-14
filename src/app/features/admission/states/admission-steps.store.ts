@@ -1,9 +1,9 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
-import { AuthStore } from '../../auth/states/auth.store';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
+import { AuthStore } from '@core/services/auth.store';
 import { AdmissionStep, StepFormValue } from '../models/admission-step-form.models';
 import { AdmissionStepsState, CatalogStep } from '../models/admission-steps.models';
 

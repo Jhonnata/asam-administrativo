@@ -1,0 +1,22 @@
+@if (store.notice()) {<div [class]="ui.notice" role="status">{{ store.notice() }}</div>}
+@if (store.error()) {<div [class]="ui.warning" role="alert">{{ store.error() }}</div>}
+<section [class]="ui.card" data-testid="reports-page">
+  @if (store.permissions().update) {
+    <div [class]="ui.tabs" role="group" aria-label="Visão">
+      <button type="button" [class]="ui.tab" [attr.aria-pressed]="store.tab() === 'cards'" (click)="store.setTab('cards')" data-testid="tab-cards">Relatórios</button>
+      <button type="button" [class]="ui.tab" [attr.aria-pressed]="store.tab() === 'register'" (click)="store.setTab('register')" data-testid="tab-register">Cadastro</button>
+    </div>
+  }
+  @if (store.tab() === 'cards') {
+    <app-report-cards [reports]="store.cards()" [loading]="store.loading()" />
+  } @else {
+    <div [class]="ui.toolbar">
+      <app-status-filter [value]="store.status()" (valueChange)="store.setStatus($event)" [show-deleted]="store.permissions().delete" />
+      @if (store.permissions().create) {<button type="button" [class]="ui.btnPrimary" (click)="open(null)" data-testid="new"><i class="pli-add"></i> Cadastrar Relatório</button>}
+    </div>
+    <div [class]="ui.cardBodyGrid">
+      <app-report-table [columns]="columns()" [remote]="remote" [permissions]="store.permissions()"
+                        (edit)="open($event)" (sql)="sql($event)" (execute)="execute($event)" (remove)="remove($event)" (restore)="store.restore($event)" (changed)="store.changed($event)" />
+    </div>
+  }
+</section>

@@ -29,7 +29,6 @@ const SCREENS: [string, string, string][] = [
   ['/processos-seletivos/lista', 'Processos seletivos', 'Triagem 2026'],
   ['/relatorios', 'Relatórios', 'Aprendizes por empresa'],
   ['/turmas', 'Turmas', 'Turma Manhã 2026 - (SEGUNDA)'],
-  ['/faltas', 'Controle de faltas', 'DAVI FALTOSO'],
   ['/fluxos-de-trabalho', 'Fluxos de trabalho', 'Evolução de turma'],
   ['/ocorrencias', 'Ocorrências', 'DAVI FALTOSO'],
   ['/formularios', 'Formulários', 'Termo de imagem'],

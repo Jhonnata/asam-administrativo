@@ -1,6 +1,6 @@
-import { IGridRow } from '../../shared/components/grid-table';
+import { IGridRow } from '@shared/components/grid-table';
 import { PROFILE_GENDERS } from './configs/profile.configs';
-import { formatDate } from './models/apprentice.models';
+import { formatDate } from '@shared/utils/person-format';
 import { InfoItem, Person } from './models/apprentice-profile.models';
 
 export const text = (value: unknown): string => {

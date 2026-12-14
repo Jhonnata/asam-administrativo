@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { signalStore, withMethods } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { apiUrl } from '../../../core/api-url';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withForm } from '../../../shared/states/with-form';
+import { apiUrl } from '@core/services/api-url';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
+import { withForm } from '@shared/states/with-form';
 
 /** Gravação do modelo de certificado e da imagem de fundo. */
 export const CertificateFormStore = signalStore(

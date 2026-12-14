@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudImportComponent } from '../../../crud/components/crud-import/crud-import.component';
+import { ui } from '@shared/ui/tw';
+import { CrudImportComponent } from '@shared/crud/components/crud-import/crud-import.component';
 import { CONTRACT_IMPORT_HINT } from '../../configs/contracts.configs';
 
 /** Aba "Importar Dados": modelos, rotinas das turmas e envio da planilha. */

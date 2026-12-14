@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { shortDate } from '../../../../core/format';
+import { shortDate } from '@core/utils/format';
 import { GENDER_LABEL } from '../../configs/subscribers.configs';
 import { ApplicantDetails } from '../../models/subscriber-profile.models';
 

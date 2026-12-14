@@ -1,0 +1,11 @@
+<form [class]="ui.aside" (ngSubmit)="submitted.emit(value)">
+  <div [class]="ui.asideBody">
+    @if (error()()) {<div [class]="ui.formError" role="alert">{{ error()() }}</div>}
+    <alg-input mode="floating-label" [label]="'Nota (0 a ' + points() + ')'" type="number" name="score" [(ngModel)]="value.score" />
+    <label class="inline-flex items-center gap-2 text-[12.5px] text-ink"><input type="checkbox" name="editable" [(ngModel)]="value.editable" /> Liberar para o aprendiz editar</label>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" [class]="ui.btnPrimary" [disabled]="saving()()">{{ saving()() ? 'Gravando…' : 'Gravar' }}</button>
+  </div>
+</form>

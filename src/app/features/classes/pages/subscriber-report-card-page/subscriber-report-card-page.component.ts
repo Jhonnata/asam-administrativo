@@ -3,16 +3,16 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PillSelectComponent } from '@algures/components';
 import { map } from 'rxjs';
-import { save } from '../../../../shared/utils/table-export';
-import { textPdf } from '../../../../shared/utils/text-pdf';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { save } from '@shared/utils/table-export';
+import { textPdf } from '@shared/utils/text-pdf';
+import { tag, ui } from '@shared/ui/tw';
 import { SubjectCardComponent } from '../../components/subject-card/subject-card.component';
 import { StatTileComponent } from '../../components/stat-tile/stat-tile.component';
 import { SubjectTableComponent } from '../../components/subject-table/subject-table.component';
 import { SubscriberHeroComponent } from '../../components/subscriber-hero/subscriber-hero.component';
 import { percent, performanceTone, reportCardPdf, score } from '../../models/class-card.models';
 import { ClassCardStore } from '../../states/class-card.store';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 /** Boletim do aprendiz na turma (`/turmas/:id/aprendizes/:apprentice/boletim`), em cartões ou em tabelas. */
 @Component({

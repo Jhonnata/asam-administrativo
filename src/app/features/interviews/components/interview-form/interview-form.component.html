@@ -123,9 +123,9 @@
           <alg-pill-select label="Participou" [data]="attendance" [value]="form().attended"
                            (valueChange)="set('attended', $event)" data-testid="field-attended" />
 
-          @if (form().attended) {
+          @if (form().attended || form().info_status === 'RN') {
             <div class="wide">
-              <span class="caption">Observações</span>
+              <span class="caption">{{ form().info_status === 'RN' ? 'Observação do retorno negativo' : 'Observações' }}</span>
               <alg-rich-text label="Observações" [value]="form().note" (valueChange)="set('note', $event)"
                              data-testid="field-note" />
               @if (errors()['note']) {

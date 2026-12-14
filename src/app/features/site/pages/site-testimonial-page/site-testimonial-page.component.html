@@ -1,0 +1,5 @@
+<app-list-card [notice]="store.notice()" [error]="store.error()" [status]="store.status()" [showDeleted]="store.permissions().delete" [exporting]="store.exporting()"
+               [createLabel]="store.permissions().create ? 'Novo depoimento' : null" (statusChange)="store.setStatus($event)" (exportAs)="store.exportAll($event)" (create)="open(null)">
+  <button list-tools type="button" [class]="ui.btnOutline" (click)="openOrder()" data-testid="tool-0">Ordenar</button>
+  <app-site-testimonial-table [columns]="store.columns()" [remote]="remote" [permissions]="store.permissions()" (edit)="open($event)" (remove)="remove($event)" (restore)="store.restoreRecord($event.id)" (changed)="store.flash($event)" />
+</app-list-card>

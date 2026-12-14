@@ -1,7 +1,7 @@
 import { Route } from '@angular/router';
-import { PageData } from '../../shared/layouts/admin/layout.types';
-import { permissionGuard } from '../auth/guards/auth.guard';
-import { LookupConfig } from '../settings/models/lookup.models';
+import { PageData } from '@layout/layout.types';
+import { permissionGuard } from '@core/guards/auth.guard';
+import { LookupConfig } from '@shared/lookups/models/lookup.models';
 
 /** Permissões, módulos, perfis e itens do menu. */
 export const ACCESS_ROUTES: Route[] = [
@@ -24,7 +24,7 @@ export const ACCESS_ROUTES: Route[] = [
       title: 'Perfis', subtitle: 'Perfis do sistema antigo (ADM, COO, PTN...): o código decide o que cada um vê lá', module: 'access-control',
       lookup: { resource: 'access-profiles', singular: 'perfil', plural: 'Perfis', profile: true, module: 'access-control' } satisfies LookupConfig,
     } satisfies PageData & { lookup: LookupConfig },
-    loadComponent: () => import('../settings/pages/lookup-page/lookup-page.component').then(m => m.LookupPageComponent),
+    loadComponent: () => import('@shared/lookups/pages/lookup-page/lookup-page.component').then(m => m.LookupPageComponent),
   },
   {
     path: 'menu',

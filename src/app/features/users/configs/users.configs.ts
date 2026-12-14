@@ -1,4 +1,4 @@
-import { IGridColumn } from '../../../shared/components/grid-table';
+import { IGridColumn } from '@shared/components/grid-table';
 import { Option, UserFormState } from '../models/users.models';
 
 export const USER_TABLE_KEY = 'admin-users-v1';

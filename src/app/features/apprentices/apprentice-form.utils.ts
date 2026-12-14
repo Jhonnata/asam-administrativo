@@ -1,4 +1,4 @@
-import { snakeKeys } from '../../core/case';
+import { snakeKeys } from '@core/utils/case';
 import { BOOLEAN_FIELDS, FLAG_FIELDS, INTEGER_FIELDS, LIST_FIELDS } from './configs/apprentice-form.configs';
 import { ApiRecord, FlagField } from './models/apprentice-form-page.models';
 

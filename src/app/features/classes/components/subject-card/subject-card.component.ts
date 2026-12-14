@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { PillSelectComponent } from '@algures/components';
-import { shortDate } from '../../../../core/format';
-import { tag } from '../../../../shared/ui/tw';
+import { shortDate } from '@core/utils/format';
+import { tag } from '@shared/ui/tw';
 import { CardClassroom, examScore, percent, performanceTone, score, SHEET_LABEL, SheetStatus, situation } from '../../models/class-card.models';
 import { PerformanceRingComponent } from '../performance-ring/performance-ring.component';
 

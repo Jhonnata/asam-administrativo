@@ -1,4 +1,4 @@
-import { AsamCalendarDot, AsamCalendarEvent } from '../../../shared/components/asam-calendar/asam-calendar.component';
+import { AsamCalendarDot, AsamCalendarEvent } from '@shared/components/asam-calendar/asam-calendar.component';
 import { tagColor } from '../configs/interview.configs';
 import { hourOf } from './interview.dates';
 import { Interview, InterviewData } from './interview.models';

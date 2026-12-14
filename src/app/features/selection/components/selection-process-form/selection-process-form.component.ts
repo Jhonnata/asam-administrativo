@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, OnInit, output, signal, TemplateRef, ViewContainerRef } from '@angular/core';
-import { TemplateAside } from '../../../../shared/services/template-aside';
+import { TemplateAside } from '@shared/services/template-aside';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent, RichTextComponent } from '@algures/components';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
+import { tag, ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
 import { EMPTY_PROCESS, FIELD_TAB, PROCESS_TABS, SHIFTS } from '../../configs/process-form.configs';
 import { NewStep, TabKey, Values } from '../../models/selection-process-form.models';
 import { plainText, processBody, processValues, totalPlaces, validateProcess } from '../../process-form.utils';

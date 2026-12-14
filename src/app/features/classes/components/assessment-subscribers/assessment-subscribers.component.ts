@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsideService, SelectBox } from '@algures/components';
-import { shortDate } from '../../../../core/format';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { PublicId } from '../../../../core/public-id';
+import { shortDate } from '@core/utils/format';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { PublicId } from '@core/utils/public-id';
 import { Row } from '../../models/assessment-subscribers.models';
 import { AssessmentSubscribersStore } from '../../states/assessment-subscribers.store';
 

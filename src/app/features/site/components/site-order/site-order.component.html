@@ -1,0 +1,31 @@
+<div [class]="ui.aside" data-testid="site-order">
+  <div [class]="ui.asideBody">
+    @if (store.error()) {<div [class]="ui.formError" role="alert">{{ store.error() }}</div>}
+    @if (store.loading()) {<div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>}
+    @else {
+      <p [class]="ui.fieldHint">Arraste pela alça para mudar a ordem e grave.</p>
+      <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ items: store.items(), parent: null }" />
+    }
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="cancel()">Cancelar</button>
+    <button type="button" [class]="ui.btnPrimary" [disabled]="store.loading() || store.saving() || !store.items().length" (click)="save()" data-testid="order-save">{{ store.saving() ? 'Gravando…' : 'Gravar ordem' }}</button>
+  </div>
+</div>
+
+<ng-template #level let-items="items" let-parent="parent">
+  <ul cdkDropList (cdkDropListDropped)="drop(parent, $event)" class="m-0 flex list-none flex-col gap-1.5 p-0">
+    @for (item of items; track item.id) {
+      <li cdkDrag cdkDragLockAxis="y" class="list-none" data-testid="order-item">
+        <div class="flex items-center gap-2 rounded-[7px] border border-line bg-card px-2.5 py-2 text-[12.5px] text-ink">
+          <button type="button" cdkDragHandle class="cursor-grab border-0 bg-transparent p-0 text-ink-3" title="Arrastar" aria-label="Arrastar"><i class="pli-split-vertical-2"></i></button>
+          <span class="min-w-0 flex-1 truncate" [class.text-ink-3]="!item.activated">{{ item.title }}</span>
+          @if (!item.activated) {<small class="text-ink-3">inativo</small>}
+        </div>
+        @if (item.children.length) {
+          <div class="mt-1.5 pl-6"><ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ items: item.children, parent: item.id }" /></div>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>

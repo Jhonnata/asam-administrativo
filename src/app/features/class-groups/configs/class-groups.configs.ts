@@ -1,5 +1,5 @@
-import { PublicId } from '../../../core/public-id';
-import { CrudConfig } from '../../crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
+import { CrudConfig } from '@shared/crud/models/crud.models';
 
 /** Letras oferecidas às turmas com término. */
 export const CLASS_LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index)).map(letter => ({ id: letter, text: `TURMA ${letter}` }));

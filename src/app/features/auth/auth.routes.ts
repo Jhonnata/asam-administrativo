@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { guestGuard } from './guards/auth.guard';
+import { guestGuard } from '@core/guards/auth.guard';
 
 /** Login (fora do layout do administrativo). */
 export const AUTH_ROUTES: Route[] = [

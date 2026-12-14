@@ -1,8 +1,8 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, InputComponent, SelectBox } from '@algures/components';
-import { formatDay } from '../../../../core/format';
-import { ui } from '../../../../shared/ui/tw';
+import { formatDay } from '@core/utils/format';
+import { ui } from '@shared/ui/tw';
 import { GENDERS } from '../../configs/subscribers.configs';
 import { Found } from '../../models/find-applicant.models';
 import { cpfMask } from '../../selection.utils';

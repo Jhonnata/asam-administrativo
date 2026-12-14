@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, InputComponent, SelectBox } from '@algures/components';
-import { formatDay, parseDay } from '../../../../core/format';
-import { SafeHtmlPipe } from '../../../../shared/pipes/safe-html.pipe';
-import { ui } from '../../../../shared/ui/tw';
+import { formatDay, parseDay } from '@core/utils/format';
+import { SafeHtmlPipe } from '@shared/pipes/safe-html.pipe';
+import { ui } from '@shared/ui/tw';
 import { FilterChange, ReportColumn, Widget } from '../../models/report-runner.models';
 
 /** Filtros e colunas de um relatório, com o botão da planilha. */

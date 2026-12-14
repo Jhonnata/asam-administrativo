@@ -1,4 +1,4 @@
-import { CrudOption } from '../../crud/models/crud.models';
+import { CrudOption } from '@shared/crud/models/crud.models';
 
 export interface DraftQuestion { key: number; questionId: number | null; score: string; timeout: string; published: boolean }
 

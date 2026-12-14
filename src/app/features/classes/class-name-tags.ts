@@ -1,5 +1,5 @@
-import { save } from '../../shared/utils/table-export';
-import { PdfLine, textPdf } from '../../shared/utils/text-pdf';
+import { save } from '@shared/utils/table-export';
+import { PdfLine, textPdf } from '@shared/utils/text-pdf';
 import { shortName } from './class.utils';
 
 /** "Gerar Crachás" (`createNameTags`): um crachá por página com o nome (primeiro e último), o CPF e a turma. */

@@ -1,5 +1,5 @@
-import { CrudColumn, CrudConfig, CrudField, CrudOption } from '../models/crud.models';
-import { previewCertificate } from '../../courses/certificate-preview';
+import { CrudColumn, CrudConfig, CrudField, CrudOption } from '@shared/crud/models/crud.models';
+import { previewCertificate } from '@shared/crud/utils/certificate-preview';
 
 export const UF_OPTIONS: CrudOption[] = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'].map(uf => ({ id: uf, text: uf }));
 
@@ -31,43 +31,6 @@ export function schoolName(value: unknown): string {
 const created: CrudColumn = { key: 'created_at', label: 'Criado em', kind: 'date', sort: 'created_at', width: '130px' };
 const active: CrudField = { key: 'activated', label: 'Ativo', type: 'switch', default: true };
 const name = (label = 'Nome', maxlength = 100): CrudField => ({ key: 'name', label, required: true, maxlength });
-
-export const CLASSIFICATIONS: CrudConfig = {
-  resource: 'classifications', module: 'courses', tableKey: 'admin-classifications-v2', singular: 'classificação', plural: 'Classificações', feminine: true,
-  // como o legado: nome, código e descrição editáveis na própria tabela
-  columns: [
-    { key: 'name', label: 'Classificação', sort: 'name', minWidth: 240, inline: true },
-    { key: 'abbreviation', label: 'Código', sort: 'abbreviation', width: '120px', inline: true },
-    { key: 'description', label: 'Descrição', minWidth: 320, inline: true },
-    created,
-  ],
-  fields: [
-    { ...name('Nome', 50), placeholder: 'Nome da Classificação', uppercase: true },
-    { key: 'abbreviation', label: 'Código da classificação', required: true, maxlength: 10, span: 2, placeholder: 'Ex.: PL', uppercase: true },
-    { key: 'description', label: 'Descrição', type: 'textarea', plain: true, required: true, placeholder: 'Informe uma breve descrição.' },
-    active,
-  ],
-  toggleActive: true,
-  deleteNote: 'Classificação em uso no desempenho de alguma disciplina não pode ser excluída.',
-};
-
-export const SUBJECTS: CrudConfig = {
-  resource: 'subjects', module: 'courses', tableKey: 'admin-subjects-v2', singular: 'atividade socioeducativa', plural: 'Atividades socioeducativas', feminine: true,
-  // como o legado: nome editável na tabela; a descrição (editor rico) aparece como texto
-  columns: [
-    { key: 'name', label: 'Nome', sort: 'name', minWidth: 280, inline: true },
-    { key: 'description', label: 'Descrição', minWidth: 360 },
-    created,
-  ],
-  fields: [
-    { ...name('Nome', 100), placeholder: 'Informe o nome da Atividade Socioeducativa' },
-    { key: 'description', label: 'Descrição', type: 'textarea', nullable: true },
-    active,
-  ],
-  toggleActive: true,
-  asideSize: 'w50',
-  deleteNote: 'Atividade ligada a algum curso não pode ser excluída: retire-a dos cursos antes.',
-};
 
 export const COURSES: CrudConfig = {
   resource: 'courses', module: 'courses', tableKey: 'admin-courses-v2', singular: 'curso', plural: 'Cursos',
@@ -119,26 +82,6 @@ export const CLASS_GROUPS: CrudConfig = {
   ],
   deleteNote: 'Grupo com turmas não pode ser excluído: exclua as turmas ou mude-as de grupo antes.',
   toggleActive: true,
-};
-
-export const LESSONS: CrudConfig = {
-  resource: 'lessons', module: 'courses', tableKey: 'admin-lessons-v2', singular: 'tema', plural: 'Temas',
-  // como o legado (lesson.js): nome editável na tabela, descrição do editor rico como texto, criação e última atualização
-  columns: [
-    { key: 'name', label: 'Nome', sort: 'name', minWidth: 280, inline: true },
-    { key: 'description', label: 'Descrição', kind: 'html', sort: 'description', minWidth: 360 },
-    { key: 'created_at', label: 'Data Criação', kind: 'datetime', sort: 'created_at', width: '160px' },
-    { key: 'updated_at', label: 'Atualizado em', kind: 'datetime', sort: 'updated_at', width: '160px' },
-    { key: 'updated_by', label: 'Alterado por', width: '170px' },
-  ],
-  fields: [
-    { ...name('Nome', 255), placeholder: 'Informe o nome do tema' },
-    { key: 'description', label: 'Descrição', type: 'textarea', nullable: true },
-    active,
-  ],
-  toggleActive: true,
-  asideSize: 'w50',
-  deleteNote: 'Tema ligado a turmas, listas de presença, avaliações ou games não pode ser excluído: desative-o.',
 };
 
 export const CERTIFICATES: CrudConfig = {
@@ -204,22 +147,3 @@ export const DOCUMENT_CATEGORIES: CrudConfig = {
   toggleActive: true,
 };
 
-export const ASSESSMENTS: CrudConfig = {
-  resource: 'assessments', module: 'assessments', tableKey: 'admin-assessments-v1', singular: 'avaliação', plural: 'Avaliações gerais', feminine: true,
-  columns: [
-    { key: 'name', label: 'Avaliação', sort: 'name', minWidth: 280 },
-    { key: 'multiple_choice', label: 'Múltipla escolha', kind: 'bool', width: '150px', align: 'center' },
-    { key: 'published', label: 'Publicada', kind: 'bool', width: '120px', align: 'center' },
-    { key: 'grade', label: 'Nota', kind: 'number', width: '90px', align: 'center' },
-    created,
-  ],
-  fields: [
-    name('Nome', 255),
-    { key: 'description', label: 'Descrição', type: 'textarea', nullable: true },
-    { key: 'grade', label: 'Nota máxima', type: 'number', min: 0, span: 1 },
-    { key: 'multiple_choice', label: 'Múltipla escolha', type: 'switch', default: false },
-    { key: 'published', label: 'Publicada', type: 'switch', default: false },
-    active,
-  ],
-  toggleActive: true,
-};

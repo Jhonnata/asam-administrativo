@@ -1,6 +1,6 @@
 import { Component, inject, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 import { ApprenticeImportStore } from '../../states/apprentice-import.store';
 
 /** Painel de importação da planilha de aprendizes; tem a própria store porque é independente da lista. */

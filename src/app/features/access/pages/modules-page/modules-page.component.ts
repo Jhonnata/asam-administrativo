@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { AsideService, EAsideCustomSize, SafeHtmlPipe } from '@algures/components';
-import { ROW_ICONS } from '../../../../shared/components/row-icons';
-import { ui } from '../../../../shared/ui/tw';
+import { ROW_ICONS } from '@shared/components/row-icons';
+import { ui } from '@shared/ui/tw';
 import { ActionFormComponent } from '../../components/action-form/action-form.component';
 import { ModuleFormComponent } from '../../components/module-form/module-form.component';
 import { ModulesTableComponent } from '../../components/modules-table/modules-table.component';

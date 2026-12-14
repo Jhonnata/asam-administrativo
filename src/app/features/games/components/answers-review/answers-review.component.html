@@ -1,0 +1,29 @@
+@let current = review()();
+<div [class]="ui.aside" data-testid="answers-review">
+  <div [class]="ui.asideBody">
+    @if (error()()) {<div [class]="ui.formError" role="alert">{{ error()() }}</div>}
+    @if (loading()()) {<div [class]="ui.state"><div [class]="ui.spinner"></div>Carregando…</div>}
+    @if (current) {
+      <p class="m-0 text-[12.5px] text-ink"><strong>{{ current.score }} pontos</strong> @if (current.pending_review) {· {{ current.pending_review }} resposta(s) a corrigir}</p>
+      @for (question of current.questions; track question.question_id) {
+        <section class="rounded-[9px] border border-line p-3">
+          <h4 class="m-0 mb-1.5 text-[12.5px] font-bold text-ink">{{ question.name }} <span class="font-normal text-ink-3">· {{ question.score }} de {{ question.points }}</span></h4>
+          @for (answer of question.answers; track answer.uuid) {
+            @if (question.open) {
+              <p class="m-0 mb-2 whitespace-pre-wrap rounded-[7px] bg-soft p-2 text-[12px] text-ink">{{ answer.text || 'Sem resposta.' }}</p>
+              @if (canGrade() && answer.text) {
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="number" min="0" [max]="question.points" step="0.5" class="h-8 w-20 rounded-[6px] border border-line bg-card px-2 text-[12px] text-ink" aria-label="Nota" [(ngModel)]="draft(answer).grade" />
+                  <input type="text" class="h-8 min-w-[140px] flex-1 rounded-[6px] border border-line bg-card px-2 text-[12px] text-ink" placeholder="Observação" aria-label="Observação" [(ngModel)]="draft(answer).note" />
+                  <button type="button" [class]="ui.btnOutline" [disabled]="saving()()" (click)="save(answer)">Gravar nota</button>
+                </div>
+              }
+            } @else {
+              <p class="m-0 flex items-center gap-2 text-[12px] text-ink"><span [class]="tag(answer.is_correct ? 'g' : 'r')">{{ answer.is_correct ? 'Certa' : 'Errada' }}</span> {{ answer.description }}</p>
+            }
+          } @empty {<p class="m-0 text-[12px] text-ink-3">Não respondida.</p>}
+        </section>
+      }
+    }
+  </div>
+</div>

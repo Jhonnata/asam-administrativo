@@ -1,8 +1,8 @@
 import { Component, computed, input, OnInit, output, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { FormState } from '../../../../shared/models/form-state.models';
-import { ui } from '../../../../shared/ui/tw';
+import { FormState } from '@shared/models/form-state.models';
+import { ui } from '@shared/ui/tw';
 import { MENU_ROOT } from '../../configs/access.configs';
 import { AccessModule, NavigationItem } from '../../models/access.models';
 import { GroupOption } from '../../models/menu-item-form.models';

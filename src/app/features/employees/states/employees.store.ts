@@ -1,10 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage, fieldErrors } from '../../../core/api-error';
-import { StatusFilter, statusParams } from '../../../shared/components/status-filter/status-filter.component';
-import { ApiResource, Params } from '../../../shared/services/api-resource';
-import { withFeedback } from '../../../shared/states/with-feedback';
-import { AuthStore } from '../../auth/states/auth.store';
+import { apiErrorMessage, fieldErrors } from '@core/models/api-error';
+import { StatusFilter, statusParams } from '@shared/components/status-filter/status-filter.component';
+import { ApiResource, Params } from '@shared/services/api-resource';
+import { withFeedback } from '@shared/states/with-feedback';
+import { AuthStore } from '@core/services/auth.store';
 import { EMPTY_EMPLOYEE_FORM, employeeColumns } from '../configs/employees.configs';
 import { printEmployeeBadge } from '../employee-badge';
 import { exportEmployees } from '../employees-exports';

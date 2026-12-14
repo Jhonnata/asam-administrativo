@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { crudRoute, detailRoute } from '../crud/crud.routes';
+import { crudRoute, detailRoute } from '@shared/crud/routes';
 import { CONTRACT_DETAIL, CONTRACTS } from '../crud/configs/partners.configs';
 
 /** Contratos de aprendizagem. */

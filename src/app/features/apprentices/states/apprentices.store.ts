@@ -1,15 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
-import { apiUrl } from '../../../core/api-url';
-import { camelKeys } from '../../../core/case';
-import { remoteTable } from '../../../core/remote-table';
-import { PublicId } from '../../../core/public-id';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiUrl } from '@core/services/api-url';
+import { camelKeys } from '@core/utils/case';
+import { remoteTable } from '@shared/grid/utils/remote-table';
+import { PublicId } from '@core/utils/public-id';
+import { ApiResource } from '@shared/services/api-resource';
 import { exportApprentices } from '../apprentices-exports';
 import { APPRENTICE_FILTERS_KEY } from '../configs/apprentices.configs';
 import { ApprenticeRow } from '../models/apprentice.models';
-import { printApprenticeRecord } from '../models/apprentice-record';
+import { printApprenticeRecord } from '@shared/services/apprentice-record';
 import { ApprenticesState, SavedFilters } from '../models/apprentices-page.models';
 
 function savedFilters(): SavedFilters {

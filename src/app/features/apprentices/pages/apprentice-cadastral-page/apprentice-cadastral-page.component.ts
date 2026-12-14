@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { gridPreferencesUrl } from '../../../../core/grid-comments';
-import { remoteTable } from '../../../../core/remote-table';
-import { GridTableComponent, NGridColumn } from '../../../../shared/components/grid-table';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { tag, ui } from '../../../../shared/ui/tw';
+import { gridPreferencesUrl } from '@shared/grid/services/grid-comments';
+import { remoteTable } from '@shared/grid/utils/remote-table';
+import { GridTableComponent, NGridColumn } from '@shared/components/grid-table';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { tag, ui } from '@shared/ui/tw';
 import { CADASTRAL_COLUMNS, CADASTRAL_STATUS } from '../../configs/apprentices.configs';
 import { CadastralRow, HistoryItem } from '../../models/apprentice-cadastral-page.models';
-import { formatCpf } from '../../models/apprentice.models';
+import { formatCpf } from '@shared/utils/person-format';
 import { CadastralStore } from '../../states/cadastral.store';
 
 @Component({

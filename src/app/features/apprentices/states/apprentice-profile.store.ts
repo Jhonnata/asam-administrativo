@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom, Observable, tap } from 'rxjs';
-import { apiErrorMessage } from '../../../core/api-error';
-import { apiUrl } from '../../../core/api-url';
-import { camelData, camelKeys, snakeKeys } from '../../../core/case';
-import { IGridCellPersistRequest, IGridRow } from '../../../shared/components/grid-table';
+import { apiErrorMessage } from '@core/models/api-error';
+import { apiUrl } from '@core/services/api-url';
+import { camelData, camelKeys, snakeKeys } from '@core/utils/case';
+import { IGridCellPersistRequest, IGridRow } from '@shared/components/grid-table';
 import { DocItem, Person, ProfileState, RelationTab, Summary } from '../models/apprentice-profile.models';
 import { date, isOn } from '../profile.utils';
 

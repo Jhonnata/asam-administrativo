@@ -1,0 +1,4 @@
+<div class="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-2" [attr.data-testid]="'field-' + name()">
+  <div class="min-w-0"><alg-datepicker input-mode="floating-label" [label]="label()" [value]="toDate(value())" (valueChange)="setDay($event)" [clearable]="true" modal-parent="body" [attr.data-testid]="'field-' + name() + '-date'" /></div>
+  <alg-timepicker variant="clock" input-mode="floating-label" label="Hora" modal-parent="body" [name]="name() + '-time'" [ngModel]="timeOf(value())" (ngModelChange)="setTime($event)" [attr.data-testid]="'field-' + name() + '-time'" />
+</div>

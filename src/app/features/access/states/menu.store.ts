@@ -1,10 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { screenForItem } from '../../../shared/layouts/admin/navigation';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { withFeedback } from '../../../shared/states/with-feedback';
-import { withForm } from '../../../shared/states/with-form';
-import { AuthStore } from '../../auth/states/auth.store';
+import { screenForItem } from '@layout/navigation';
+import { ApiResource } from '@shared/services/api-resource';
+import { withFeedback } from '@shared/states/with-feedback';
+import { withForm } from '@shared/states/with-form';
+import { AuthStore } from '@core/services/auth.store';
 import { MENU_ROOT } from '../configs/access.configs';
 import { AccessModule, NavigationItem } from '../models/access.models';
 import { GroupOption } from '../models/menu-item-form.models';

@@ -1,5 +1,5 @@
-import { downloadXlsx, printPdf } from '../../shared/utils/table-export';
-import { ApiUser } from '../auth/models/auth.models';
+import { downloadXlsx, printPdf } from '@shared/utils/table-export';
+import { ApiUser } from '@core/models/auth.models';
 import { USER_TYPES } from './configs/users.configs';
 import { ExportFormat } from './models/users.models';
 

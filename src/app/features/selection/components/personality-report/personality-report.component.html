@@ -1,0 +1,92 @@
+<div [class]="ui.aside" data-testid="personality-report">
+  <div [class]="ui.asideBody">
+    @if (loading()) {
+      <div [class]="ui.state"><span [class]="ui.spinner"></span>Montando o relatório…</div>
+    } @else if (error()) {
+      <div [class]="ui.formError" role="alert">{{ error() }}</div>
+    } @else if (report(); as r) {
+      <header class="grid gap-1">
+        <p class="m-0 text-[11.5px] text-ink-3">{{ r.candidate.name }} · {{ r.test.name }} · respondido em {{ date(r.completed_at) }}</p>
+        <h2 class="m-0 text-[18px] font-bold leading-tight text-ink" data-testid="report-title">{{ r.code ? r.code + ' · ' : '' }}{{ r.interpretation.title }}</h2>
+        <p class="m-0 text-[12.5px] leading-relaxed text-ink-2">{{ r.interpretation.summary }}</p>
+      </header>
+
+      @if (r.outdated) {
+        <div class="rounded-[7px] border border-warn/30 bg-warn-bg px-3.5 py-2.5 text-[12px] leading-relaxed text-warn" role="alert" data-testid="report-outdated">
+          <strong>Resultado de uma versão antiga do teste.</strong> Algumas perguntas contavam para o lado errado, então este perfil não é confiável. Se precisar, aplique a versão revisada ao candidato.
+        </div>
+      }
+
+      @if (factors(); as items) {<app-big-five-chart [factors]="items" [compared]="r.group.compared" />}
+      @if (axes(); as items) {<app-mbti-chart [code]="r.code ?? ''" [axes]="items" [types]="r.group.compared ? r.group.types : []" [groupSize]="r.group.size" />}
+
+      @if (!r.group.compared) {
+        <p class="m-0 text-[11.5px] text-ink-3" data-testid="report-no-group">A comparação aparece quando pelo menos 5 candidatos do processo concluírem este teste.</p>
+      }
+
+      <section class="grid grid-cols-2 gap-2.5 max-md:grid-cols-1">
+        <div class="rounded-lg border border-line p-3">
+          <h3 [class]="caption">Pontos fortes</h3>
+          <ul class="m-0 mt-1.5 grid gap-1 pl-4 text-[12px] text-ink-2" data-testid="report-strengths">
+            @for (item of r.interpretation.strengths; track item) {<li>{{ item }}</li>}
+          </ul>
+        </div>
+        <div class="rounded-lg border border-line p-3">
+          <h3 [class]="caption">Pontos de atenção</h3>
+          <ul class="m-0 mt-1.5 grid gap-1 pl-4 text-[12px] text-ink-2" data-testid="report-attention">
+            @for (item of r.interpretation.attention; track item) {<li>{{ item }}</li>}
+          </ul>
+        </div>
+      </section>
+
+      @if (habits().length) {
+        <section class="grid gap-1.5">
+          <h3 [class]="caption">Como costuma ser</h3>
+          <dl class="m-0 grid gap-1.5 text-[12px]">
+            @for (item of habits(); track item.label) {
+              <div><dt class="inline font-semibold text-ink">{{ item.label }}: </dt><dd class="m-0 inline text-ink-2">{{ item.text }}</dd></div>
+            }
+          </dl>
+        </section>
+      }
+
+      @if (r.interpretation.roles.length) {
+        <section class="grid gap-1.5">
+          <h3 [class]="caption">Áreas em que o perfil costuma se sentir bem</h3>
+          <div class="flex flex-wrap gap-1.5">
+            @for (role of r.interpretation.roles; track role) {<span class="rounded-full bg-chip px-2.5 py-1 text-[11.5px] text-ink-2">{{ role }}</span>}
+          </div>
+        </section>
+      }
+
+      <section class="grid gap-1.5">
+        <h3 [class]="caption">Perguntas para a entrevista</h3>
+        <ol class="m-0 grid gap-1.5 pl-4 text-[12px] text-ink" data-testid="report-questions">
+          @for (item of r.interpretation.interview_questions; track item) {<li>{{ item }} <app-copy-button [value]="item" label="pergunta" /></li>}
+        </ol>
+      </section>
+
+      @if (r.answers.length) {
+        <details data-testid="report-answers">
+          <summary class="cursor-pointer text-[12px] font-semibold text-unip">Ver as {{ r.answers.length }} respostas</summary>
+          <ol class="m-0 mt-2 grid gap-1.5 pl-5 text-[11.5px]">
+            @for (item of r.answers; track item.order) {
+              <li class="text-ink">{{ item.question }} <span class="font-semibold text-unip">{{ item.answer ?? '—' }}</span></li>
+            }
+          </ol>
+        </details>
+      }
+
+      <section class="grid gap-1 rounded-lg border border-dashed border-line bg-soft p-3" data-testid="report-ai">
+        <h3 class="m-0 text-[12px] font-semibold text-ink">Interpretação com IA — ainda não disponível</h3>
+        <p class="m-0 text-[11.5px] leading-relaxed text-ink-2">No futuro, uma IA poderá juntar os testes do candidato e sugerir um roteiro de entrevista para a vaga. Ela receberá só as notas, sem nome, CPF, gênero ou idade, e a decisão continua sendo da equipe.</p>
+      </section>
+
+      <p class="m-0 text-[11px] leading-relaxed text-ink-3">Este resultado mostra preferências que o próprio candidato declarou. Serve para conduzir a conversa e não deve, sozinho, aprovar ou reprovar ninguém.</p>
+    }
+  </div>
+  <div [class]="ui.asideFooter">
+    @if (report(); as r) {<button type="button" [class]="ui.btnOutline" (click)="print(r)" data-testid="report-pdf">Gerar PDF</button>}
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Fechar</button>
+  </div>
+</div>

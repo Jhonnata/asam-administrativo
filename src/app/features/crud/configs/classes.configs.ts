@@ -1,4 +1,4 @@
-import { CrudConfig, CrudField, CrudOption } from '../models/crud.models';
+import { CrudConfig, CrudField, CrudOption } from '@shared/crud/models/crud.models';
 
 const DAYS: CrudOption[] = ['SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SABADO'].map(day => ({ id: day, text: day === 'SABADO' ? 'Sábado' : day.charAt(0) + day.slice(1).toLowerCase() }));
 

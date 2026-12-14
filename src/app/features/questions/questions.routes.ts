@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { crudRoute, detailRoute } from '../crud/crud.routes';
+import { crudRoute, detailRoute } from '@shared/crud/routes';
 import { QUESTION_DETAIL, QUESTIONS } from '../crud/configs/evaluations.configs';
 
 /** Banco de questões. */

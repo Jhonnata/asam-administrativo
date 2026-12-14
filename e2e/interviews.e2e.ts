@@ -480,6 +480,18 @@ test.describe('etiquetas e menu do cartão (como no admin antigo)', () => {
     await expect(page.getByTestId('event-menu')).toHaveCount(0);
   });
 
+  test('botão direito no cartão: retorno negativo pede a observação antes de gravar', async ({ page, api }) => {
+    await page.goto('/entrevistas');
+    await page.getByTestId('iv-1').click({ button: 'right' });
+    await page.getByTestId('menu-negative').click();
+    const panel = page.getByTestId('interview-return');
+    await panel.getByTestId('field-return-note').locator('[contenteditable="true"]').fill('Sem disponibilidade de horário');
+    expect(api.last('PATCH', 'interviews/1')).toBeFalsy();
+    await panel.getByTestId('save-return').click();
+    await expect.poll(() => api.last('PATCH', 'interviews/1')?.body).toMatchObject({ info_status: 'RN', attended: true });
+    expect(String(api.last('PATCH', 'interviews/1')?.body?.['note'])).toContain('Sem disponibilidade');
+  });
+
   test('botão direito numa entrevista da triagem: marcar presença aprovando a etapa', async ({ page, api }) => {
     Object.assign(api.resources['interviews'][0], { enrollment_number: '2026-0001', step_id: 10, next_step_id: 11, attended: false, step_approved: false });
     await page.goto('/entrevistas');

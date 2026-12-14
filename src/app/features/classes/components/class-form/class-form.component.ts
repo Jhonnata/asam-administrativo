@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AlguresDatepickerComponent, AsideService, InputComponent, SelectBox, ToggleSwitchComponent } from '@algures/components';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudConfig, CrudRow } from '../../../crud/models/crud.models';
-import { PublicId } from '../../../../core/public-id';
-import { dateOf, dayOf } from '../../../../shared/utils/datepicker-dates';
+import { ui } from '@shared/ui/tw';
+import { CrudConfig, CrudRow } from '@shared/crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
+import { dateOf, dayOf } from '@shared/utils/datepicker-dates';
 import { CLASS_WEEK_DAYS } from '../../configs/class-form.configs';
 import { ClassFormStore } from '../../states/class-form.store';
 

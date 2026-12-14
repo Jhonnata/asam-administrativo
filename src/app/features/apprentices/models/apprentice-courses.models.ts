@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 export interface Classroom {
   classroom_id: PublicId; subject_name: string; approved: boolean | null; average: number; performance: number;

@@ -1,5 +1,5 @@
-import { PublicId } from '../../../core/public-id';
-import { CrudOption } from '../../crud/models/crud.models';
+import { PublicId } from '@core/utils/public-id';
+import { CrudOption } from '@shared/crud/models/crud.models';
 
 export interface TestQuestion { question_id: PublicId; order: number | null; description: string; activated: boolean }
 

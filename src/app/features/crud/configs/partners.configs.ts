@@ -1,4 +1,4 @@
-import { CrudColumn, CrudConfig, CrudField, DetailConfig } from '../models/crud.models';
+import { CrudColumn, CrudConfig, CrudField, DetailConfig } from '@shared/crud/models/crud.models';
 import { PARTNER_DOCUMENTS } from './documents.configs';
 import { ADDRESS_FIELDS, SCHOOLS, UF_OPTIONS } from './crud.configs';
 

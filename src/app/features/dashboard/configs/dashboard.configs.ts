@@ -1,4 +1,4 @@
-import { Metric } from '../models/dashboard.metrics';
+import { Metric } from '@shared/models/dashboard.metrics';
 import { Panel } from '../models/dashboard-page.models';
 
 /** Indicadores exibidos por perfil (ordem = ordem dos cartões). */

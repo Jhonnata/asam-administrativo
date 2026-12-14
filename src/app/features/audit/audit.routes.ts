@@ -1,6 +1,6 @@
 import { Route } from '@angular/router';
-import { PageData } from '../../shared/layouts/admin/layout.types';
-import { permissionGuard } from '../auth/guards/auth.guard';
+import { PageData } from '@layout/layout.types';
+import { permissionGuard } from '@core/guards/auth.guard';
 
 /** Auditoria. */
 export const AUDIT_ROUTES: Route[] = [

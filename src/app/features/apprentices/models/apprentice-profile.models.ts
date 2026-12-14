@@ -1,6 +1,6 @@
-import { GridRemoteConfig, IGridColumn, IGridRow } from '../../../shared/components/grid-table';
+import { GridRemoteConfig, IGridColumn, IGridRow } from '@shared/components/grid-table';
 import { ApprenticeProfile } from './apprentice.models';
-import { RelationKind } from './apprentice-relation-form.models';
+import { RelationKind } from '@shared/models/apprentice-relation-form.models';
 
 export type Person = ApprenticeProfile & Record<string, unknown>;
 

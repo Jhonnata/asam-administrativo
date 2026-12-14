@@ -1,5 +1,5 @@
-import { PublicId } from '../../../core/public-id';
-import { ApiUser, PermissionMap } from '../../auth/models/auth.models';
+import { PublicId } from '@core/utils/public-id';
+import { ApiUser, PermissionMap } from '@core/models/auth.models';
 import { AccessAction, AccessModule } from './access.models';
 
 export interface Change { user_id: PublicId; modules: PermissionMap; added: PermissionMap; removed: PermissionMap }

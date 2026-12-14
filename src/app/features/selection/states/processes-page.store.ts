@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { AuthStore } from '../../auth/states/auth.store';
-import { CrudRow } from '../../crud/models/crud.models';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudRow } from '@shared/crud/models/crud.models';
 
 /** Ações da lista de processos em andamento: ativar/desativar e carregar o registro para edição. */
 export const ProcessesPageStore = signalStore(

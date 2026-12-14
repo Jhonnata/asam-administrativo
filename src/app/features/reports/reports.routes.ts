@@ -1,12 +1,15 @@
 import { Route } from '@angular/router';
-import { PageData } from '../../shared/layouts/admin/layout.types';
-import { permissionGuard } from '../auth/guards/auth.guard';
-import { crudRoute } from '../crud/crud.routes';
-import { REPORTS } from '../crud/configs/reports.configs';
+import { permissionGuard } from '@core/guards/auth.guard';
+import { PageData } from '@layout/layout.types';
 
-/** Relatórios. */
+/** Relatórios: cartões e cadastro, e a execução de cada um. */
 export const REPORT_ROUTES: Route[] = [
-  crudRoute('relatorios', REPORTS, 'Relatórios com filtros e exportação para planilha'),
+  {
+    path: 'relatorios',
+    canActivate: [permissionGuard],
+    data: { title: 'Relatórios', subtitle: 'Relatórios com filtros e exportação para planilha', module: 'reports' } satisfies PageData,
+    loadComponent: () => import('./pages/reports-page/reports-page.component').then(m => m.ReportsPageComponent),
+  },
   {
     path: 'relatorios/:id',
     canActivate: [permissionGuard],

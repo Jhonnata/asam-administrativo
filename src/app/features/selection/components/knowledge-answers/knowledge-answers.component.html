@@ -1,0 +1,28 @@
+<ol class="m-0 grid list-none gap-2 p-0">
+  @for (question of result().questions; track question.question_id) {
+    <li class="rounded-md border border-line px-3 py-2 text-[12px]" data-testid="answer-question">
+      <div class="flex items-start gap-2">
+        <span class="font-semibold text-ink-3">{{ $index + 1 }}.</span>
+        <div class="min-w-0 flex-1 text-ink [&_img]:max-w-full [&_p]:m-0" [innerHTML]="question.name | safeHtml"></div>
+        <span class="shrink-0 text-[11px] font-semibold" [class]="tone(question.score, question.points)">{{ question.score }}/{{ question.points }}</span>
+      </div>
+      @for (answer of question.answers; track $index) {
+        @if (answer.text) {
+          <div class="mt-1.5">
+            <small class="text-[10.5px] uppercase text-ink-3">Resposta escrita</small>
+            <p class="m-0 rounded bg-soft px-2.5 py-1.5 whitespace-pre-wrap break-words text-ink" data-testid="answer-text">{{ answer.text }}</p>
+          </div>
+        } @else {
+          <div class="mt-1 flex items-start gap-1.5 text-ink-2">
+            <span aria-hidden="true">↳</span>
+            <div class="min-w-0 flex-1 [&_img]:max-w-full [&_p]:m-0" [innerHTML]="(answer.description || '—') | safeHtml"></div>
+            @if (answer.is_correct !== null) {
+              <span class="shrink-0 text-[11px]" [class]="answer.is_correct ? 'text-teal' : 'text-bad'">{{ answer.is_correct ? 'correta' : 'errada' }}</span>
+            }
+          </div>
+        }
+        @if (answer.note) {<p class="m-0 mt-1 text-[11px] text-ink-3"><strong>Obs. da correção:</strong> {{ answer.note }}</p>}
+      } @empty {<p class="m-0 mt-1 text-ink-3">↳ sem resposta</p>}
+    </li>
+  } @empty {<li class="text-[12px] text-ink-3">O teste não tem questões.</li>}
+</ol>

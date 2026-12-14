@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ui } from '../../../../shared/ui/tw';
-import { CrudTableComponent } from '../../../crud/components/crud-table/crud-table.component';
+import { ui } from '@shared/ui/tw';
+import { CrudTableComponent } from '@shared/crud/components/crud-table/crud-table.component';
 import { PERSONALITY_TABS } from '../../configs/personality-page.configs';
 import { PersonalityTab } from '../../models/personality-page.models';
 

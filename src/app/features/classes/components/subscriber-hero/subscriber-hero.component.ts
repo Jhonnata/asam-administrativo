@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SelectBox } from '@algures/components';
-import { shortDate } from '../../../../core/format';
-import { initials } from '../../../../core/format';
-import { tag } from '../../../../shared/ui/tw';
+import { shortDate } from '@core/utils/format';
+import { initials } from '@core/utils/format';
+import { tag } from '@shared/ui/tw';
 import { CardKind, ClassCard } from '../../models/class-card.models';
-import { PublicId } from '../../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 import { Neighbour } from '../../models/subscriber-hero.models';
 
 const ENROLLMENT: Record<string, { label: string; tone: string }> = {

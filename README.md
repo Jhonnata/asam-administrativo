@@ -1,59 +1,56 @@
-# Administrativo
+# Administrativo ASAM
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.
+Painel administrativo da ASAM em Angular 22 (standalone, signals e `@ngrx/signals`), sobre a API Laravel v2.
+Substitui o admin legado mantendo as mesmas telas e URLs.
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js 22+ e npm
+- API Laravel v2 rodando localmente em `http://127.0.0.1:8000` (para `ng serve`)
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Como rodar
 
 ```bash
-ng generate component component-name
+npm install
+npm start          # ng serve em http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+| Script | O que faz |
+|---|---|
+| `npm start` | servidor de desenvolvimento (usa `environment.development.ts`) |
+| `npm run build` | build de produção em `dist/administrativo` |
+| `npm run typecheck` | checagem de tipos (`tsc --noEmit`) |
+| `npm run lint` | ESLint com as regras de fronteira entre camadas |
+| `npm test` | testes unitários (Vitest) |
+| `npm run e2e` | testes Playwright com a API mockada (porta 4300) |
+| `npm run e2e:live` | testes Playwright contra a API real (precisa de credenciais de homologação) |
 
-```bash
-ng generate --help
+## Ambientes
+
+Os arquivos ficam em `src/environments/`:
+
+- `environment.development.ts`: API local (`http://127.0.0.1:8000/api/v2/`)
+- `environment.ts`: produção (`https://api.asam.org.br/api/v2/`)
+
+O campo `federation` (`remotes`, `manifestUrl`, `timeoutMs`) define onde ficam os módulos remotos. Se estiver vazio, todos os módulos carregam localmente.
+
+## Arquitetura
+
+```
+src/app/
+  core/       sessão, guards, interceptors, registry de módulos, rotas e utilitários
+  layout/     shell administrativo (menu, cabeçalho, tema) e tela de módulo indisponível
+  shared/     motor de cadastros (crud), componentes, stores e utilitários comuns
+  features/   um módulo por domínio (turmas, aprendizes, processo seletivo, ...)
+  app.registry.ts  catálogo de módulos: paths, escopos e carregamento
 ```
 
-## Building
+- **Aliases:** `@core/*`, `@shared/*`, `@layout/*`, `@features/*` e `@env/*`.
+- **Fronteiras:** o ESLint (`eslint-plugin-boundaries`) proíbe uma feature de importar outra e impede que `core`, `shared` ou `layout` dependam de features.
+- **Registry:** cada módulo de `app.registry.ts` é carregado sob demanda pelo primeiro segmento da URL, com o prefixo mais longo testado primeiro. O acesso é checado por escopo de permissão. Se um módulo não carregar, aparece a tela "módulo indisponível", com a opção de tentar de novo.
+- **Native Federation:** o app é um shell (`federation.config.mjs`). O `main.ts` chama `initFederation` e depois `bootstrap.ts`. O módulo `audit` é o piloto remoto e volta para a versão local quando não há endereço remoto configurado.
+- **Carregamento:** uma barra no topo indica a troca de página enquanto o módulo lazy é baixado.
 
-To build the project run:
+Organização de cada feature: `<modulo>.routes.ts`, `pages/`, `components/`, `services/`, `states/`, `models/` e `configs/`.
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+O `CONTEXTO.md` traz as regras do projeto, as decisões tomadas e as pendências.

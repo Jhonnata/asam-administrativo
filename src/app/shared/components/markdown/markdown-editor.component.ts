@@ -1,6 +1,5 @@
-import { Component, ElementRef, OnDestroy, ViewEncapsulation, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, ViewEncapsulation, afterNextRender, input, output, viewChild } from '@angular/core';
 import type Editor from '@toast-ui/editor';
-import { ThemeService } from '../../services/theme.service';
 import { loadMarkdown } from './markdown-loader';
 
 /**
@@ -23,7 +22,6 @@ export class MarkdownEditorComponent implements OnDestroy {
   readonly valueChange = output<string>();
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
-  private readonly theme = inject(ThemeService);
   private editor: Editor | null = null;
 
   constructor() {
@@ -43,7 +41,7 @@ export class MarkdownEditorComponent implements OnDestroy {
       placeholder: this.placeholder(),
       initialValue: this.value() ?? '',
       usageStatistics: false,
-      theme: this.theme.isDark() ? 'dark' : 'light',
+      theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
       customHTMLRenderer: latex(),
       events: { change: () => this.valueChange.emit(this.editor?.getMarkdown() ?? '') },
     });

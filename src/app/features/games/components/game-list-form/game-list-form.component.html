@@ -1,0 +1,43 @@
+<app-aside-form [state]="view()" [valid]="valid()" (submitted)="save()" (cancelled)="cancelled.emit()">
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Nome *" name="name" type="text" placeholder="" autocomplete="off" [(ngModel)]="value.name" data-testid="field-name" />
+    @if (view().errors['name']) {<div [class]="ui.fieldError">{{ view().errors['name'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <span [class]="caption">Descrição</span>
+    <alg-rich-text label="Descrição" [value]="value.description" (valueChange)="value.description = $event" data-testid="field-description" />
+    @if (view().errors['description']) {<div [class]="ui.fieldError">{{ view().errors['description'] }}</div>}
+  </div>
+  <div>
+    <alg-select-box mode="floating-label" label="Estilo *" name="style" [data]="styles" field-value="id" field-text="text" [allow-clear]="false" dropdown-parent="body" [(ngModel)]="value.style" data-testid="field-style" />
+    @if (view().errors['style']) {<div [class]="ui.fieldError">{{ view().errors['style'] }}</div>}
+  </div>
+  <div>
+    <alg-select-box mode="floating-label" label="Visualização" name="view" [data]="views" field-value="id" field-text="text" [allow-clear]="true" dropdown-parent="body" [(ngModel)]="value.view" data-testid="field-view" />
+    @if (view().errors['view']) {<div [class]="ui.fieldError">{{ view().errors['view'] }}</div>}
+  </div>
+  <div>
+    <alg-input mode="floating-label" label="Pontos" name="score" type="number" [attr.min]="0" placeholder="" autocomplete="off" [(ngModel)]="value.score" data-testid="field-score" />
+    @if (view().errors['score']) {<div [class]="ui.fieldError">{{ view().errors['score'] }}</div>}
+  </div>
+  <div>
+    <alg-input mode="floating-label" label="Imagem (link)" name="image_url" type="url" placeholder="" autocomplete="off" [(ngModel)]="value.image_url" data-testid="field-image_url" />
+    @if (view().errors['image_url']) {<div [class]="ui.fieldError">{{ view().errors['image_url'] }}</div>}
+  </div>
+  <div>
+    <app-datetime-field label="Disponível a partir de" name="started_at" [value]="value.started_at" (valueChange)="value.started_at = $event" />
+    @if (view().errors['started_at']) {<div [class]="ui.fieldError">{{ view().errors['started_at'] }}</div>}
+  </div>
+  <div>
+    <app-datetime-field label="Disponível até" name="finish_at" [value]="value.finish_at" (valueChange)="value.finish_at = $event" />
+    @if (view().errors['finish_at']) {<div [class]="ui.fieldError">{{ view().errors['finish_at'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Publicado" name="published" [(ngModel)]="value.published" />
+    @if (view().errors['published']) {<div [class]="ui.fieldError">{{ view().errors['published'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="value.activated" />
+    @if (view().errors['activated']) {<div [class]="ui.fieldError">{{ view().errors['activated'] }}</div>}
+  </div>
+</app-aside-form>

@@ -1,10 +1,10 @@
 import { Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent } from '@algures/components';
-import { initials } from '../../../../core/format';
-import { PublicId } from '../../../../core/public-id';
-import { ui } from '../../../../shared/ui/tw';
-import { ApiUser } from '../../../auth/models/auth.models';
+import { initials } from '@core/utils/format';
+import { PublicId } from '@core/utils/public-id';
+import { ui } from '@shared/ui/tw';
+import { ApiUser } from '@core/models/auth.models';
 
 /** Lista de usuários com busca, ao lado da matriz de permissões. */
 @Component({

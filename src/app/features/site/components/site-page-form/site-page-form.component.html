@@ -1,0 +1,34 @@
+<app-aside-form [state]="view()" [valid]="valid()" (submitted)="save()" (cancelled)="cancelled.emit()">
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Título *" name="title" type="text" [attr.maxlength]="128" placeholder="" autocomplete="off" [(ngModel)]="value.title" data-testid="field-title" />
+    @if (view().errors['title']) {<div [class]="ui.fieldError">{{ view().errors['title'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <alg-input mode="floating-label" label="Endereço (slug)" name="slug" type="text" [attr.maxlength]="128" placeholder="" autocomplete="off" [(ngModel)]="value.slug" data-testid="field-slug" />
+    <div class="mt-1 text-[10.5px] text-ink-3">Vazio gera a partir do título.</div>
+    @if (view().errors['slug']) {<div [class]="ui.fieldError">{{ view().errors['slug'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Mostrar o caminho de navegação" name="breadcrumbs" [(ngModel)]="value.breadcrumbs" />
+    @if (view().errors['breadcrumbs']) {<div [class]="ui.fieldError">{{ view().errors['breadcrumbs'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <span [class]="caption">Conteúdo (HTML)</span>
+    <alg-rich-text label="Conteúdo (HTML)" [value]="value.body" (valueChange)="value.body = $event" data-testid="field-body" />
+    @if (view().errors['body']) {<div [class]="ui.fieldError">{{ view().errors['body'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <label><span [class]="caption">Links extras (CSS)</span>
+      <textarea name="links" rows="4" [(ngModel)]="value.links" data-testid="field-links"></textarea></label>
+    @if (view().errors['links']) {<div [class]="ui.fieldError">{{ view().errors['links'] }}</div>}
+  </div>
+  <div class="col-span-2 max-md:col-span-1">
+    <label><span [class]="caption">Scripts</span>
+      <textarea name="scripts" rows="4" [(ngModel)]="value.scripts" data-testid="field-scripts"></textarea></label>
+    @if (view().errors['scripts']) {<div [class]="ui.fieldError">{{ view().errors['scripts'] }}</div>}
+  </div>
+  <div>
+    <alg-toggle-switch label="Ativo" name="activated" [(ngModel)]="value.activated" />
+    @if (view().errors['activated']) {<div [class]="ui.fieldError">{{ view().errors['activated'] }}</div>}
+  </div>
+</app-aside-form>

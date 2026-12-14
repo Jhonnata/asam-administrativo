@@ -1,0 +1,6 @@
+<app-list-card [notice]="store.notice()" [error]="store.error()" [status]="store.status()" [showDeleted]="store.permissions().delete" [exporting]="store.exporting()"
+               [createLabel]="store.permissions().create ? 'Novo jogo' : null" (statusChange)="store.setStatus($event)" (exportAs)="store.exportAll($event)" (create)="open(null)">
+  <alg-select-box list-filters class="min-w-44 select-compact" mode="floating-label" label="Publicação" [data]="publishedOptions" field-value="id" field-text="text" dropdown-parent="body"
+                  [allow-clear]="false" [ngModel]="store.filters()['published'] ?? 'all'" (ngModelChange)="store.setFilter('published', $event)" data-testid="filter-published" />
+  <app-game-list-table [columns]="store.columns()" [remote]="remote" [permissions]="store.permissions()" (edit)="open($event)" (remove)="remove($event)" (restore)="store.restoreRecord($event.id)" (changed)="store.flash($event)" (details)="openDetails($event)" />
+</app-list-card>

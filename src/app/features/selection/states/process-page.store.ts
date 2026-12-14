@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
-import { CrudRow } from '../../crud/models/crud.models';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
+import { CrudRow } from '@shared/crud/models/crud.models';
 
 /** O processo seletivo aberto numa página (visão geral ou inscritos). */
 export const ProcessPageStore = signalStore(

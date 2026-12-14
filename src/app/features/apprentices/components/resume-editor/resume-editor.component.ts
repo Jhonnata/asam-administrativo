@@ -1,10 +1,10 @@
-import { FloatingTextareaComponent } from '../../../../shared/components/floating-textarea/floating-textarea.component';
+import { FloatingTextareaComponent } from '@shared/components/floating-textarea/floating-textarea.component';
 import { Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox } from '@algures/components';
 import { ApprenticeResume } from '../../models/apprentice-resume.models';
-import { ui } from '../../../../shared/ui/tw';
-import { PublicId } from '../../../../core/public-id';
+import { ui } from '@shared/ui/tw';
+import { PublicId } from '@core/utils/public-id';
 
 @Component({
   selector: 'app-resume-editor', standalone: true, imports: [FormsModule, SelectBox, InputComponent, FloatingTextareaComponent],

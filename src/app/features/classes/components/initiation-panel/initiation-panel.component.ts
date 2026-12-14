@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ui } from '../../../../shared/ui/tw';
-import { AuthStore } from '../../../auth/states/auth.store';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { ui } from '@shared/ui/tw';
+import { AuthStore } from '@core/services/auth.store';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { Person } from '../../models/initiation-panel.models';
 import { InitiationStore } from '../../states/initiation.store';
 

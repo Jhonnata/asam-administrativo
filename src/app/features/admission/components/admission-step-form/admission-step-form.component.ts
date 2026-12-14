@@ -1,8 +1,8 @@
 import { Component, computed, input, OnInit, output, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, RichTextComponent } from '@algures/components';
-import { FormState } from '../../../../shared/models/form-state.models';
-import { ui } from '../../../../shared/ui/tw';
+import { FormState } from '@shared/models/form-state.models';
+import { ui } from '@shared/ui/tw';
 import { AdmissionStep, StepFormValue } from '../../models/admission-step-form.models';
 
 /**

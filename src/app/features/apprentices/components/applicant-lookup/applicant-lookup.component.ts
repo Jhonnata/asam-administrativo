@@ -1,8 +1,8 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ui } from '../../../../shared/ui/tw';
+import { ui } from '@shared/ui/tw';
 import { Found } from '../../models/applicant-lookup.models';
-import { formatCpf } from '../../models/apprentice.models';
+import { formatCpf } from '@shared/utils/person-format';
 import { ApplicantLookupStore } from '../../states/applicant-lookup.store';
 
 const FIELD = 'h-10 w-full rounded-[7px] border border-line bg-card px-3 text-[12px] outline-none focus:border-unip';

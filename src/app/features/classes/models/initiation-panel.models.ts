@@ -1,4 +1,4 @@
-import { PublicId } from '../../../core/public-id';
+import { PublicId } from '@core/utils/public-id';
 
 export interface Activity { subject_id: PublicId; name: string; max_grade: number }
 

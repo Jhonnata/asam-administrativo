@@ -1,5 +1,5 @@
 import { Interview, InterviewHistoryEntry, PartnerOption } from './interview.models';
-import { AsamCalendarRange, AsamCalendarEvent, AsamCalendarDot } from '../../../shared/components/asam-calendar/asam-calendar.component';
+import { AsamCalendarRange, AsamCalendarEvent, AsamCalendarDot } from '@shared/components/asam-calendar/asam-calendar.component';
 import { InterviewFilters, InterviewData } from './interview.models';
 
 export interface InterviewCalendarState {

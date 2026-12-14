@@ -1,0 +1,6 @@
+<app-list-card [notice]="store.notice()" [error]="store.error()" [status]="null" [showDeleted]="store.permissions().delete" [exporting]="store.exporting()"
+               [createLabel]="store.permissions().create ? 'Novo formulário' : null" (statusChange)="store.setStatus($event)" (exportAs)="store.exportAll($event)" (create)="open(null)">
+  <alg-select-box list-filters class="min-w-44 select-compact" mode="floating-label" label="Situação" [data]="statusOptions" field-value="id" field-text="text" dropdown-parent="body"
+                  [allow-clear]="false" [ngModel]="store.filters()['status'] ?? 'all'" (ngModelChange)="store.setFilter('status', $event)" data-testid="filter-status" />
+  <app-form-list-table [columns]="store.columns()" [remote]="remote" [permissions]="store.permissions()" (edit)="open($event)" (remove)="remove($event)" (restore)="store.restoreRecord($event.id)" (changed)="store.flash($event)" (send)="send($event)" (answers)="answers($event)" (publish)="publish($event)" (archive)="archive($event)" />
+</app-list-card>

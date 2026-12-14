@@ -2,12 +2,12 @@ import { Component, effect, inject, input, TemplateRef, untracked, ViewContainer
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AsideService, EAsideCustomSize, SelectBox } from '@algures/components';
-import { shortDate } from '../../../../core/format';
-import { SafeHtmlPipe } from '../../../../shared/pipes/safe-html.pipe';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { TemplateAside } from '../../../../shared/services/template-aside';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { shortDate } from '@core/utils/format';
+import { SafeHtmlPipe } from '@shared/pipes/safe-html.pipe';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { TemplateAside } from '@shared/services/template-aside';
+import { tag, ui } from '@shared/ui/tw';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { LinkedTest, Overview, Step, TestKind } from '../../models/process-overview.models';
 import { plainText } from '../../process-form.utils';
 import { ProcessOverviewStore } from '../../states/process-overview.store';

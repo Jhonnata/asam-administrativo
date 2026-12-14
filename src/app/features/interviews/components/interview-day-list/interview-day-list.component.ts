@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputComponent } from '@algures/components';
-import { AsamCalendarEvent, AsamCalendarMenu } from '../../../../shared/components/asam-calendar/asam-calendar.component';
+import { AsamCalendarEvent, AsamCalendarMenu } from '@shared/components/asam-calendar/asam-calendar.component';
 import { InterviewCardComponent } from '../interview-card/interview-card.component';
 import { InterviewData } from '../../models/interview.models';
 

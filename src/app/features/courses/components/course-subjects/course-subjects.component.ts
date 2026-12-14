@@ -2,9 +2,9 @@ import { ChangeDetectorRef, Component, inject, input, OnInit, output } from '@an
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InputComponent, SelectBox } from '@algures/components';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
-import { tag, ui } from '../../../../shared/ui/tw';
-import { CrudRow } from '../../../crud/models/crud.models';
+import { ConfirmService } from '@shared/services/confirm.service';
+import { tag, ui } from '@shared/ui/tw';
+import { CrudRow } from '@shared/crud/models/crud.models';
 import { Classification, CourseSubject, Mode } from '../../models/course-subjects.models';
 import { CourseSubjectsStore } from '../../states/course-subjects.store';
 

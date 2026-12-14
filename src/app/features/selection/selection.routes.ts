@@ -1,7 +1,7 @@
 import { Route } from '@angular/router';
-import { PageData } from '../../shared/layouts/admin/layout.types';
-import { permissionGuard } from '../auth/guards/auth.guard';
-import { crudRoute } from '../crud/crud.routes';
+import { PageData } from '@layout/layout.types';
+import { permissionGuard } from '@core/guards/auth.guard';
+import { crudRoute } from '@shared/crud/routes';
 import { SELECTION_PROCESSES, SELECTION_REGIONS } from '../crud/configs/selection.configs';
 
 /** Processos seletivos. A agenda (`processos-seletivos/agenda`) é do módulo de entrevistas e vem antes no app.routes. */

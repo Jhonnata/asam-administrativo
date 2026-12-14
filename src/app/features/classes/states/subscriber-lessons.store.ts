@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import { apiErrorMessage } from '../../../core/api-error';
-import { ApiResource } from '../../../shared/services/api-resource';
+import { apiErrorMessage } from '@core/models/api-error';
+import { ApiResource } from '@shared/services/api-resource';
 
 /** Temas ligados ou desligados para um matriculado. `overrides` guarda o que mudou desde que o painel abriu. */
 export const SubscriberLessonsStore = signalStore(
