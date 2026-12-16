@@ -86,6 +86,20 @@ export class LayoutStore {
   }
 
   setOpen(open: boolean): void { this.open.set(open); }
+
+  /** Mostra o menu inteiro (gaveta aberta ou menu expandido), sem recolher se já estiver à mostra: usado pela pesquisa. */
+  showMenu(): void {
+    if (this.narrow()) this.open.set(true);
+    else if (this.mini()) this.toggle();
+  }
+
+  /** Grupo do menu (categoria) fechado pelo usuário; a preferência vai para a conta. */
+  isGroupClosed(category: string): boolean { return this.prefs.settings().closedGroups.includes(category); }
+
+  toggleGroup(category: string): void {
+    const closed = this.prefs.settings().closedGroups;
+    this.prefs.update({ closedGroups: closed.includes(category) ? closed.filter(item => item !== category) : [...closed, category] });
+  }
   setFlyout(flyout: { id: string; top: number; left: number } | null): void { this.flyout.set(flyout); }
 
   isOpen(node: NavNode): boolean { return this.expanded().has(node.id); }

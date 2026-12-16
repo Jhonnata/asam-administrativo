@@ -7,6 +7,7 @@ import { ui } from '@shared/ui/tw';
 import { Axis, FactorScore } from '../../models/personality-report.models';
 import { printPersonalityReport } from '../../selection-exports';
 import { PersonalityReportStore } from '../../states/personality-report.store';
+import { AiInterpretationNoteComponent } from '../ai-interpretation-note/ai-interpretation-note.component';
 import { BigFiveChartComponent } from '../big-five-chart/big-five-chart.component';
 import { MbtiChartComponent } from '../mbti-chart/mbti-chart.component';
 
@@ -17,7 +18,7 @@ import { MbtiChartComponent } from '../mbti-chart/mbti-chart.component';
 @Component({
   selector: 'app-personality-report',
   standalone: true,
-  imports: [BigFiveChartComponent, MbtiChartComponent, CopyButtonComponent],
+  imports: [AiInterpretationNoteComponent, BigFiveChartComponent, MbtiChartComponent, CopyButtonComponent],
   providers: [PersonalityReportStore],
   templateUrl: './personality-report.component.html',
 })

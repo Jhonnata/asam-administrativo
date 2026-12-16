@@ -19,6 +19,7 @@ import { SubscriberActions } from '../../services/subscriber-actions.service';
 import { ProcessSubscribersStore } from '../../states/process-subscribers.store';
 import { ApplicantDetailsComponent } from '../applicant-details/applicant-details.component';
 import { SubscriberInterviewsComponent } from '../subscriber-interviews/subscriber-interviews.component';
+import { DiscReportComponent } from '../disc-report/disc-report.component';
 import { PersonalityReportComponent } from '../personality-report/personality-report.component';
 import { REPORT_TYPES } from '../../configs/personality-report.configs';
 import { SubscriberProfileComponent } from '../subscriber-profile/subscriber-profile.component';
@@ -153,9 +154,15 @@ export class ProcessSubscribersComponent {
     return `${test.name}${kind ? ` · ${kind}` : ''}`;
   }
 
-  /** Big Five e MBTI abrem o próprio relatório; o DISC continua na ficha. */
+  /** Big Five e MBTI abrem o próprio relatório; o DISC, o painel com o resultado do teste. */
   openPersonality(row: Subscriber, test: SubscriberPersonality): void {
-    if (!REPORT_TYPES.includes(test.type)) { this.profile(row); return; }
+    if (!REPORT_TYPES.includes(test.type)) {
+      this.aside.open(DiscReportComponent, {
+        inputs: { candidate: row.applicant.social_name || row.applicant.name, test },
+        title: 'Teste DISC', target: 'custom', size: EAsideCustomSize.w50, id: `personality-${row.number}-${test.uuid}`,
+      });
+      return;
+    }
     this.aside.open(PersonalityReportComponent, {
       inputs: { processId: this.processId(), number: row.number, test: test.uuid },
       title: test.type === 'MBTI' ? 'Relatório MBTI' : 'Relatório Big Five', target: 'custom', size: EAsideCustomSize.w50, id: `personality-${row.number}-${test.uuid}`,

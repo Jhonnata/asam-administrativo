@@ -29,6 +29,7 @@ function sanitize(value: Partial<LayoutSettings>): LayoutSettings {
     stickyHeader: pick('stickyHeader', [true, false]),
     showProfile: pick('showProfile', [true, false]),
     width: pick('width', ['fluid', 'centered']),
+    closedGroups: Array.isArray(value.closedGroups) ? value.closedGroups.filter((group): group is string => typeof group === 'string') : [],
   };
 }
 

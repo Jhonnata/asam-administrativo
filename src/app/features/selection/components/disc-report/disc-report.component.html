@@ -1,0 +1,22 @@
+<div [class]="ui.aside" data-testid="disc-report">
+  <div [class]="ui.asideBody">
+    <header class="grid gap-1">
+      <p class="m-0 text-[11.5px] text-ink-3">{{ candidate() }} · {{ test().status === 'completed' ? 'Concluído' : 'Não concluído' }} · {{ date(test().updated_at) }}</p>
+      <h2 class="m-0 text-[18px] font-bold leading-tight text-ink" data-testid="report-title">{{ test().name }}</h2>
+    </header>
+
+    @if (averages(); as values) {
+      <app-disc-chart [averages]="values" [combinations]="combinations()" />
+    } @else {
+      <p class="m-0 text-[12px] text-ink-3">Sem resultado ainda.</p>
+    }
+
+    <app-ai-interpretation-note />
+
+    <p class="m-0 text-[11px] leading-relaxed text-ink-3">Este resultado mostra preferências que o próprio candidato declarou. Serve para conduzir a conversa e não deve, sozinho, aprovar ou reprovar ninguém.</p>
+  </div>
+  <div [class]="ui.asideFooter">
+    <button type="button" [class]="ui.btnOutline" (click)="print()" data-testid="personality-pdf">Gerar PDF</button>
+    <button type="button" [class]="ui.btnOutline" (click)="close()">Fechar</button>
+  </div>
+</div>

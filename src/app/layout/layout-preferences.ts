@@ -11,6 +11,8 @@ export interface LayoutSettings {
   stickyHeader: boolean;
   showProfile: boolean;
   width: 'fluid' | 'centered';
+  /** Grupos do menu lateral fechados pelo usuário (pelo título do grupo). */
+  closedGroups: string[];
 }
 
 export const LAYOUT_DEFAULTS: LayoutSettings = {
@@ -21,6 +23,7 @@ export const LAYOUT_DEFAULTS: LayoutSettings = {
   stickyHeader: true,
   showProfile: true,
   width: 'fluid',
+  closedGroups: [],
 };
 
 /** Cores da barra lateral; o texto do menu é sempre claro, por isso só tons escuros. */
